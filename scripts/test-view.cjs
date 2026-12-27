@@ -57,6 +57,19 @@ async function check() {
         }, { capture: true, once: true });
       });
     }
+    // Rival troops may already exist in a checkpoint synthesized from a
+    // live match. These fields came after the legacy save formats.
+    await context.addInitScript(() => {
+      window.legacyTroops = ({ units }) => {
+        for (const unit of units) {
+          delete unit.flight;
+          delete unit.heading;
+          delete unit.cancelDrill;
+          delete unit.drill;
+          delete unit.drillLeft;
+        }
+      };
+    });
     const page = await context.newPage();
     // A software-rendered Fit repaint can take several seconds on the
     // single-process shell. Keep the usual deadline for desktop Chromium.
@@ -1013,6 +1026,11 @@ async function check() {
     assert.ok((await worker()).order);
     for (let i = 0; i < 12 && !(await snapshot()).pending[2]; i++) await ticks(1);
     assert.equal((await snapshot()).pending[2], 16);
+    // Hold the frame after the real shelter shortcut. Opening the journal
+    // must not give the miner time to reach the settlement.
+    await page.evaluate(() => {
+      window.addEventListener("keydown", () => { started = false; }, { once: true });
+    });
     await key("g");
     await page.click("#journal");
     assert.match(await page.innerText("#record"), /Occupation · Seeking shelter/);
@@ -1020,6 +1038,7 @@ async function check() {
     assert.match(await page.innerText("#record"), /Occupation · Sheltered/);
     await page.click("#journal");
     assert.ok((await worker()).inside);
+    await page.evaluate(() => { started = true; });
     await page.click("#ledgerButton");
     assert.equal(
       await page.locator("#accounts tr").filter({ hasText: "Stone" }).innerText(),
@@ -1223,6 +1242,7 @@ async function check() {
         for (const n of game.nations) delete n.research;
         entry.record = { ...entry.record, game: JSON.stringify(game), version: 10 };
         const checkpoint = JSON.parse(entry.checkpoint);
+        legacyTroops(checkpoint);
         checkpoint.build = checkpoint.build.filter((a) => !"YZ[]".includes(a.key));
         delete checkpoint.godmode;
         delete checkpoint.pontoon;
@@ -1281,6 +1301,7 @@ async function check() {
         const game = JSON.parse(entry.record.game);
         for (const n of game.nations) delete n.academy;
         const checkpoint = JSON.parse(entry.checkpoint);
+        legacyTroops(checkpoint);
         checkpoint.build = checkpoint.build.filter((a) => !"YZ[]".includes(a.key));
         delete checkpoint.godmode;
         delete checkpoint.pontoon;
@@ -1360,6 +1381,7 @@ async function check() {
         // version 12 fixture drops the kit above, including its derived title.
         for (const worker of checkpoint.workers)
           if (worker.name === "Bridge Engineer") worker.name = "Engineer";
+        legacyTroops(checkpoint);
         checkpoint.build = checkpoint.build.filter((a) => !"YZ[]".includes(a.key));
         delete checkpoint.godmode;
         delete checkpoint.pontoon;
@@ -2117,7 +2139,9 @@ async function check() {
       await ticks(9);
       assert.equal(await page.evaluate(() => inspect()?.name), "University");
     };
-    await quietRival();
+    // An empty treasury cannot stop an existing patrol. Keep the medical
+    // fixture at peace until the mobile hospital has deployed.
+    await setTruce();
     await buildUniversity();
     await key("z");
     await page.selectOption("#shelf", "0");
