@@ -47,6 +47,16 @@ async function check() {
       locale: "en-US",
       viewport: { width: 1280, height: 720 },
     });
+    // Software WebGL on hosted runners can take several seconds per frame.
+    // Use the Canvas game path for controls, then exercise both in the render test.
+    if (process.env.CI) {
+      await context.addInitScript(() => {
+        document.addEventListener("game-ready", () => {
+          window.testRenderer = renderer;
+          renderer = null;
+        }, { capture: true, once: true });
+      });
+    }
     const page = await context.newPage();
     // A software-rendered Fit repaint can take several seconds on the
     // single-process shell. Keep the usual deadline for desktop Chromium.
@@ -365,20 +375,25 @@ async function check() {
     await page.hover("#info-r");
     assert.match(await tip.innerText(), /Rock Thrower.*Attack range.*120/s);
     // Queue both in the same frame so the first cannot finish during a slow repaint.
-    await page.evaluate(()=>{ $("order-n").click(); $("order-r").click(); });
+    const training = await page.evaluate(() => {
+      $("order-n").click();
+      $("order-r").click();
+      $("pause").click();
+      const game = JSON.parse(output(sim, sim.save()));
+      return game.sites.find(b => b.kind === "b" && !b.side).queue.map(job => job.remaining);
+    });
+    assert.deepEqual(training, [40, 50]);
     assert.equal((await snapshot()).units.filter((u) => !u.side).length, 0);
     assert.match(await page.innerText("#focus"), /Clubman.*waiting/);
     assert.equal(await page.locator("#focus progress").count(), 1);
-    await key("p");
     const finished = await page.evaluate(() => sim.finished_queues());
     const queueState = await snapshot();
     await page.reload();
     await page.click("#resume");
     assert.deepEqual(await snapshot(), queueState);
-    await key("p");
-    // Advance the production queue only with ticks() while inspecting the
-    // first trainee. Slow hover and drag events can otherwise train both.
+    // Unpause and take control of the clock before any animation frame.
     assert.ok(await page.evaluate(() => {
+      $("pause").click();
       const running = active();
       started = false;
       return running;
@@ -1946,6 +1961,8 @@ async function check() {
     // because the GPU renders mountains and forests as separate meshes.
     assert.ok(
       await page.evaluate(() => {
+        const previous = renderer;
+        if (window.testRenderer) renderer = window.testRenderer;
         if (!renderer) return true;
         scene(0);
         const gpu = renderer,
@@ -1955,6 +1972,7 @@ async function check() {
         const flat = terrain;
         renderer = gpu;
         scene(0);
+        renderer = previous;
         return old !== flat && terrain !== flat;
       }),
     );
