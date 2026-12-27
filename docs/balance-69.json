@@ -1,0 +1,26 @@
+{
+  "paired": {
+    "matches": 500,
+    "hard_wins": 500,
+    "relaxed_wins": 0,
+    "timeouts": 0,
+    "draws": 0,
+    "median_seconds": 126.0,
+    "matches_with_advancement": 0,
+    "possible_stalls": 0,
+    "checkpoints": 1335,
+    "wins_by_doctrine": {}
+  },
+  "mirror": {
+    "matches": 250,
+    "seat_zero_wins": 122,
+    "seat_one_wins": 128,
+    "timeouts": 0,
+    "draws": 0,
+    "median_seconds": 347.0,
+    "matches_with_advancement": 137,
+    "possible_stalls": 0,
+    "checkpoints": 1562,
+    "wins_by_doctrine": {}
+  }
+}

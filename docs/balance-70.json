@@ -1,0 +1,48 @@
+{
+  "paired": {
+    "matches": 500,
+    "hard_wins": 416,
+    "relaxed_wins": 83,
+    "timeouts": 1,
+    "draws": 0,
+    "median_seconds": 239.5,
+    "matches_with_advancement": 167,
+    "possible_stalls": 0,
+    "checkpoints": 2828,
+    "wins_by_doctrine": {
+      "Warden": 170,
+      "Scholar": 110,
+      "Pioneer": 110,
+      "Vanguard": 109
+    },
+    "appearances_by_doctrine": {
+      "Warden": 250,
+      "Scholar": 250,
+      "Pioneer": 250,
+      "Vanguard": 250
+    }
+  },
+  "mirror": {
+    "matches": 250,
+    "seat_zero_wins": 133,
+    "seat_one_wins": 116,
+    "timeouts": 1,
+    "draws": 0,
+    "median_seconds": 388.0,
+    "matches_with_advancement": 176,
+    "possible_stalls": 0,
+    "checkpoints": 1809,
+    "wins_by_doctrine": {
+      "Warden": 84,
+      "Pioneer": 61,
+      "Scholar": 46,
+      "Vanguard": 58
+    },
+    "appearances_by_doctrine": {
+      "Warden": 125,
+      "Scholar": 125,
+      "Pioneer": 125,
+      "Vanguard": 125
+    }
+  }
+}

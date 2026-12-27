@@ -1,0 +1,17 @@
+name: Bug report
+description: Report reproducible behavior.
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and environment
+      description: Include the command, tool versions and sanitized inputs.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual outcomes
+    validations:
+      required: true
+

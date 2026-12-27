@@ -1,0 +1,52 @@
+name: Quality
+on:
+  pull_request:
+  push:
+  merge_group:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Quality gates
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+        with:
+          version: 2026.10.7
+          install: false
+          cache: false
+      - run: mise trust
+      - run: mise install --locked
+      - name: Verify the README result from a fresh checkout
+        run: mise run check:first-run
+      - run: mise run setup
+      - run: mise run check
+
+      - name: Preserve MutationHQ feedback
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mutation-quality
+          path: .artifacts/mutation/
+          retention-days: 14
+
+      - name: Explore the offline client with Bombadil
+        id: bombadil
+        continue-on-error: true
+        timeout-minutes: 4
+        run: mise run test:bombadil
+      - name: Preserve a failing browser trace
+        if: ${{ !cancelled() && steps.bombadil.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bombadil-trace
+          path: target/battle-*.bin
+          retention-days: 7

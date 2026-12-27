@@ -1,0 +1,143 @@
+[
+  {
+    "id": "game",
+    "path": ".",
+    "stack": "rust",
+    "tools": {
+      "rust": "1.100.0",
+      "node": "24.22.3",
+      "mutation": "0.0.6",
+      "osv-scanner": "2.7.1"
+    },
+    "artifacts": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "package-lock.json",
+      "package.json"
+    ],
+    "upgrade_paths": [
+      "Cargo.lock",
+      "Cargo.toml",
+      "package-lock.json",
+      "package.json"
+    ],
+    "capabilities": [],
+    "commands": {
+      "setup": [
+        [
+          "cargo",
+          "fetch",
+          "--locked"
+        ]
+      ],
+      "lint": [
+        [
+          "cargo",
+          "fmt",
+          "--all",
+          "--",
+          "--check"
+        ],
+        [
+          "cargo",
+          "clippy",
+          "--locked",
+          "--workspace",
+          "--all-targets",
+          "--",
+          "-D",
+          "warnings"
+        ]
+      ],
+      "test": [
+        [
+          "cargo",
+          "test",
+          "--locked",
+          "--workspace"
+        ]
+      ],
+      "architecture": [
+        [
+          "python3",
+          ".init-jones/checks/game/architecture.py"
+        ]
+      ],
+      "coverage": [
+        [
+          "python3",
+          ".init-jones/checks/game/coverage.py"
+        ]
+      ],
+      "build": [
+        [
+          "cargo",
+          "build",
+          "--locked",
+          "--workspace"
+        ]
+      ],
+      "smoke": [
+        [
+          "python3",
+          ".init-jones/checks/game/smoke.py"
+        ]
+      ],
+      "sast": [
+        [
+          "python3",
+          ".init-jones/checks/game/sast.py"
+        ]
+      ],
+      "dependencies": [
+        [
+          "osv-scanner",
+          "scan",
+          "source",
+          "--lockfile=Cargo.lock"
+        ]
+      ],
+      "licenses": [
+        [
+          "python3",
+          ".init-jones/checks/game/licenses.py"
+        ]
+      ],
+      "debt": [
+        [
+          "python3",
+          ".init-jones/checks/game/debt.py"
+        ]
+      ],
+      "upgrade": [
+        [
+          "cargo",
+          "update"
+        ]
+      ]
+    },
+    "exemptions": {},
+    "guidance": {
+      "setup": "Reproduce the locked install in a fresh checkout. Commit every required manifest and lockfile.",
+      "lint": "Install rustfmt and clippy for the pinned Rust toolchain and fix the diagnostic at the reported span.",
+      "test": "Exercise a real interface and its failure cases. Make missing tests fail.",
+      "architecture": "Use cargo metadata --locked --format-version 1 to check crate dependency directions; preserve module privacy and exercise disallowed visibility in a compile-fail test.",
+      "coverage": "Pin cargo-llvm-cov and llvm-tools-preview for this toolchain. Run cargo llvm-cov for the workspace with a minimum line threshold and commit the measured branch policy.",
+      "build": "Build the distributable or validate the consumable artifact with its intended runtime or schema.",
+      "smoke": "Invoke the built binary, library, UI, migration or other public interface and assert a deterministic observable result.",
+      "sast": "Pin a scanner that supports the language, commit the rules, scan the production source roots and fix the reported operation. Check that an unsafe fixture is rejected.",
+      "dependencies": "Inspect the OSV finding in Cargo.lock and update the affected crate. A workspace already using cargo-deny can override this role with its advisories check.",
+      "licenses": "Apply cargo-deny's licenses check to the locked workspace and declare the accepted SPDX expressions in deny.toml.",
+      "debt": "Report complexity and unused-code findings with file locations. Check dynamic and public entry points before removing candidates.",
+      "upgrade": "Use the ecosystem updater in the component directory. Preserve exact tool pins, review the manifest and lock diff, and run all pull request checks."
+    },
+    "sources": [
+      "https://doc.rust-lang.org/cargo/commands/cargo-clippy.html",
+      "https://doc.rust-lang.org/cargo/commands/cargo-metadata.html",
+      "https://github.com/taiki-e/cargo-llvm-cov",
+      "https://embarkstudios.github.io/cargo-deny/"
+    ],
+    "checks": {},
+    "needs": {}
+  }
+]

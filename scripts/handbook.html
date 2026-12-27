@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flint &amp; Fission · Player’s handbook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#20332e;background:#f6f4ec;font:16px/1.55 system-ui,sans-serif}header{color:#fff7df;background:#122f2c;border-top:4px solid #ae7440}main,.wrap{width:min(95%,1520px);margin:auto}header .wrap{display:flex;align-items:center;gap:18px;padding:18px 0}strong,b{font-weight:650}header strong{font:small-caps 34px Georgia;letter-spacing:.04em}header span,small,.muted{color:#596760;font-size:13px}header span{color:#dfd4b9}header small{color:#c2cebb;margin-left:auto}nav{background:#122f2c;position:sticky;top:0;z-index:3}nav .wrap,.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button,select,input,textarea{font:inherit;color:inherit;border-radius:4px;background:#fffef7;border:1px solid #b4b9aa;padding:8px 12px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#83592c;color:#793e1c;background:#fff9e4}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ce8937;outline-offset:2px}button:disabled{opacity:.45;cursor:default}nav button{padding:12px 15px;border:none;border-radius:0;color:#e9eddb;font-size:14px;font-weight:600;background:none}nav button[aria-current=true]{background:#f6f4ec;color:#173933;box-shadow:inset 0 3px #c89359}main{padding-bottom:60px}h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.13;margin:.6em 0 .35em}h1{font-size:clamp(32px,4vw,54px);letter-spacing:-.035em}h2{font-size:31px}h3{font-size:23px}p{margin:0 0 1em;max-width:79ch}.intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:20px}.intro p{margin:0;color:#455950}.tools{padding:12px 0;border-block:1px solid #c7c8b9;margin-bottom:18px;font-size:14px}.tools input{flex:1;min-width:160px}.tools label{font-size:13px;font-weight:600}.matrix{display:grid;grid-template-columns:minmax(148px,1fr) repeat(5,minmax(0,1.3fr));gap:12px;align-items:start}.head,.eyebrow{font-size:11px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#865125}.head select{font-size:14px;font-weight:500;width:100%}.head{padding:5px 0 10px}.period{border-top:1px solid #8d917f;padding:14px 0 18px;scroll-margin-top:110px}.period h3{margin:6px 0}.period small{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(199px,100%),1fr));gap:16px 12px}.card{background:transparent;border:0;text-align:left;padding:0;display:flex;flex-direction:column;gap:3px;line-height:1.3;position:relative;overflow-wrap:anywhere}.card img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:3px;margin-bottom:4px}.card b{font-size:15px}.card small{font-size:12px}.card:hover img{box-shadow:0 0 0 3px #af7641}.card[data-note=true]:after{content:"Note";position:absolute;top:5px;right:5px;background:#fff0b9;padding:3px 7px;font-size:12px}.chapter{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,4fr);gap:24px;margin:25px 0}.index{display:flex;flex-direction:column;position:sticky;top:74px;align-self:start;max-height:80vh;overflow:auto}.index a{padding:7px 5px;border-bottom:1px solid #dad8ca;text-decoration:none}a{color:#226051}article{max-width:930px}article section{scroll-margin-top:80px;border-top:1px solid #b6b7a9;padding:7px 0 22px}article img{width:100%;display:block}li{margin:7px 0}kbd{display:inline-block;font:600 14px system-ui;padding:0 5px;background:white;border:1px solid #b4b9aa;border-bottom-width:2px;border-radius:4px}table{font-size:14px;border-collapse:collapse;width:100%;margin:12px 0 20px}th,td{padding:9px 10px;border-bottom:1px solid #c9c9b8;text-align:left;vertical-align:top}th{background:#e7e8dc}td:first-child{font-weight:650}.scroll{overflow:auto}dialog{padding:0;border:0;border-radius:6px;width:min(920px,95%);max-height:94vh;background:#f6f4ec;color:inherit}dialog::backdrop{background:#0b231fe3}dialog .line{padding:12px 18px;border-bottom:1px solid #cccdbe}.detail{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px}.detail img{width:100%}.detail>*{min-width:0}.detail h2{margin-top:.25em}dl{display:grid;grid-template-columns:auto 1fr;font-size:14px;margin:10px 0}dt,dd{padding:5px 0;border-bottom:1px solid #dfdfd4}dd{margin:0;text-align:right;font-weight:600}textarea{width:100%;resize:vertical;font-size:14px}.note{white-space:pre-wrap;overflow-wrap:anywhere}footer{border-top:1px solid #c7c8b9;padding:20px 0;font-size:13px;color:#58635b}.push{margin-left:auto}.text{font-size:15px;color:#415549}.solid{background:#194c40;color:white}.detail button{font-size:13px;padding:6px 9px}.detail .line{padding:7px 0;border:0}
+@media(max-width:950px){nav{position:static}nav button{padding:9px}.matrix{grid-template-columns:repeat(5,minmax(0,1fr))}.head>div{grid-column:1/-1}.period>div:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.period h3{margin:0}.chapter{display:block}.index{position:static;display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}header .wrap{flex-wrap:wrap;gap:4px 12px}.detail{grid-template-columns:1fr}.detail img{max-width:380px}.card b{font-size:14px}}
+@media(max-width:650px){.matrix,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header small{display:none}.tools label{display:block;width:100%}nav .wrap{gap:0}nav button{font-size:13px}header strong{font-size:28px}dialog .line{padding:8px}h2{font-size:26px}.detail{padding:14px}th,td{padding:6px}}
+@media print{nav,.tools,.index,button:not(.card){display:none}body{background:white}.chapter{display:block}section,.card,tr{break-inside:avoid}header{color:#122f2c;background:white}}
+</style>
+<header><div class="wrap"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#d8b77d" stroke-width="2" aria-hidden="true"><path d="M20 2 38 13v18L20 42 2 31V13Z M3 22l11-11 9 8 6-5 8 8 M4 26Q33 16 23 25T34 33 M6 31Q23 24 17 31T19 41"/></svg><strong>Flint &amp; Fission</strong><span>Player’s handbook</span><small id="edition"></small></div></header>
+<nav aria-label="Chapters"><div class="wrap" id="nav"></div></nav>
+<main id="main"></main>
+<footer class="wrap">Flint &amp; Fission · Offline edition. Pictures use the in-game renderer. Camera distance varies by subject. All times are game time.</footer>
+<dialog id="inspect" aria-labelledby="title"></dialog>
+<template id="guide">
+<section><h2>How to win</h2>
+<p>Your founding Settlement is the one building you cannot afford to lose. It remains the target when you upgrade it to a Town Center or Capitol. Building a second Settlement gives workers another place to deliver supplies, but it cannot replace the original.</p>
+<ul><li><b>Conquest.</b> Destroy the other factions’ founding settlements. In a team game only enemy settlements count.</li>
+<li><b>Next epoch race.</b> Finish an advance before your opponents. Starting the timer is only the first step. This mode requires a final epoch later than your starting epoch.</li>
+<li><b>20-minute challenge.</b> Reach the highest completed epoch by the end of 20 minutes of game time. A tie for first that includes you is a draw.</li></ul>
+<p>Elimination applies in every mode. If your founding settlement falls while an enemy remains, you lose, even if you have allies. In fixed teams, the highest epoch among your surviving teammates, including you, counts. Each faction manages its own economy, research and scouting.</p></section>
+<section><h2>First match</h2>
+<p><b>Playing on a phone.</b> Tap near a unit to select it. A moving unit is picked where you first touch the screen. Tap again to reach a unit or building behind it, or use Citizens or Army to select the whole group. Tap <b>Order</b>, then tap the destination, resource or enemy. You can also hold a finger on the target and release. Tap <b>Select +</b> to add units by tapping or dragging a box. Tap it again to return to panning. Pinch to zoom. Swipe the top and bottom bars sideways for more controls. Use Cancel to leave a command or clear the selection.</p>
+<p><b>Match style.</b> Choose Standard for the usual economy. Choose Empire Building for a stronger economy and rivals that defend their towns. Try a Medium map, Normal difficulty and Conquest to play through several ages. You can attack from the start. Rivals prioritize a tower once they can build one and may keep up to three fighters near home while they still have ages to research. From the Motor Age, after 15 minutes, rivals on long marches to a known settlement try to reinforce the same flank even between losses.</p>
+<p>In Empire Building every faction earns an extra copy of each harvested food or timber load on delivery. A load of 16 food takes 16 from the source and adds 32 to your stores. With a 25% preservation bonus it adds 36. The bonus stays with the cargo if you change depots. Minerals, salvage, emergency timber and trades pay their usual amounts. Age costs and research times stay the same.</p>
+<p><b>Final epoch</b> sets the last age everyone can reach. Leave it at Orbital for the full timeline. Choose Iron as both the starting and final epoch to fight an Iron Age battle. Reaching the limit does not end Conquest. You can still train troops, build and research improvements. In a timed match, leaders tied at the limit draw if they survive to the deadline. Retry and saved games keep the limit.</p>
+<p>Select <b>New game</b>. Set Map size to <b>Twin Fords · Classic</b>, Starting epoch to <b>Prehistoric Age</b> and Map visibility to <b>Fully revealed</b>. Start with one computer on Relaxed difficulty. Choose Conquest to learn at your own pace. You start with five Citizens, 75 food and 110 timber. Your first order starts the clock.</p>
+<ol><li>Select two Citizens and right-click the same deer herd. Send two more to timber and one to berries. Only deliveries add to your stock. A long walk back slows every trip.</li>
+<li>Select a Citizen, press <kbd>H</kbd> and click clear ground for a House. Select a Citizen again and press <kbd>B</kbd> to place a Hunting Camp on clear ground. Its bonus applies to every herd. A single builder needs ten seconds on site. Right-click the foundation with another worker to help.</li>
+<li>Select the completed camp and press <kbd>N</kbd> for a Clubman or <kbd>R</kbd> for a Rock Thrower. Keep the throwers behind your melee troops. Select your Settlement and press <kbd>D</kbd> to train a Canine Scout. Send it ahead to find the crossings.</li>
+<li>Press <kbd>J</kbd> to return to your founding Settlement. Train a Citizen with <kbd>C</kbd>. With a completed House, press <kbd>U</kbd> for a Town Center. This spends 30 food and 25 timber.</li>
+<li>Build a Teaching Hearth under Engineering. Open <b>Research → Units</b>, select the starred Clubman study and press <b>Start research</b> to fund Stone hafting. Wait until the Clubman reaches Level 2. Save 200 food and 150 timber, select the Town Center and press <kbd>E</kbd>. Copper takes 45 seconds. Keep defending while the timer runs.</li></ol>
+<p><b>Weather warnings.</b> Watch the minimap for the area affected by shifting ice or flooding. The dashed outline on the battlefield marks the warning area. Once the event starts, look for frost spreading across the ground or water pooling along the banks. The minimap shows where the movement penalty applies.</p>
+<p><b>Focus fire.</b> Select your troops and right-click a visible enemy unit or worker. With routes on, a red ring follows the target. Troops that can attack it move into range and keep firing while it stays visible. If it disappears into fog, they can finish the last visible approach. A Prophet follows the chosen enemy but still hits every eligible enemy in range every four seconds. Ships and aircraft keep their target when you save and reload. Right-click open ground to break contact. Ground troops stop firing and move to that point, even if the enemy is still in range. They can fight again when they arrive. To fight along the way, press <kbd>F</kbd> before you right-click.</p>
+<p><b>Take the crossing.</b> Press <kbd>A</kbd> to select mobile troops. Right-click the ground near a ford to assemble them, then right-click the enemy founding settlement to attack. Select just the attacking group to leave defenders at home.</p>
+<p><b>Move in formation.</b> Near a map edge or building, ground troops look for nearby open positions when their ranks won’t fit. Click land on the far bank to let them try another crossing if the nearest approach is blocked. Click a bridge to pick that crossing yourself.</p></section>
+<section><h2>Reading the screen</h2><img id="battle" alt="The game screen with resource counters, commands and minimap">
+<p><b>Top bar.</b> Check food and timber before ordering a building. The population count includes reserved places for queued units. Open Economy to distinguish stored goods from loads still on the road.</p>
+<p><b>Battlefield.</b> You are blue. Click a unit or building to see its commands. Right-click a resource to gather or damaged friendly structure to repair. A worker walks to the edge of a target. On the minimap, squares are buildings and dots are people or troops. The darkest ground is unexplored. Dim terrain and hollow markers show earlier sightings.</p>
+<p><b>Command bar.</b> Hover over the information button on a card, including a locked one. The panel lists requirements, prices and effects. Click the card itself to issue an order. At the settlement, check <kbd>E</kbd> to see exactly what blocks advancement.</p></section>
+<section><h2>Line of sight</h2>
+<p id="pathHelp">Select a unit and right-click unexplored ground. The gold ring marks its destination. Long dashes follow the visible route. A dotted line through fog shows the direction to the goal. Your unit may take a detour. Turn on Show movement paths in Options to see these marks.</p>
+<p>In an exploration match, the bright area around your troops and buildings shows what you can see now. Watch the edge of the light for approaching enemies. If you need to see farther, send a scout ahead.</p>
+<div class="line tools"><label>View <select id="sightView"><option value="edge">First look</option><option value="contact">Enemy approach</option><option value="memory">After leaving</option></select></label></div>
+<img id="sightPhoto" alt=""><p id="sightNote" aria-live="polite"></p>
+<p>When you leave, explored ground stays dimly visible. A marker from an earlier sighting can be out of date. Return to check what is there now.</p></section>
+<section><h2>Controls</h2><table><tr><th>Selection</th><th>Command</th></tr>
+<tr><td>Wide views</td><td>Look for a hammer above an Engineer and a star above a hero. At the widest zoom, circles mark other workers. A pale ring marks each selected unit.</td></tr>
+<tr><td>Camera</td><td>You start near your Settlement. Choose Fit to see the whole battlefield. Press J to return home and select the Settlement. If you are already closer, J keeps that zoom. Scroll to zoom toward the pointer. Use + and − on the screen to zoom around the center. Drag to pan or use arrows. Choose Reduced motion under Weather effects for instant zoom and scrolling. Click the minimap to jump.</td></tr>
+<tr><td>Any</td><td>P pauses. Esc clears a selection or opens the menu. Shift-click adjusts a group. Shift-drag selects an area. The speed controls change game time.</td></tr>
+<tr><td>Workers</td><td>Z selects all. Period cycles idle Citizens. Tab changes building category. V builds a Settlement, W a workshop, L a depot and F a food plot. G shelters workers. X recalls them to work.</td></tr>
+<tr><td>Buildings</td><td>0 upgrades a local building. U improves a settlement. E advances the nation. Minus cancels eligible work. Check the refund first.</td></tr>
+<tr><td>Army</td><td>A selects mobile troops. F then right-click to attack along a route. T sets a patrol. G then right-click assigns ground fighters to guard a post. E then right-click an ally to escort. H holds. R retreats. Shift-right-click adds a waypoint.</td></tr>
+<tr><td>Groups</td><td>Ctrl + 1–9 stores troops. Press the number with troops or nothing selected to recall them. With a hero selected, V uses their power.</td></tr></table></section>
+<section><h2>Food and deliveries</h2><p>A normal load is 16. Place a Food Cache or Depot close to a busy patch to shorten trips. With Firekeeping, delivering 24 food to a cache, Town Center or Capitol adds 30 to stores. A basic Settlement still receives 24.</p>
+<p>Look for bare soil around the chopping block and beside the stumps. Select the timber stand to check exactly how much wood remains.</p>
+<p>Follow the pale cut ends of the logs to spot a timber carrier in rain. The bark darkens when wet. Reeds, low shrubs and loose stones mark the edges of rivers, woods and rocky slopes. These details are scenery. You can move across the grass between the wheel tracks. Look for a crossing before sending workers to the opposite bank.</p>
+<div class="line tools"><label>Feudal food gathering <select id="forageView"><option value="ripe">Summer berries</option><option value="picked">Quarter left</option><option value="gather">Picking berries</option><option value="basket">Berry delivery</option><option value="herd">Grazing deer</option><option value="browse">Feeding and listening</option><option value="look">First warning</option><option value="walk">Autumn migration</option><option value="bolt">Fleeing a hunter</option><option value="land">Landing</option><option value="frost">Winter coats</option><option value="alert">Hunter approaching</option><option value="strike">Hunting</option><option value="dress">Preparing the load</option><option value="party">Last quarter of a herd</option><option value="return">Returning with food</option></select></label></div>
+<img id="foragePhoto" alt=""><p id="forageNote" aria-live="polite"></p>
+<p>A year lasts 120 seconds. Berry loads progress from 16 in spring to 20 in summer, 16 in autumn and 12 in winter. Deer migrate. In the Prehistoric and Copper Ages, check for wolves before sending a hunter out in winter.</p>
+<p>Spend 16 stone on Flint tools at the Toolmakers’ Camp to add 4 to timber and deer loads. Seed saving restores food on working plots in spring. Use the World chapter to recognize an exhausted source. Leave it open if you want a recovery event to restore it.</p>
+<p>At the Market, sell 16 goods for 6 coin. Equipment includes Armour for 24 ore, Specialists for 20 coin and Carts for 30 coin. Armour adds 2 HP to future Clubmen and Rock Throwers. Specialists raise mineral loads to 24. Carts add 8 to food and timber loads.</p></section>
+<section><h2>Winter wolves</h2>
+<p>In the Prehistoric and Copper Ages, wolves follow deer during the last 30 seconds of each 120-second year. Select two Citizens and right-click the same herd. Both hunters must be within 72 units of it when they collect food. Each gets 4 extra food per load.</p>
+<p>For a lone hunter, keep a friendly scout or fighter within 95 units of the herd. A working Town Center or Capitol keeps wolves away within 220 units. The herd can move, so check its label again after it crosses the ground.</p>
+<div class="line tools"><label>Encounter <select id="wolfView"><option value="circle">Circling the herd</option><option value="stalk">Stalking</option><option value="strike">Lunge</option><option value="retreat">Withdrawal</option><option value="party">Second hunter</option><option value="escort">Scout escort</option></select></label></div>
+<img id="wolfPhoto" alt=""><p id="wolfNote" aria-live="polite"></p>
+<p>These examples start with a normal load of 16 food. An exposed hunter loses 1 HP and carries half a load at pickup. The injury cannot reduce the hunter below 1 HP. The wolf is a seasonal hazard and cannot be targeted.</p></section>
+<section><h2>Building and repairing</h2><p>Watch the walls rise as workers build. To repair damage, select a worker and right-click the building. A short scaffold appears when the crew reaches it and has timber to spend. If repairs stop, check your timber supply and whether the building is being upgraded.</p><p>A House raises the population limit. If you run out of room, finish the new house before queuing more troops. Press 9 at the Toolmakers’ Camp (Workshop from Copper) to train an Engineer for machinery and faster upgrades. Repairs spend one timber per half second for the crew. Reissue repair after construction or a retrofit ends.</p>
+<p>An epoch changes the architecture of existing buildings, including those without a new purchase. Each epoch adds 5% of base HP, rounded down on the combined bonus. A settlement gains another 10 HP per local upgrade. A fresh Copper Tower has 47 HP. A paid weapon upgrade changes its base health again.</p>
+<p>Choose a Hunters’ lodge (Guard school from Copper) for a mixed army or the Marksmen’s Lodge for tougher Rock Throwers. A Foundry speeds training and pollutes the river. A Cooperative provides five beds and keeps normal training speed. Inspect pollution with a Gauge and place Settling ponds for cleanup.</p>
+<p>Drag to lay a straight or diagonal wall. To join two friendly towers, gates or wall ends, drag from one base to the other. The sections fit the gap. You pay only for new sections. Check the red rings for obstructions, including citizens walking to the site. On Twin Fords, leave the approaches to the river crossing clear. Bronze Age walls have a wide stone base. The change in shape leaves gate openings clear. Choose Gate and click a finished section to cut a passage. Once construction ends, friendly units can pass automatically. The moving doors show nearby traffic. There is no open or close command. To breach a wall, select a Ram Crew and right-click the enemy gate. Watch the health bar on that section. Breaking one gate leaves the next one standing. If you see a breach and save the game, the gap stays open when you reload. Send guards ahead to protect the crew from enemy soldiers. Upgrade sections before cutting gates so the gates inherit the core and sensors. Reinforcing a Tower costs 24 stone. This adds 30 base HP to a basic tower or 45 to an upgraded tower. The catalog shows unreinforced values.</p></section>
+<section><h2>Repairing a Settlement</h2>
+<p>Assign a Citizen to the damaged Settlement and send another to cut timber. The builder waits with the hammer lowered if the stockpile is empty. Once timber arrives, the builder resumes work without another order. The scaffold comes down when the Settlement reaches full health.</p>
+<div class="line tools"><label>Epoch <select id="mendAge"></select></label>
+<label>Stage <select id="mendStage"><option value="wait">Waiting for timber</option><option value="load">Timber on the way</option><option value="work">Hammering</option><option value="done">Full health</option></select></label></div>
+<img id="mendPhoto" alt=""><p id="mendCaption" aria-live="polite"></p>
+<p>These three matches on Twin Fords start with 16 HP of damage. One Citizen restores 2 HP every half second for 1 timber. The repair takes 8 timber from the first delivery. Extra workers speed up repairs. The crew can restore up to 8 HP per half second.</p></section>
+<section><h2>Workwear</h2>
+<p>Early Engineers carry marking stakes on their backs. In the Motor Age, look for a hard case. Later models add an antenna. An Engineer carrying bridge supplies wears a coil of rope instead.</p>
+<p>The Citizen stands on the left and the Engineer on the right. Switch between the lift and the strike to see where the hammer lands. Use the field view to check the pair at a distance. These staged poses show how their clothes and tools change across the epochs.</p>
+<div class="line tools"><label>Epoch <select id="wearAge"></select></label>
+<label>Pose <select id="wearPose"><option value="0">At rest</option><option value="1">Walking to work</option><option value="2">Carrying food</option><option value="3">Hammer lift</option><option value="4">Hammer contact</option><option value="5">Field view</option></select></label></div>
+<img id="wearPhoto" alt="" style="max-width:600px"></section>
+<section><h2>Workers and deliveries</h2>
+<p>Workers normally carry 16 food or timber per trip. Research Carts at the Market for 30 coin to add 8 to each load. This helps most on long routes. A closer Depot also cuts the time workers spend walking.</p>
+<div class="line tools"><label>Epoch <select id="haulAge"></select></label>
+<label>Task <select id="haulView"></select></label></div>
+<img id="haulPhoto" alt=""><p id="haulNote" aria-live="polite"></p></section>
+<section><h2>From construction to rubble</h2>
+<p>Follow the same hillside plot through six stages. Change the epoch to see which building materials and tools the crew uses. While work is underway, the scaffolds leave a gap for the entrance. From the Atomic Age, you can also inspect the tallest housing and an industrial building from completion through collapse.</p>
+<div class="line tools"><label>Epoch <select id="buildAge"></select></label>
+<label>Building <select id="buildKind"></select></label>
+<label>Stage <select id="buildView"><option value="frame">Construction · 25%</option><option value="roof">Construction · 75%</option><option value="done">Complete</option><option value="repair">Repairs · 45% health</option><option value="fall">Collapse</option><option value="ruin">Rubble</option></select></label></div>
+<img id="buildPhoto" alt=""><p id="buildNote" aria-live="polite"></p>
+<p>After destruction you can rebuild on the plot immediately. The debris does not block units. It can stay visible for up to a minute and disappears sooner if you lose sight of the plot or build over it.</p></section>
+
+<section><h2>Along the river</h2>
+<p>Some clearings hold the remains of an old shelter or a cold fire. These landmarks sit inside the woods. They give no supplies and have no orders.</p>
+<div class="line tools"><label>View <select id="habitatView"><option value="shelter">Old shelter</option><option value="hearth">Cold hearth</option><option value="mist">Dawn mist</option><option value="birds">Waterbirds</option></select></label></div>
+<img id="habitatPhoto" alt=""><p id="habitatCaption" aria-live="polite"></p>
+<p>Reduced weather effects hide the drifting leaves, low mist and flying birds. The ground landmarks stay visible.</p></section>
+<section><h2>Reading the landscape</h2>
+<p>On a generated map, open Terrain &amp; coast before you start and choose the regions you want. In a match, hover over explored ground away from buildings and resources to see the region boundary and its effects. Open World in this guide to see all six landscapes.</p>
+<p><b>Volcano.</b> Watch the plume above the crater. It thickens during the 20 seconds before ashfall. The countdown gives the exact timing, including when reduced motion hides the smoke. Move workers out before ashfall interrupts gathering and training.</p>
+<p><b>Swamp.</b> The continuous strip of planks marks the safe crossing. Off the planks, heavy troops slow down. Leave an idle Citizen anywhere inside the swamp to turn illness into healing for your people in the marsh.</p>
+<p><b>Plateau and caves.</b> Approach the plateau from either side of the broken rock face. Look for timber supports under the rock overhang at each cave entrance. Survey both entrances before sending a unit through.</p>
+<p><b>Floodplain and tundra.</b> Winding channels mark fertile ground that can flood. Pale ground and low scrub mark tundra. The season and warning labels tell you when to prepare for flooding or cold.</p></section>
+<section><h2>Landmarks through time</h2>
+<p>Look at the skyline to tell neighboring epochs apart. In the Age of Sail, a lookout and signal mast replace the Renaissance dome. The Industrial clock tower has a square top, and a tall brick chimney rises above the Workshop. In the Orbital Age, a single vaulted roof replaces the sawtooth ridges of the Information Age Workshop.</p>
+<p>The founding camp grows into the settlement hall shown on the left. From the Copper Age, the Temple stands on the right with two offering bowls beside its steps. These views use the basic buildings at the same zoom. You can recognize the epoch by the roofline even before you buy an upgrade.</p>
+<div class="line tools"><label>Epoch <select id="landmarkAge"></select></label></div>
+<img id="landmarkPhoto" alt=""><p id="landmarkNote" aria-live="polite"></p></section>
+<section><h2>Military buildings</h2>
+<p>Look for the practice targets at the Drill Yard and the row of stall doors at the Stable. The Keep starts with four stone towers. Later versions have angled bastions, then low bunkers and finally a command post with a wide observation window.</p>
+<div class="line tools"><label>Epoch <select id="armyAge"></select></label></div>
+<img id="armyPhoto" alt=""><p id="armyNote" aria-live="polite"></p></section>
+<section><h2>Timber and forestry</h2>
+<p>Select a Citizen and right-click a timber deposit. The Citizen cuts wood and carries it back. You can spend the timber after delivery. As the supply falls to 75%, 50% and 25%, fewer trees remain and cut stumps appear. The deposit disappears when empty.</p>
+<div class="line tools"><label>Feudal timber deposit <select id="logView"><option value="stand">Full stand</option><option value="thinning">75% left</option><option value="clearing">50% left</option><option value="last">25% left</option><option value="haul">Carrying timber</option><option value="rack">Receiving timber</option></select></label></div>
+<img id="logPhoto" alt=""><p id="logNote" aria-live="polite"></p>
+<p>From the Bronze Age, a completed Coppice produces timber automatically. It supplies 10 timber every 10 seconds while operating. Upgrade it to a Managed forest for 18 timber on the same schedule. No woodcutter is needed.</p>
+<p>A Managed forest costs 35 timber and stops producing for eight seconds during the upgrade. Once work resumes, it earns eight extra timber per payment. Allow five payments to recover the price, or six if the work interrupts a payment.</p>
+<p>From the Steam Age, a rival can plant a second Coppice when wood runs low. Scout the outskirts before committing troops to a raid. Clearing one stand may leave the rival with a second source of timber.</p>
+<div class="line tools"><label>Epoch <select id="woodAge"></select></label></div>
+<img id="woodPhoto" alt=""><p id="woodNote" aria-live="polite"></p>
+<p>Look for new shoots behind the log stack. The cutting bench gives way to a powered saw in the Steam Age. The stack on the right is taller because the forest is upgraded. It stays the same size after each delivery.</p></section>
+<section><h2>Quarries and mines</h2>
+<p>Build a Stone Pit or Quarry near stone. Use a Mine for ore and gold. Select Citizens and right-click the deposit to gather. An operating building within 150 map units of the deposit adds 8 to each matching load. Stoneworks and Refineries raise that bonus to 16. Only the largest nearby bonus applies.</p>
+<div class="line tools"><label>Deposit <select id="seamKind"><option value="stone">Stone</option><option value="ore">Iron ore</option><option value="gold">Gold</option></select></label>
+<label>View <select id="seamView"><option value="100">Full</option><option value="75">75% left</option><option value="50">50% left</option><option value="25">25% left</option><option value="pick">Pick strike</option><option value="load">Carrying a load</option></select></label></div>
+<img id="seamPhoto" alt=""><p id="seamNote" aria-live="polite"></p>
+<p>These examples use Feudal Citizens. The buildings below improve gathering. You can start mining without them.</p>
+<div class="line tools"><label>Epoch <select id="pitAge"></select></label></div>
+<img id="pitPhoto" alt=""><p id="pitNote" aria-live="polite"></p>
+<p>Look for stepped rock faces at the Quarry and a braced tunnel at the Mine. The hoists and carts show how material moves through the yard. Check the deposit itself for the amount left. The rock face recedes at 75%, 50% and 25%. The deposit disappears when empty.</p></section>
+<section><h2>Industry through time</h2>
+<p>Start with the Workshop on the left. As the Ironworks grows, look for the low furnace beside the fuel shelter, then the tall furnace with pipes and service platforms. The Arsenal replaces wheeled guns with a hoist. The Engine House has a large flywheel.</p>
+<div class="line tools"><label>Epoch <select id="industryAge"></select></label></div>
+<img id="forgePhoto" alt=""><p id="forgeNote" aria-live="polite"></p>
+<div id="millRow"><p>The Ordnance Mill has a press beside the tracks. Look for vehicle bays at the Motor Pool, an inspection frame above the Robotics Lab and a roller line beside the Automated Factory.</p>
+<img id="millPhoto" alt=""><p id="millNote"></p></div></section>
+<section><h2>Public squares</h2>
+<p>The Barracks and Temple stand at the top of the picture. The Market is on the lower left and the settlement hall is on the lower right. These staged views keep the same four plots so you can compare roof shapes, entrances and building materials.</p>
+<div class="line tools"><label>Epoch <select id="courtAge"></select></label><label>Setting <select id="courtRegion"></select></label></div>
+<img id="courtPhoto" alt=""><p id="courtCaption" aria-live="polite"></p>
+<h3>Life in the square</h3>
+<p>Zoom in during the day. A shopper walks up to the left stall, turns and walks back with a basket or bag. A seller sorts produce and a cook stirs a pot on the right. Outside the hall, residents stop to read the notices. In rain or snow, visitors and pigeons take shelter. These residents are part of the scenery. You cannot select them and they do not use population slots or supplies.</p>
+<div class="line tools"><label>Close view <select id="lifeView"><option value="y">Market stalls</option><option value="v">Settlement notices</option></select></label></div>
+<img id="lifePhoto" alt=""><p id="lifeCaption"></p>
+<p>Look for the equipment rack at the Barracks and the stairs at the Temple. The paths show how the buildings fit together. They do not increase movement speed. You can place the buildings separately.</p></section>
+<section><h2>Residential streets</h2>
+<p>Compare the same three House plots across epochs. Each row shows basic Houses with the same capacity. Look for a sheltered seat, a small garden or water jars near the door. Later homes can have roof terraces and covered side passages.</p>
+<div class="line tools"><label>Epoch <select id="streetAge"></select></label><label>Setting <select id="streetRegion"><option value="Plain">Open ground</option><option value="Floodplain">Floodplain</option><option value="Cave">Stone country</option><option value="Tundra">Tundra</option></select></label></div>
+<img id="streetPhoto" alt=""><p id="streetCaption" aria-live="polite"></p>
+<p>These staged views keep the ground and camera fixed. Compare the Feudal roofs first. From the Steam Age on, more houses share the same roofing materials. Build two Houses side by side and a fence, wall or planted strip can divide the yards. Low fences and garden walls mark the edge of a yard. Units can cross them. Build Walls and Gates to defend a street.</p></section>
+<section><h2>The farming year</h2>
+<p>Open <b>Economy → Diplomacy</b> to arrange safe passage with one rival for 90 game seconds. Both sides stop targeting each other. Other rivals, hazards and area damage can still hurt you. Watch the countdown on Economy. You get one pact per rival, one at a time. Breaking it early restores hostilities immediately and rules out all further pacts that match.</p>
+<p>Open <b>Economy</b>, pick a resource and choose up to 1, 3 or 5 idle citizens. Press <b>Assign</b> once to send them to nearby visible deposits within 340. Engineers and workers already on a job stay put. The order only runs once. Select a worker and right-click to change jobs.</p>
+<p>Open Economy or hover over Food to see the season and how long it lasts. Each season takes 30 game seconds. A new epoch keeps the same calendar.</p>
+<p>Zoom in along the front edge of the field. In the Copper Age, sparrows hop beside the crops. From the Bronze Age on, a hen scratches for food with two chicks nearby. The birds and gardeners take shelter in rain or snow and at night. The birds are scenery and provide no food.</p>
+<div class="line tools"><label>Season <select id="farmSeason"><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label></div>
+<img id="farmPhoto" alt=""><p id="farmCaption" aria-live="polite"></p>
+<p>These four views show the same full Classical Farm. Short stalks in winter still yield food. As Citizens gather, cut stubble replaces standing grain at 75%, 50%, 25% and empty. Select the Farm to check its remaining food.</p>
+<p>Weather moves across the map on a separate schedule. Wind bends the stalks, rain turns dirt tracks muddy and snow settles between the rows. The ground stays wet or white briefly after a front passes. The marks give no extra movement penalty.</p></section>
+<section><h2>Fields and harvests</h2>
+<p>Select a Citizen and right-click your plot. The worker gathers food, delivers it and returns for another load. The basic plot on the left holds 240 food. Irrigation raises capacity to 360 on the right.</p>
+<div class="line tools"><label>Epoch <select id="fieldAge"></select></label></div>
+<img id="fieldPhoto" alt=""><p id="fieldNote" aria-live="polite"></p>
+<div class="line tools"><label>Worker movement <select id="reapPhase"><option value="4">Reach</option><option value="8">Return stroke</option></select></label></div>
+<img id="reapPhoto" alt=""><p id="reapNote" aria-live="polite"></p>
+<p>In the Classical Age, look for a bucket wheel on the upgraded field. From the Steam Age, a reel turns at the edge of both fields. On your plots, the wheel or reel stops while the only farmer is away delivering food.</p>
+<div class="line tools"><label>Epoch <select id="cutAge"></select></label><label>Food left <select id="fieldStock"><option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="25">25%</option><option value="0">Empty</option></select></label></div>
+<img id="cutPhoto" alt=""><p id="cutNote" aria-live="polite"></p><p>Each quarter of the food supply leaves another strip of stubble. The empty view is for comparison. In a match, the plot disappears when a worker takes the last load.</p>
+<p>To keep a productive field, research Seed saving and leave some food on the plot before spring. A working plot recovers up to 60 food each spring, or 120 near a Town Center or Capitol. It cannot exceed its capacity.</p></section>
+<section><h2>Goats and milk</h2>
+<p>Research Goat herding to add a pen to each working garden or farm. Select a Citizen and right-click the plot. While a farmer is assigned, the plot adds <strong>2 food every 10 seconds</strong> on top of the harvest. A farmer taking food to a store still counts.</p>
+<p>For more milk, assign one farmer to each of several plots. Adding another farmer to the same plot only helps gather the crop.</p>
+<div class="line tools"><label>Epoch <select id="penAge"></select></label>
+<label>Activity <select id="penMode"><option value="idle">Unstaffed</option><option value="graze">Grazing</option><option value="milk">Milking</option></select></label></div>
+<img id="penPhoto" alt=""><p id="penNote" aria-live="polite"></p></section>
+<section><h2>Settlement views</h2>
+<p>Choose a scene and change the zoom to explore five staged settlements on Twin Fords. Choose the Information Age to compare the same streets at dawn, midday, sunset and night. Watch the shadows change direction and the sky reflect in the glass. With weather enabled, windows light up after dusk. One full day takes four minutes of game time.</p>
+<div class="line tools"><label>Scene <select id="studyAge"></select></label><label>Zoom <select id="studyZoom"><option value="wide">Strategic</option><option value="field" selected>Field</option><option value="close">Close</option></select></label></div>
+<img id="studyPhoto" alt=""><p id="studyCaption" aria-live="polite"></p>
+<p>Follow the narrow paths from building entrances to the main track. The earliest doorways open onto packed earth. By the Classical Age, stone paths lead away from the steps. By the Industrial Age, gravel covers much of the stone. Asphalt appears in the Motor Age. Paths give no speed bonus. Garden beds and birds are scenery and supply no food.</p></section>
+<section><h2>Architecture through time</h2>
+<p>Choose a building and a version to follow the same design through every epoch where you can use it. The menus use the latest names. Each picture shows the name and health for that period. Open it to check costs and abilities.</p>
+<div class="line tools"><label>Building <select id="archKind"></select></label><label>Version <select id="archVersion"></select></label></div>
+<p id="archNote" aria-live="polite"></p>
+<div class="grid" id="archCards"></div></section>
+<section><h2>Recognizing Feudal buildings</h2>
+<p>Choose a group, then open a picture for costs, health and other details. Switch to the last upgrade to see how the same sites change. The Hall of Heroes has one design here.</p>
+<div class="line tools"><label>Group <select id="yardGroup"><option value="45XC">Production</option><option value="t1H723">Defenses</option><option value="EDI">Training and care</option><option value="AYZ¶">Council and learning</option><option value="GPF">Water and food</option></select></label>
+<label>Show <select id="yardTier"><option value="0">Base building</option><option value="1">Last upgrade</option></select></label></div>
+<p id="yardNote" aria-live="polite"></p><div class="grid" id="yardCards"></div></section>
+<section><h2>A Feudal settlement</h2>
+<p>Start at the Market near the bottom of the picture. Follow the paths north to the Barracks, then turn right to find the Workshop. Farms lie to the west, and the settlement hall overlooks the road. This example uses the same plots in every view.</p>
+<div class="line tools"><label>View <select id="villageView"><option value="district">Daylight</option><option value="evening">Evening</option><option value="forge">Working forge</option><option value="rain">Forge in rain</option><option value="home">House</option><option value="garden">Kitchen garden</option><option value="hall">Settlement</option><option value="town">Town Center</option><option value="upper">Capitol</option><option value="cottage">House plot</option><option value="longhouse">Longhouse</option><option value="court">Courtyard House</option><option value="barracks">Barracks</option><option value="guard">Guard school</option><option value="range">Marksmen’s Lodge</option><option value="temple">Temple</option><option value="sanctuary">Sanctuary</option><option value="market">Market</option><option value="exchange">Exchange</option><option value="depot">Depot</option><option value="freight">Freight yard</option><option value="porch">Longhouse repairs</option><option value="drill">Barracks repairs</option><option value="steps">Sanctuary repairs</option><option value="lift">Settlement repairs</option><option value="grain">Farm and Depot</option><option value="shower">Farm in rain</option><option value="dusk">Farm at dusk</option></select></label></div>
+<img id="villagePhoto" alt=""><p id="villageNote" aria-live="polite"></p></section>
+<section><h2>Recognizing buildings</h2>
+<p>These three plots stay in the same order. Switch the weather to see how rain changes roofs, walls and paths. Compare the shape of each entrance when the colors are hard to see.</p>
+<div class="line tools"><label>Epoch <select id="frontAge"></select></label><label>Weather <select id="frontSky"><option value="dry">Dry</option><option value="wet">Rain</option></select></label></div>
+<img id="frontPhoto" alt=""><p id="frontNote" aria-live="polite"></p>
+<p>The entrance shows what the building does. Select it to check its upgrades and available commands.</p></section>
+<section><h2>Building on a hillside</h2>
+<p>Compare the middle row before and after upgrades. The six neighboring houses stay in place. On steep ground, look for a retaining wall on the downhill side and steps leading up to the door. These supports appear automatically and cost no extra resources.</p>
+<div class="line tools"><label>Epoch <select id="hillAge"></select></label>
+<label>Buildings <select id="hillStage"><option value="slope">Before upgrades</option><option value="terrace">After upgrades</option></select></label></div>
+<img id="hillPhoto" alt=""><p id="hillNote" aria-live="polite"></p></section>
+
+<section><h2>Housing and industry at a bend</h2>
+<p>Follow the entrance of the building in the middle. Switch the high ground from one side of the road to the other. A house can have a short staircase where a factory has a sloping loading ramp. Both are part of the building. You don’t need to place them separately.</p>
+<div class="line tools"><label>Epoch <select id="bendAge"></select></label>
+<label>Middle plot <select id="bendPlot"><option value="works">Industry</option><option value="homes">Housing</option></select></label>
+<label>High ground <select id="bendSide"><option value="fall">Left</option><option value="rise">Right</option></select></label></div>
+<img id="bendPhoto" alt=""><p id="bendNote" aria-live="polite"></p></section>
+
+<section><h2>Roads through time</h2>
+<p>These views follow the same four plots on Twin Fords. Use the epoch menu to see the cart track change near the buildings. The road returns to dirt beyond the settlement. The bridges keep their timber decks.</p>
+<div class="line tools"><label>Epoch <select id="laneAge"></select></label></div>
+<img id="lanePhoto" alt=""><p id="laneNote" aria-live="polite"></p>
+<p>Short paths can connect completed buildings to the road or to one another. On maps without cart tracks, look for paths between nearby entrances. Roads appear automatically. They cost nothing and give no movement bonus.</p></section>
+<section><h2>The river road</h2>
+<p>Look for the House on the left, the Barracks with its weapons rack in the center and the Workshop next to the bridge. The smaller building south of the road is a Depot. A Citizen carries timber toward it while an Engineer maintains the crossing.</p>
+<p>Switch epochs to compare the same stretch of road. Switch views to see the effect of rain or compare an idle Workshop with one training a recruit. These are staged pictures from Twin Fords.</p>
+<div class="line tools"><label>Epoch <select id="districtAge"></select></label><label>View <select id="districtView"><option value="road">River road</option><option value="rain">Rain</option><option value="garden">Kitchen garden</option><option value="approach">House path · dry</option><option value="runoff">House path · rain</option><option value="idle">Idle workshop</option><option value="work">Working workshop</option><option value="frame">Construction · 25%</option><option value="roof">Construction · 75%</option><option value="damage">Damaged workshop</option><option value="repair">Repair in progress</option><option value="finishing">Final repairs</option><option value="collapse">Collapse</option><option value="smolder">Smoke after collapse</option><option value="ruins">Rubble</option><option value="closed">Depot at rest</option><option value="delivery">Timber delivery</option><option value="shore">Riverbank herd</option><option value="shelter">Depot in rain</option><option value="gate">Gatehouse at rest</option><option value="passage">Friendly passage</option></select></label></div>
+<img id="districtPhoto" alt=""><p id="districtCaption" aria-live="polite"></p>
+<p>The Bronze Age Workshop shades its casting molds with reeds. The Iron Age Workshop stores charcoal under a peaked timber roof. Look for glowing coals when the furnace is working.</p>
+<p>When a Feudal Workshop trains a unit, look for smoke from the chimney. At close zoom, watch the bench while a Workshop trains an Engineer. In the Feudal Age, hot flakes fly off the bar as the hammer lands. The Industrial drill leaves metal shavings. In the Information Age, a light follows the probe across the contacts. Work stops during an upgrade and resumes when the building can train again. The operator is part of the building. You can select the Engineer once training finishes.</p></section>
+<section><h2>Reading a busy street</h2>
+<p>Zoom in on your town. On the left, a worker tends the Workshop bench. On the right, two recruits practice outside the Barracks. Watch them lower their staffs or raise their rifles together. They show that training is underway. You can select the new unit once it leaves the building.</p>
+<div class="line tools"><label>Street view <select id="yardActivity"><option value="street-5-active">Feudal · Training</option><option value="street-5-idle">Feudal · Idle</option><option value="street-5-upgrade">Feudal · Upgrading</option><option value="street-9-active">Industrial · Training</option><option value="street-9-idle">Industrial · Idle</option><option value="street-9-upgrade">Industrial · Upgrading</option><option value="street-12-active">Information · Training</option><option value="street-12-idle">Information · Idle</option><option value="street-12-upgrade">Information · Upgrading</option></select></label></div>
+<img id="yardActivityPhoto" alt="">
+<p>Compare the same street with both queues empty. During an upgrade, a barrier across the entrance marks the pause. Select the building to check its orders.</p>
+<p>In the middle, a shopper leaves the Market with a full basket and returns with it empty. The shopper takes shelter in rain or snow. The basket is scenery. To buy or sell goods, select the Market.</p></section>
+<section><h2>Inside the training yards</h2>
+<p>Look behind the fence on the left. While the Stable trains a unit, a groom brushes a horse beside the water trough. Switch to the Imperial stud to see the fourth stall in use.</p>
+<div class="line tools"><label>Training yards <select id="practiceView"><option value="practice-5-active">Feudal · Training</option><option value="practice-5-idle">Feudal · Idle</option><option value="practice-5-stud">Feudal · Imperial stud</option><option value="practice-9-active">Industrial · Training</option><option value="practice-9-idle">Industrial · Idle</option><option value="practice-9-stud">Industrial · Imperial stud</option><option value="practice-12-active">Information · Training</option><option value="practice-12-idle">Information · Idle</option><option value="practice-12-stud">Information · Imperial stud</option></select></label></div>
+<img id="practiceViewPhoto" alt="">
+<p>The Drill Yard in the middle has one person practicing. Its upgrade, the Military Academy on the right, has two. Both use bows at straw targets in the Feudal Age and rifles at steel targets from the Industrial Age.</p>
+<p>Each upgrade doubles training speed. Orders still finish one at a time. The figures show when your queue is moving. Select the building to see which unit is next. If training has finished and the unit hasn’t appeared, check for room around the building.</p></section>
+<section><h2>Where research happens</h2>
+<p>Zoom in and look for the person at a desk. The teaching site is on the left, the University is in the middle and the Hospital is on the right. Only the building running the national project gets a researcher. Selecting another building leaves the work where it started.</p>
+<div class="line tools"><label>National project <select id="projectHost"><option value="study-5-center">Feudal · Teaching site</option><option value="study-5-campus">Feudal · University</option><option value="study-5-clinic">Feudal · Hospital</option><option value="study-5-idle">Feudal · No project</option><option value="study-9-center">Industrial · Teaching site</option><option value="study-9-campus">Industrial · University</option><option value="study-9-clinic">Industrial · Hospital</option><option value="study-9-idle">Industrial · No project</option><option value="study-12-center">Information · Teaching site</option><option value="study-12-campus">Information · University</option><option value="study-12-clinic">Information · Hospital</option><option value="study-12-idle">Information · No project</option></select></label></div>
+<img id="projectHostPhoto" alt="">
+<p>At the Teaching Hearth and Craft Circle, look for stone tools on a hide mat. At the Scroll House, the scholar writes. In later ages, watch the telescope turn with the dome. The display on the desk shows activity. Open Research for the time left. To stop the project, select the building, check the refund and choose <b>Cancel study</b>. The desk clears when the study ends.</p>
+<p>Spring flood and the Study Hall can run alongside the national project. These pictures show the equipment without the workers so you can see the details. The Workshop on the left gains a model bridge one plank at a time. Marks appear on a sheet outside the Temple on the right. Each table appears only while its assigned worker is studying.</p>
+<div class="line tools"><label>Feudal field studies <select id="fieldStudies"><option value="study-field-waiting">Waiting for workers</option><option value="study-field-desk">Workshop only</option><option value="study-field-hall">Study Hall only</option><option value="study-field-both">Both staffed</option></select></label></div>
+<img id="fieldStudiesPhoto" alt=""></section>
+<section><h2>Choosing a tradition and a research path</h2>
+<p>The sun or crescent beside the match clock shows day or night. The ring runs down to the next change. Hover for the time until sunset or sunrise. Day lasts 160 game seconds and night lasts 80. Solar panels stop at night, even with clear skies.</p>
+<p>To play the same opening as a friend, open <b>Share an offline scenario</b> in New skirmish. Choose <b>Create code</b> and copy the selected text. A blank seed gets a number. On the same game build, paste the text and choose <b>Load code</b>. Check the settings, then start. You share the map, rivals, rules and objective. Each side starts with five citizens and one settlement. The code carries no saved progress.</p>
+<p>In New skirmish, leave Founding tradition on Shared rules for equal starting abilities. Choose a tradition to give each side a permanent specialty. The computer picks according to its doctrine. Check Economy for your match’s tradeoff.</p>
+<div id="foundingGuide"></div>
+<p>In Research, open Technology or the tree. From Iron, choose Quarry guilds for stone or Foresters for timber. From Feudal, choose Protective drill to strengthen the line or Siege drill to break fortifications. These are optional. Completing one study closes its alternative for this match. Cancel before completion to change course.</p></section>
+<section><h2>Studies and crossings</h2><p>Open Research, select a card, then fund it. One national slot serves Units, Medical, Technology, Humanities and Energy. Units contains combat upgrades only. Follow the stars above the cards. A star opens its study without spending supplies. Finish the unit study and any starred Technology study in either order, then pay for the advance at a settlement. The Research chapter lists prices and prerequisites. Losing the building doing the research cancels that project without a refund. Losing a separate prerequisite building does not cancel it. Completed studies survive.</p>
+<p>Spring flood, Study Hall and Trails use separate workers and timers. Fund the Workshop investigation for 30 food and 25 timber. It takes 20 seconds after a worker arrives. Delivering 16 ore before funding guarantees a Hydraulic Tools option. Adopt one finding permanently or bank the choice. Irrigation adds 8 food per farm or fishery load. Modular Spans makes gates drop-off points and speeds nearby troops. Hydraulic Tools boosts nearby ore loads.</p>
+<p>Add a Study Hall to a Temple for 25 timber. Train a Scholar to choose Stoneworking, Trailcraft or a mix. Add a Trail Camp to a House for 20 timber and assign a Pathfinder. A five-second survey speeds nearby loaded workers by 25% for 45 seconds. With Modular Spans, use an Engineer and Trails to deploy a temporary bridge on Twin Fords.</p></section>
+<section><h2>Equipment through the ages</h2>
+<p>Choose a group, then change the epoch to see how equipment changes. Follow the bow to recognize the Bow Crew as the archers change clothes. Look for the cross on the Medic’s bag. A new uniform alone gives no combat bonus. Open a picture to check the stats. Select “Include building upgrades” to compare alternatives. For example, a Cooperative has a covered workbench where a Feudal Foundry has a furnace.</p>
+<div class="line tools"><label>Group <select id="serviceGroup">
+<option value="nrSBÀÁÄÆÈÊÌÐL">Infantry and archers</option>
+<option value="cd9Mik">Workers, scouts and support</option>
+<option value="RÅÇËÍÎÏÑÒÓÕ¿Ôÿ_">Siege and ground vehicles</option>
+<option value="ôõöøûý">Aircraft</option>
+<option value="·òóùú÷ü">Boats and ships</option>
+<option value="vhlmyAIYZ¶">Town and learning</option>
+<option value="bfw45XCJNOQ«DE">Training and production</option>
+<option value="GFP">Water and fishing</option>
+<option value="t1H723¬T®">Defenses</option>
+<option value="ÂÃÉ">Cavalry</option>
+<option value="K[]">Ports and airports</option>
+<option value="¡§¨©¢£þª¤¥¦">Power</option>
+<option value="VµW@">Robotics and space</option>
+</select></label><label>Epoch <select id="serviceAge"></select></label>
+<label id="serviceVariants"><input type="checkbox" id="withUpgrades"> Include building upgrades</label></div>
+<p id="serviceNote" aria-live="polite"></p><div class="grid" id="serviceCards"></div></section>
+
+<section><h2>Horses and riders</h2>
+<p>Look for the weapon first. Lancers carry a long spear. Mounted archers carry a bow and a quiver. Dragoons fire a short gun. Headgear and saddles change over time, but a Lancer keeps the lance. Open a picture to check the unit’s attack and range.</p>
+<div class="line tools"><label>Epoch <select id="riderAge"></select></label></div>
+<p id="riderNote" aria-live="polite"></p><div class="grid" id="riderCards"></div>
+<p>Watch a horse from the side as it trots. The left front hoof lands with the right hind hoof. The other pair takes the next step. The rider leans into a turn and settles back as the horse stops.</p></section>
+<section><h2>How rivals save for the next epoch</h2>
+<p>In a Copper Age start, watch for Clubmen and Rock Throwers. Both can still train in Copper, so a rival can send a first wave before you see a new kind of fighter.</p>
+<p>The Vanguard favors early attacks. From the Classical Age, a safe town can train workers until it has eight to supply its army. From Steam, it can aim for ten when it has food to spare and isn’t saving for an advance. In a Standard Orbital game, the Vanguard instead aims for seven to leave room for troops. Scout the farms before you assume a failed attack has exhausted the town.</p>
+<p>From the Bronze Age on, a rival saving for the next epoch puts off extra Houses, tower upgrades and Engineer training. Workers can still repair buildings. Once the rival has the full price, it can pay before recruiting again.</p>
+<p>From the Classical Age on, even an aggressive rival with five fighters can spend at least the first minute of a two-minute cycle saving. A lull in reinforcements may mean the next wave will have better equipment. Scout the camp before you commit. A threat at home can pull the rival back into defense.</p>
+<p>In the Motor, Atomic and Information Ages, rivals can hold back up to three fighters near the capital for the first two minutes, while saving or during an advance. These fighters can still intercept a raid. Siege escorts stay with their crews.</p>
+<p>Once a rival has the required buildings and studies and at least three fighters, it can save for the first four minutes of each six-minute cycle measured from entry into the epoch. Its usual spending rules then resume. Outside an epoch race, it first takes 45 seconds to regroup and needs five fighters after recent losses. Defense and recovery still come first.</p></section>
+<section><h2>How rivals respond to your army</h2>
+<p>Scout the rival’s training buildings before you commit to one troop type. If a rival sees your Crossbowmen or gun infantry, it can train Lancers or Swordsmen to close the gap. Pikemen punish mounted troops. Tanks hit scout cars and recon rovers harder. The rival needs a working training building and pays the usual cost.</p>
+<p>A wounded fighter away from home may fall back even in an evenly matched group if it sees an enemy with a damage bonus against it. Keep a reserve close enough to cover a retreat.</p>
+<p>On long marches, watch for four fighters gathering together or a siege engine with an escort. A smaller group can still leave on every fourth wave.</p>
+<p>On Medium and Large maps, watch the approaches to both sides of your settlement. After 40 minutes a distant enemy that has found your town can take a wider route around the main battle. After an hour in Empire Building, the column can stay on the flank until it is closer to your town. After 80 minutes the route can widen again. Keep a reserve behind the front line to intercept siege crews.</p></section>
+<section><h2>Defending against raids</h2>
+<p>From the Bronze Age on, a rival can send one or two riders or scout vehicles around your flank while the main force attacks town. A working Farm, Workshop or Mine on the outskirts makes a tempting target, especially with Citizens nearby. Keep a fighter or a tower close to exposed work sites.</p>
+<p>The rival needs a current view of the building and keeps at least four fighters with the main attack. When the army regroups, a lone raider can head home even at full health if three or more enemies confront it near a work site.</p></section>
+<section><h2>Recovering after a raid</h2>
+<p>Check what your Citizens are carrying before you move them. If a Depot falls, a Citizen carrying timber can take the load to a surviving Settlement. If food runs low, send a free Citizen to a nearby food source. If the local food is gone, a Farm costs 20 timber. From the Bronze Age, a Coppice costs 55 food and provides timber when the nearby woods run out.</p>
+<p>After losing a building, a rival with fewer than 20 food or 20 timber can shift an idle Citizen or a gatherer to the missing supply once the camp is safe. It can start a replacement Farm or Coppice while another building is still under construction. Watch for a new work site before you assume the raid cut off production.</p>
+<p>When both starting woods are exhausted and the village cannot afford a Citizen or a Farm, an idle Citizen near a Settlement can recover a small load of timber. If the first delivery falls short of 20 timber, the last Citizen can stay close to home for the next load. The village needs a full minute without timber income before another recovery.</p></section>
+<section><h2>Guard a crossing or a work site</h2>
+<p>In <b>Economy → Plan a crew</b>, choose a settlement or depot to favor nearby deposits. Both the worker and the store must be within 340 of the source. Workers still deliver to the nearest available store. Below the food reserve, only food assignments go through. This check applies when you give the order. <b>Preview</b> lists available workers without sending them. <b>Recall last crew</b> stops the most recent assignment in this session. Workers finish deliveries and keep any newer orders.</p>
+<p>For a regular watch, select land fighters and open <b>Economy → Guard groups</b>. Pick a number, name the group and choose <b>Assign fighters</b>. This replaces the group on that number. Use <b>Select</b> to give orders. <b>Recall guards</b> sends only members still on watch back toward home.</p>
+<p>Select ground fighters, press <kbd>G</kbd> and right-click a post. They intercept visible enemy ground troops within 155 of the post and return when the area clears. They ignore workers, buildings, aircraft and ships. Siege crews cannot guard. Turn on routes and select a guard to see the boundary. Right-click elsewhere to take direct control.</p>
+<p>Computer opponents can send nearby counters against troops they see. Raiders look for busy, exposed work sites. Keep scouts near your logging routes and guard the workers you cannot afford to lose.</p></section>
+<section><h2>Protecting a siege crew</h2>
+<p>Assign a Shield Guard to escort a ram. The guard moves ahead on the march. When the crew stops, the guard tries to stand between it and visible shooters. A shield in the line of fire reduces a missile’s strength by two, but a hit still deals at least one damage.</p>
+<p>Two archers firing from the same side can both hit the shield. Attack from opposite sides to get past it. Rivals can pause at home or a forward post while a new guard catches up. If an escort falls far behind, a nearby soldier can take over.</p></section>
+<p>In the Orbital Age, stop a Mass driver just outside the Orbital Lance’s firing circle. The crew can hit the near wall of the tower from there. If fog or bad weather hides the tower, send a scout ahead. Keep troops beside the gun to intercept raiders. The crew can only fire at buildings. After 30 minutes in Empire Building, a well-fed Orbital rival with troops in the field may save timber for a Mass driver. Raiding its logging route can interrupt that plan. From the Motor Age onward, an Empire Building rival with a working Market can also sell food to buy timber after 30 minutes. It keeps at least 1,000 food in reserve.</p>
+<section><h2>Combat and recovery</h2>
+<p>Waiting horses flick their ears and lower their heads. These movements do not signal an enemy or change your orders.</p>
+<p>Lancers, Mounted archers and Dragoons make room for one another when they attack the same building. They stay within weapon range as they spread out. Riders can still bunch up on the approach or where obstacles block the way. Riders ordered to hold their ground stay put.</p>
+<p>Read the shape above each unit when the ranks close. Chevrons mark cavalry, triangles mark archers, throwers on foot and gun infantry, and squares mark land siege engines. Diamonds mark other troops. A number beside a chevron counts riders on the same side whose markers overlap. Each rider still has its own health bar when hurt or selected. Zoom in to fade the markers and see the weapons. Riders packed tightly together keep their count.</p>
+<div class="line tools"><label>Same battle <select id="rankView"><option value="town">Starting distance</option><option value="overview">Wider view</option></select></label></div>
+<img id="rankPhoto" alt="Look for mounted troops on both flanks and archers behind the central fighters.">
+<p>Follow an Arquebusier and the two Renaissance heroes from left to right. The flash marks the shot. Watch their boots as they move forward and lower their weapons. The end of the animation does not tell you when they can fire again.</p>
+<div class="line tools"><label>Renaissance volley <select id="volley"><option value="volley-raise">Taking aim</option><option value="volley-release">Firing</option><option value="volley-step">First steps</option><option value="volley-march">Back on the march</option></select></label></div>
+<img id="volleyPhoto" alt="">
+<p>At close zoom, look behind moving units. Tanks leave paired tread marks, wheeled vehicles leave narrow ruts, and soldiers and horses leave individual prints. Grass beside a path bends under passing feet and wheels. Tracks fade and disappear when you lose sight of the ground. They give no movement bonus or penalty.</p>
+<div class="line tools"><label>Ground conditions <select id="travel"><option value="travel-Dry">Dry ground</option><option value="travel-Rain">Rain</option><option value="travel-Snow">Snow</option></select></label></div>
+<img id="travelPhoto" alt="">
+<p>A tank shell leaves a short streak. A rocket leaves a curved smoke trail. The flash marks the hit. Dust and smoke can linger after the damage is done.</p>
+<div class="line tools"><label>Artillery <select id="ordnance"><option value="shell">Tank firing</option><option value="wake">Rocket in flight</option><option value="burst">Rocket impact</option><option value="scar">Ground crater</option></select></label></div>
+<img id="ordnancePhoto" alt="">
+<p>Cannonballs, shells, rockets and bombs can leave a crater where they hit a ground unit. The mark lasts up to 18 seconds and disappears if you lose sight of the ground. It offers no cover and does not slow troops.</p>
+<p>Watch a soldier’s feet when a hit lands. A soldier can flinch and keep fighting in the same spot. Check the health bar to see how much damage the attack did. A soldier who survives a burst reacts to the first round. If the burst brings them down, they fall on the last round. A guard drops the spear as they fall. Riders take longer to hit the ground. Look for a puff of dust on dry ground or a splash in rain. At close range, galloping horses kick up dust on dry ground and spray in rain. These effects leave no trail to follow through fog.</p><p>Look at attack, interval and armor together. Two hits for 5 damage can behave differently from one hit for 10 against an armored target. Pikemen gain 6 attack against cavalry. Lancers gain 4 against guns and crossbows. Tanks gain 6 against scout vehicles. Siege crews target buildings. Keep a Shield Guard between a missile shooter and a Ram Crew.</p>
+<p>Towers, armed watchposts and Gatehouses engage visible troops, then workers, then buildings whose centers fall inside the ring. Flak Towers, Radar Masts, later models of both and dedicated laser towers can hit aircraft. Riflemen also cover the air. A basic watchpost only warns. Send a scout to keep your target visible in fog.</p>
+<p>Medics restore 3 HP every two seconds, or 5 after Field triage. Keep wounded troops near a medical building. Only the strongest overlapping ward heals. A Medic flight delivers one Medic to clear land. Right-click the landing spot. The helicopter becomes the Medic and frees two population slots. If every Citizen dies, queue a free replacement at a settlement.</p></section>
+<section><h2>Inside the ward</h2>
+<p>Move wounded Citizens or troops within treatment range. They stay on the map and can keep working or fighting. At close zoom, look under the awning on the left. A kneeling attendant dresses a wound when the ward restores health. The two cots show activity. A ward can treat more than two patients in the same second.</p>
+<div class="line tools"><label>Treatment bay <select id="wardView"><option value="ward-0-empty">Infirmary · Empty</option><option value="ward-0-one">Infirmary · One patient</option><option value="ward-0-two">Infirmary · Two patients</option><option value="ward-1-empty">Hospital · Empty</option><option value="ward-1-one">Hospital · One patient</option><option value="ward-1-two">Hospital · Two patients</option><option value="ward-1-study">Hospital · Treatment and research</option><option value="ward-2-empty">Medical Center · Empty</option><option value="ward-2-one">Medical Center · One patient</option><option value="ward-2-two">Medical Center · Two patients</option><option value="ward-2-study">Medical Center · Treatment and research</option><option value="ward-3-empty">Air Rescue Hospital · Empty</option><option value="ward-3-one">Air Rescue Hospital · One patient</option><option value="ward-3-two">Air Rescue Hospital · Two patients</option><option value="ward-3-study">Air Rescue Hospital · Treatment and research</option><option value="ward-4-empty">Regenerative Institute · Empty</option><option value="ward-4-one">Regenerative Institute · One patient</option><option value="ward-4-two">Regenerative Institute · Two patients</option><option value="ward-4-study">Regenerative Institute · Treatment and research</option></select></label></div>
+<img id="wardViewPhoto" alt="">
+<p>Check the building’s information card for its healing rate, range and the number it treated last second. If two wards cover the same unit, only the stronger one treats it. An upgrade pauses treatment. A medical study can run while the ward treats patients. Look for the researcher at the separate desk on the right.</p>
+<p>A pale green section on your unit’s health bar shows how much health it gained after damage that second. The highlight also appears after a field Medic helps a soldier. A Medic can treat a soldier outside a ward’s range.</p></section>
+<section><h2>Fishing from a boat</h2><p>From the Age of Sail, build Naval Docks on the shore. Train a Fishing Boat for 20 food and 48 timber. Fishing Boats have no weapons and receive no combat upgrades. Select it to mark visible schools in the river, lakes and ocean. Right-click a school and wait for the boat to stop.</p><p>Each school supports one boat per faction. Every 8 seconds the boat adds 8 food directly to your stock, or 4 when pollution impairs fishing. Fish replenish. Moving the boat or losing your last working dock on that water resets the haul. A Settling Pond treats pollution. It is a building and cannot host boats.</p></section>
+<section><h2>Sea and air</h2><p>Build Naval Docks on clear land beside a connected body of water. The Marine yard trains land troops. Right-click a visible soldier on the shore with a Frigate, Destroyer or Aircraft Carrier. The ship sails into range if it can reach a firing position. It picks targets automatically and can also fire at aircraft. Bomb Ketches attack buildings only. Refitted docks unlock landing ships, cargo vessels and destroyers. Load a transport by selecting passengers and right-clicking it.</p>
+<p>Aircraft carry five minutes of fuel. At 20% or sooner on long trips they divert toward an operating airport or carrier. Helicopters can also use a heliport. Hold makes planes patrol and helicopters hover. Keep a return route available before committing a bomber.</p></section>
+<section><h2>Power and expeditions</h2><p>From Industrial, open Power for generators and Grid for distribution. Start with coal, then extend poles from the generator or settlement. Teal links show coverage. Red rings mark disconnected buildings. Open the power panel to check demand and the forecast. Batteries store surplus for nighttime and peaks.</p>
+<div class="line tools"><label>Industrial sites <select id="industry"><option value="haul">Quarry and mine</option><option value="works">Machinery and deliveries</option><option value="grid">Power stations</option></select></label></div>
+<img id="industryPhoto" alt=""><p id="industryCaption" aria-live="polite"></p>
+<p>In Atomic, research Nuclear Fission at a Research Center with a University. Fusion needs this study and 50 stored energy. Antimatter needs the same study, a working Advanced Fusion Complex and a reserve of 100 energy. Reactors shut down below 25% health. A Space Station can spend 100 energy on a 90-second scouting pass. In Orbital, the Zenith laser stays grayed out until you store 1,000 energy, even in Godmode. Only a confirmed launch spends the charge and starts the five-minute cooldown. Clear friendly troops from the blast.</p>
+<p>In the Orbital Age, research Robotics first if you haven’t already. Choose Synthetic muscles in Technology to train Cinder Lancers at a Robotics lab. Their red laser rifles hit harder than Kestrel lasers but have less range. Both machines can lose weapons control at the same time. Keep conventional infantry nearby.</p>
+<p>For a nuclear missile, upgrade a Launch complex through Orbital Port and Strategic Command to a Nuclear Missile Silo. Spend 350 food and 500 timber and wait 60 seconds. You can have one missile at a time. Select Launch, choose a target and confirm. The doors slide apart and the missile rises clear of the silo before its engine lights. It climbs, turns toward the target and coasts after the engine cuts out. Both sides have 12 seconds to leave the 170-unit blast radius.</p>
+<p>The flash marks impact. Dust spreads along the ground as hot smoke rises and curls into a mushroom cloud. The cloud fades over three seconds. It causes no further damage. Choose Reduced under Weather effects for a still cloud without the flash.</p>
+<div class="line tools"><label>Missile sequence <select id="impact"><option value="silo-6">Silo opening</option><option value="silo-18">Ejection</option><option value="silo-23">Ignition</option><option value="impact-1">Impact + 0.1 s · Flash</option><option value="impact-6">Impact + 0.6 s · Rising column</option><option value="impact-16" selected>Impact + 1.6 s · Mushroom cloud</option><option value="impact-26">Impact + 2.6 s · Dispersal</option></select></label></div>
+<img id="impactPhoto" alt="">
+<p>At a Rift Gate, open Expeditions to send eligible ground troops. Amber Shoals takes three minutes for supplies. Echo Forge takes four for equipment. Glass Archive takes five for research. Teams can die and still count toward population while away. Protect the gate. Its loss kills all travelers. A breach gives 15 seconds of warning.</p></section>
+<section><h2>Music and sound</h2>
+<p>The opening music starts automatically unless you muted the game. If your browser blocks autoplay, click or tap the page or press a key to start the music. On phones, tap the speaker if it shows a slash. Check media volume and silent mode if you still hear nothing. The speaker beside fullscreen mutes or restores all sound on the landing page and in battle. You can also press <kbd>Alt</kbd> + <kbd>M</kbd>.</p>
+<p>Open <b>Settings → Audio</b> to adjust the overall volume, music, effects and outdoor ambience. To keep battle sounds without the score, move Music to zero. This browser remembers your levels and mute setting.</p>
+<p>Move the camera toward visible trees during the day to hear birds, or toward the river on Twin Fords to hear the current. Crickets come out at night. Rain follows the front across the map. Snow softens the patter and fog muffles the birds. Listen for a rush of water inside a flood zone. The <b>Ambience</b> slider controls these outdoor sounds.</p>
+<p>The <b>Effects</b> slider controls tools, nearby movement, collapsing buildings, weapon launches, orders, ice cracks, meteorite impacts and the settlement alarm. Short musical cues announce completed research, a new epoch and the last recruit in a queue. Listen for paired hammer blows on a building site and a final knock when the work is done. Timber splits, stone clatters, iron rings low and gold rings high. Zoom in to hear nearby activity more clearly. An arrow can leave from one side of the screen and land on the other. Unseen volleys stay silent.</p>
+<p>During quiet nights, <i>Lamps on the Water</i> alternates flute and strings over a slow harp figure. Listen for a steady pulse when citizens build and low drums as fighting starts. Changing game speed leaves the music at its original tempo. Pausing a match or switching tabs silences it.</p></section>
+<section><h2>Saving a match</h2><p>Online, wait for the game to load before choosing New game. If a download fails, choose Try again. Game manual opens this guide in a separate tab.</p><p>Saves stay in the current browser on the same site. The offline game and the hosted game do not share saves. Clearing site data removes local saves.</p><p>Menu pauses play. Use Settings → Saves to create a named save before a risky attack. Resume game returns to the current match or latest autosave. Load game lists other saves. Finished battles lose their autosave. Retry uses the same seed.</p><p>Choose Share on the results screen to preview your result, final epoch and match time. The summary marks Godmode if you used it. Copy the result or open a social app to post it yourself. Your save stays on this device.</p><p>Saves belong to this browser profile and game location. Keep the file in the same place. Private browsing and clearing site data can remove saves. Handbook notes are separate from match saves.</p></section>
+</template>
+<script>
+"use strict";
+const D=/* CATALOG */null;
+const art=/* ART */[];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ageName=i=>D.ages[i]?.name||"World";
+const price=([f,w])=>[f&&f+" food",w&&w+" timber"].filter(Boolean).join(" + ")||"Free";
+const tabs=["Overview","Buildings","Units","Heroes","World","Epochs","Research","How to play","Notes"];
+const img=i=>"data:image/webp;base64,"+art[i];
+const book=$("main"),modal=$("inspect");
+const catalog=[],items=new Map(),families=new Map(),epoch=D.ages;
+const storage="riverbound.manual.notes.1";
+let notes={},persistent=true;
+try{notes=JSON.parse(localStorage.getItem(storage)||"{}")}catch{persistent=false}
+// Prehistoric gates have no gatehouse. Catalog offsets change at Copper.
+const planKey=x=>JSON.stringify([x.kind,x.level,x.improved,x.marksmen,x.cooperative,x.core]);
+function add(x){
+  x.id=[x.type,x.age,x.kind,x.variant,x.rank,x.stage,x.name].join("/");
+  catalog.push(x);items.set(x.art,x);
+}
+D.pages.forEach(({units,buildings},age)=>{
+  for(const group of buildings){
+    const key=group[0].kind;
+    families.set(key,group[0].name);
+    group.forEach((x,i)=>{
+      const alt=x.marksmen||x.cooperative;
+      const variant=x.core?x.core+(x.improved?" gatehouse":" gate"):alt?"Alternative":i?"Upgrade "+i:"Base";
+      add({...x,type:"Buildings",age,variant,prior:i?(alt?group[0].name:x.core&&!x.improved?x.core:group[i-1].name):"",family:key});
+    });
+  }
+  for(const x of units){
+    const type=x.hero?"Heroes":"Units";
+    (x.ranks||[x.art]).forEach((art,i)=>add({...x,type,age,art,rank:x.researchable?i+1:0,
+      attack:x.attack+D.levels[i].bonus[0],armor:x.armor+D.levels[i].bonus[1]}));
+  }
+});
+for(const u of D.previews){
+  add({...u,type:"Research",variant:"After "+u.study,effect:D.research.find(t=>t.name===u.study).effect});
+}
+const terrain={
+  "Deer":"Hunt in pairs. Deer move with the seasons. An operating Hunting Camp or Barracks anywhere adds 8 food per deer load. Two hunters assigned to the same herd within 72 units each get another 4.",
+  "Berry patch":"A safe first food source. Base loads peak at 20 in summer and fall to 12 in winter. Basket weaving adds 4 in every season.",
+  Timber:"Send Citizens to the timber pile. A nearby depot shortens the return trip. Keep an exhausted plot clear for possible regrowth.",
+  "Stone quarry":"Gather stone for Flint tools and tower reinforcement. Place a Quarry nearby to improve loads.",
+  "Iron mine":"Deliver ore for Armour or trade. Bring in 16 before funding the spring flood study to include Hydraulic Tools.",
+  "Gold mine":"Gather gold for trade at a Market. Use a nearby Mine to raise local yields.",
+  "School of fish":"Look for silver flashes and ripples. Select a Fishing Boat to mark visible schools. Right-click a school and leave the boat there. The fish replenish.",
+  Wolves:"In Prehistoric and Copper, winter wolves halve an unprotected hunter’s load and cost 1 HP per pickup. Send another hunter or a nearby escort. A Town Center or Capitol keeps wolves away within 220 units.",
+  Goats:"Research Goat herding. A staffed working food plot adds 2 food every 10 seconds. Extra workers on that plot do not increase milk production.",
+  Floodplain:"Farms yield 8 extra food per trip. The last 20 seconds of each 120-second cycle halve unprotected harvests. Use a stone levee or adopt Irrigation.",
+  Swamp:"Heavy troops move at half speed off the planks. Every 10 seconds, unsheltered workers and nonvehicle troops in the marsh lose 1 HP. Station an idle Citizen in the swamp and they recover 2 HP instead.",
+  Volcano:"Mine the slopes. A growing plume warns of ashfall, which interrupts gathering and training for the last 20 seconds of every 150-second cycle.",
+  Tundra:"Cold halves farm loads for the last 40 seconds of each year, starting 10 seconds before winter. A local House protects people at a cost of 2 timber and 1 food every 10 seconds.",
+  Plateau:"High ground adds 100 sight. Approach from a flank to avoid the cliff on the north face.",
+  Cave:"Survey both mouths with ground units. Stand at one and right-click the other. Enemy walls and gates within 90 of either mouth block the route.",
+  Grassland:"Look for level space with short supply routes. Leave room for workers to get around new buildings.",
+  Riverbank:"A site for a dock or a fishery. Keep a clear approach on the land side.",
+  "River channel":"Ships stay on connected water. Use transports or bridges to move an army across.",
+  "Timber crossing":"A permanent crossing on Twin Fords. Guard both ends. Ships can pass underneath.",
+  "Needle Choir drone":"Three drones enter through a breach. They prefer nearby troops.",
+  "Vesper siege walker":"Holds the breach and targets buildings first. Both types of invader attack any civilization.",
+  Rain:"Sight falls 15% and movement slows 10%.",Fog:"Sight falls 40%. Movement is unchanged. Keep a scout near your target.",
+  Wind:"Sight and movement fall 5%.",Snow:"Sight falls 25% and movement slows 20%.",
+  Meteorite:"Leave the 180-unit ring. Impact destroys buildings, units and deposits. Spending 8 timber recovers 24 ore but cannot save anything in the ring."
+};
+for(const x of D.world)add({...x,type:"World",effect:terrain[x.name]});
+let tab,visible=[],active;
+$("edition").textContent=D.version.split(" · ").slice(0,2).join(" · ")+"  /  14 epochs";
+const meta=x=>x.type==="Research"?x.variant:x.type==="World"&&x.stage!=null?x.stage+"% remaining":x.type==="Buildings"?
+  x.variant+(x.attack?" · "+x.attack+" attack":""):x.hero?D.heroes[x.kind].person:x.rank?"Level "+x.rank:"";
+const label=x=>[ageName(x.age),x.name,meta(x)].filter(Boolean).join(" · ");
+function card(x){
+  if(!x)return "<span>—</span>";
+  visible.push(x);
+  const stats=[x.hp&&x.hp+" HP",x.type!=="Buildings"&&x.attack&&x.attack+" attack",x.beds&&x.beds+" beds",meta(x)].filter(Boolean).join(" · ");
+  return '<button class="card" data-art="'+x.art+'" data-note="'+!!notes[x.id]+'" aria-label="'+esc(label(x))+'"><img loading="lazy" width="256" height="192" alt=""><b>'+esc(x.name)+'</b><small>'+esc(stats)+'</small></button>';
+}
+const observer=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){e.target.src=img(e.target.parentElement.dataset.art);observer.unobserve(e.target)}},{rootMargin:"600px"});
+function hydrate(){
+  observer.disconnect();
+  document.querySelectorAll(".card img").forEach(el=>observer.observe(el));
+}
+const intro=(h,p)=>'<div class="intro"><div><h1>'+h+'</h1><p>'+p+'</p></div></div>';
+const period=i=>'<div><b class="eyebrow">Epoch '+String(i+1).padStart(2,"0")+'</b><h3>'+ageName(i)+'</h3><small>'+epoch[i].period+'</small></div>';
+function overview(){
+  book.innerHTML=intro("Welcome to Flint & Fission","Flint & Fission is a single-player, real-time strategy game. You lead the blue settlement against up to three computer rivals. Send Citizens to gather food and timber, train an army and decide when to invest in the next epoch. You can start with a prehistoric camp and reach the Orbital Age over fourteen epochs.")+
+    '<p><b>In Conquest,</b> destroy every rival’s founding settlement while protecting your own. On Twin Fords, a handful of troops at a river crossing can buy your workers time to bring in the next load of timber.</p>'+
+    '<h2>Compare designs across epochs</h2><p>Choose a unit or building in each column. Read down to follow its history. Fully upgraded shows the last standard upgrade available in each epoch. It excludes specialized variants and leaves units unchanged. A dash means it’s unavailable. Open a picture for stats, upgrades and notes.</p>'+
+    '<div class="tools line"><label>Building upgrades <select id="stage"><option>Base building</option><option>Fully upgraded</option></select></label><button data-go="How to play" class="push solid">Learn to play</button></div><div id="results"></div>';
+  const units=new Map(catalog.filter(x=>x.type==="Units").map(x=>[x.kind,x.name]));
+  const choices=[["Units",units],["Buildings",families]].map(([type,list])=>
+    '<optgroup label="'+type+'">'+opts([...list].map(([k,v])=>[type+k,v]).sort((a,b)=>a[1].localeCompare(b[1])))+'</optgroup>').join("");
+  $("results").insertAdjacentHTML("beforebegin",'<div class="matrix head"><div>Compare by period</div>'+
+    Array.from({length:5},(_,i)=>'<select aria-label="Column '+(i+1)+'">'+choices+'</select>').join("")+'</div>');
+  const columns=[...book.querySelectorAll(".head select")];
+  const draw=()=>{
+    visible=[];
+    $("results").innerHTML=epoch.map((a,i)=>'<div class="matrix period">'+period(i)+columns.map(col=>{
+      const group=catalog.filter(x=>x.age===i&&x.type+x.kind===col.value&&!x.cooperative&&!x.marksmen&&!x.core&&!(x.rank>1));
+      return card($("stage").selectedIndex?group.at(-1):group[0]);
+    }).join("")+'</div>').join("");
+    hydrate();
+  };
+  columns.forEach((col,i)=>{
+    col.value=["Unitsc","Units9","Buildingsv","Buildingsh","Buildingsw"][i];
+    col.onchange=draw;
+  });
+  $("stage").onchange=draw;draw();
+}
+const opts=arr=>arr.map(([id,name])=>'<option value="'+esc(id)+'">'+esc(name)+'</option>').join("");
+function gallery(){
+  const b=tab==="Buildings",u=tab==="Units",h=tab==="Heroes",w=tab==="World";
+  const family=b?families:new Map(catalog.filter(x=>x.type===tab).map(x=>[x.kind,x.name]));
+  book.innerHTML=intro(tab,{Buildings:"Each row in a building’s history shows the price of that step. A new epoch updates architecture and health automatically. Family filters use the latest name, so select Barracks to see the earlier Hunting Camp. Upgrades cost extra. Choose a family to compare it over time.",
+    Units:"Compare freshly trained units without equipment bonuses. Choose a type to follow it through the ages. Open a picture to compare research levels.",
+    Heroes:"Two titles become available each epoch. Recruit each title only in its own epoch. Heroes already hired or in training keep their identity and powers when you advance. Use V at 100 mana. Recharge takes 25 seconds.",
+    World:"Compare resource levels, wildlife, terrain and hazards. The percentages show how much of a deposit remains. The last image shows the cleared site."}[tab])+
+    '<div class="tools line"><input id="find" type="search" aria-label="Search names" placeholder="Search names or effects">'+
+    (w?"":'<select id="age" aria-label="Epoch"><option value="">All epochs</option>'+opts(epoch.map((a,i)=>[i,a.name]))+'</select>')+
+    (b||u?'<select id="family" aria-label="Family"><option value="">All types</option>'+opts([...family])+'</select>':'')+
+    (b?'<select id="tier" aria-label="Building upgrades"><option value="all">All upgrades</option><option value="base">Base building</option><option value="last">Fully upgraded</option></select>':u?'<select id="tier" aria-label="Research level"><option value="base">As trained</option><option value="all">All levels</option></select>':'')+
+    '<button id="clear">Reset</button><small id="count" aria-live="polite"></small></div><div id="results"></div>';
+  function draw(){
+    visible=[];
+    const q=$("find").value.toLowerCase().trim(),a=$("age")?.value,k=$("family")?.value,t=$("tier")?.value;
+    const all=catalog.filter(x=>x.type===tab&&(!a||x.age===+a)&&(!k||x.kind===k));
+    let rows=all;
+    if(t==="base")rows=all.filter(x=>b?x.variant==="Base":x.rank<=1);
+    if(t==="last")rows=[...new Map(all.filter(x=>!x.marksmen&&!x.cooperative&&!x.core).map(x=>[x.age+x.kind,x])).values()];
+    rows=rows.filter(x=>[x.name,meta(x),explain(x),ageName(x.age),x.host,x.study,D.heroes[x.kind]?.name,b&&families.get(x.kind)].join(" ").toLowerCase().includes(q));
+    const sections=new Map();
+    for(const x of rows){
+      const group=w?(x.stage!=null?x.name:["Wolves","Goats","School of fish"].includes(x.name)?"Wildlife and livestock":x.hp?"Rift Gate breaches":x.kind==="region"||x.kind==="land"?"Terrain and water":"Weather and events"):x.age;
+      if(!sections.has(group))sections.set(group,[]);
+      sections.get(group).push(x);
+    }
+    $("count").textContent=rows.length+" views";
+    $("results").innerHTML=[...sections].map(([i,list])=>'<section class="period">'+(w?'<h3>'+i+'</h3>':period(i))+'<div class="grid">'+list.map(card).join("")+'</div></section>').join("")||"<p>No matching items. Reset the filters to see the whole catalog.</p>";
+    hydrate();
+  }
+  $("clear").onclick=gallery;
+  book.querySelector(".tools").oninput=draw;draw();
+}
+function explain(x){
+  if(x.hero){const h=D.heroes[x.kind];return h.role+" hero. "+h.name+" — "+h.effect}
+  if(x.type==="Buildings"){
+    if(x.kind==="["&&x.variant==="Base"){
+      const ships=D.pages[x.age].units.filter(u=>u.producer===x.kind&&u.host===x.name);
+      return "Trains "+ships.map(u=>u.name).join(", ")+". Upgrade the docks for other ships.";
+    }
+    return x.effect||D.details[x.kind]||"";
+  }
+  if(x.kind==="Õ")return "Bombards buildings from just beyond an Orbital Lance’s reach. Protect the crew from enemy troops.";
+  if(x.kind==="R")return "Slow siege crew. Only attacks buildings. Keep a Shield Guard between the crew and incoming fire.";
+  if(x.kind==="k")return "Hits every enemy ground unit and ship in range once every 4 seconds. Cannot damage buildings.";
+  return x.effect||D.unitRoles[x.kind]||"";
+}
+function show(x){
+  active=x;
+  const unit=x.type==="Units",building=x.type==="Buildings",stats=[];
+  const fact=(k,v)=>stats.push("<dt>"+esc(k)+"</dt><dd>"+esc(v)+"</dd>");
+  if(x.hp)fact("Health",x.hp+" HP");
+  if(unit && x.kind==="·"){
+    fact("Catch","8 food every 8 s");
+    fact("Polluted water","4 food every 8 s");
+    fact("Fishing distance","Within 38 of the school");
+  }
+  if(x.attack){
+    fact("Attack",x.attack);
+    const interval=x.interval||({R:2,B:2,k:4}[x.kind]||1);
+    fact("Attack interval",interval+" s");
+    fact("Targets",x.type==="World"?"Any faction":x.siege||x.kind==="7"?"Buildings":x.kind==="ô"?"Aircraft and ships":x.kind==="k"?"Ground units and ships":x.air?"Surface and air":"Surface");
+  }
+  if(x.range)fact(x.attack?"Range":"Support radius",x.range);
+  if(x.armor!=null)fact("Armor",x.armor);
+  if(x.beds)fact("Population space","+"+x.beds);
+  if(x.sensor)fact("Sensor radius",x.sensor);
+  if(x.care)fact("Healing",x.care[0]+" HP/s within "+x.care[1]);
+  if(x.stock)fact("Food available",x.stock);
+  if(x.host)fact("Train at",x.host);
+  if(x.study)fact(x.type==="Research"?"Shown after":"Research required",x.study);
+  if(x.kind==="r"&&unit)fact("Marksmen’s Lodge",x.hp+3+" HP when trained here");
+  if(x.hero)fact("Recruitment","One of this title at a time, in this epoch only");
+  if(building&&x.trainingRate>1&&D.pages[x.age].units.some(u=>u.producer===x.kind))fact("Training speed",x.trainingRate+"×");
+  if(x.pop)fact("Population",x.pop);
+  if(x.cost&&x.type!=="Research")fact(building&&x.prior?"Step cost":"Cost",price(x.cost));
+  if(x.time)fact("Base training",x.time+" s");
+  if(x.prior)fact("From",x.prior);
+  if(x.rank>1){
+    const study=D.levels[x.rank-1];
+    fact("Last study",price(study.cost)+" · "+study.seconds+" s before bonuses");
+  }
+  const peers=catalog.filter(y=>y.kind===x.kind&&y.type===x.type&&y.age===x.age&&(x.kind!=="3"||y.core===x.core)&&(x.type!=="World"||y.name===x.name));
+  const idx=visible.indexOf(x);
+  const siblings=catalog.filter(y=>y.type===x.type&&y.kind===x.kind&&y.variant===x.variant&&y.rank===x.rank&&y.age!=null);
+  const buttons=(group,format)=>group.map(y=>'<button data-view="'+y.art+'" '+(y===x?'class="solid" disabled':'')+'>'+esc(format(y))+'</button>').join("");
+  modal.innerHTML='<div class="line"><small>'+esc(ageName(x.age))+'</small><button class="push" id="prev" '+(idx<=0?'disabled':'')+'>Previous</button><button id="next" '+(idx<0||idx===visible.length-1?'disabled':'')+'>Next</button><button id="close">Close</button></div><div class="detail"><div><img alt="'+esc(label(x))+'" src="'+img(x.art)+'">'+
+  (peers.length>1?'<div class="line">'+buttons(peers,y=>building?y.name:meta(y))+'</div>':'')+
+  (siblings.length>1?'<label>Compare epoch <select id="change">'+opts(siblings.map(y=>[y.art,ageName(y.age)]))+'</select></label>':'')+
+  '</div><div><div class="eyebrow">'+esc(meta(x))+'</div><h2 id="title">'+esc(x.name)+'</h2><p class="text">'+esc(explain(x))+'</p><dl>'+stats.join("")+'</dl><label>Feedback for this view<textarea id="comment" rows="3" placeholder="What would you change?"></textarea></label><small id="saved"></small></div></div>';
+  $("comment").value=notes[x.id]||"";
+  $("comment").oninput=e=>{
+    if(e.target.value.trim())notes[x.id]=e.target.value;else delete notes[x.id];
+    try{localStorage.setItem(storage,JSON.stringify(notes))}catch{persistent=false}
+    $("saved").textContent=persistent?"Saved in this browser. Export from Notes.":"Session only. Export from Notes before closing.";
+    for(const el of document.querySelectorAll('[data-art="'+x.art+'"]'))el.dataset.note=!!notes[x.id];
+    nav();
+  };
+  if($("change")){$("change").value=x.art;$("change").onchange=e=>show(items.get(+e.target.value))}
+  $("close").onclick=()=>modal.close();
+  $("prev").onclick=()=>show(visible[idx-1]);$("next").onclick=()=>show(visible[idx+1]);
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+function chapters(body){
+  book.innerHTML+='<div class="chapter"><aside class="index"></aside><article>'+body+'</article></div>';
+  book.querySelectorAll("article section").forEach((s,i)=>{
+    s.id="chapter-"+i;
+    const a=document.createElement("a");a.href="#"+s.id;a.textContent=s.querySelector("h2").textContent;
+    a.onclick=e=>{e.preventDefault();s.scrollIntoView()};
+    book.querySelector("aside").append(a);
+  });
+}
+function epochBudget(a){
+  const unit=D.levels[1];
+  const tech=a.technology?D.research.find(t=>t.craft&&t.name===a.technology):null;
+  const studies=unit.cost.map((v,j)=>v+(tech?tech.cost[j]:0));
+  const total=a.cost.map((v,j)=>v+studies[j]);
+  const seconds=unit.seconds+(tech?tech.steps/10:0);
+  return '<p>Required research costs '+price(studies)+' and takes '+seconds+' seconds before bonuses.</p>'+
+    '<p class="epoch-budget"><b>Research and advancement together</b> · '+price(total)+' · '+(seconds+a.seconds)+' seconds. This assumes the buildings are ready and you still need every required study.</p>';
+}
+function ages(){
+  book.innerHTML=intro("Epoch guide","Dates give a broad historical setting. The technology tree combines traditions from several regions. Use the advancement price if your studies are complete. Otherwise check the combined budget.");
+  chapters(epoch.map((a,i)=>'<section><h2>'+esc(a.name)+'</h2><b>'+a.period+'</b><p>'+a.context+'. '+(i===10?"The integrated radar network unlocks in the Atomic Age.":i===12?"The Railgun carrier and Photon Spire are speculative.":"")+'</p><h3>Epoch highlights</h3><p>'+esc(a.unlocks)+'</p>'+
+  (i===13?"<b>Final epoch</b>":'<h3>Advance to '+ageName(i+1)+'</h3><p>You need both <b>'+esc(a.center)+'</b> and <b>'+esc(a.needs)+'</b>. Study <b>'+esc(a.study)+'</b> at the '+esc(a.host)+' to raise '+esc(a.research)+' to Level 2.</p>'+(a.technology?'<p>Also complete <b>'+esc(a.technology)+'</b> under Technology at the same type of teaching site. Either study can come first.</p>':'')+'<p>Advancement alone costs <b>'+price(a.cost)+'</b> · '+a.seconds+' seconds</p>'+epochBudget(a))+'<button data-epoch="'+i+'">View buildings</button> <button data-roster="'+i+'">View units</button></section>').join(""));
+}
+function riverRoad(){
+  const mendAge=$("mendAge"),mendStage=$("mendStage"),wearAge=$("wearAge"),wearPose=$("wearPose");
+  mendAge.innerHTML=opts([5,9,12].map(i=>[i,ageName(i)]));
+  wearAge.innerHTML=opts(epoch.map((_,i)=>[i,ageName(i)]));
+  function showRepair(){
+    const key="mend-"+mendAge.value+"-"+mendStage.value;
+    const {hp,max,timber}=D.repairs[key];
+    $("mendPhoto").src="data:image/webp;base64,"+D.district[key];
+    $("mendPhoto").alt=ageName(mendAge.value)+" · "+mendStage.selectedOptions[0].text;
+    $("mendCaption").textContent=hp+" / "+max+" HP · "+timber+" timber in storage · "+(max-hp)+" HP left to repair";
+  }
+  function showWorkwear(){
+    const i=6*Number(wearAge.value)+Number(wearPose.value);
+    $("wearPhoto").src="data:image/webp;base64,"+D.district["wear-"+i];
+    $("wearPhoto").alt=ageName(wearAge.value)+" Citizen and Engineer · "+wearPose.selectedOptions[0].text;
+  }
+  mendAge.onchange=mendStage.onchange=showRepair;
+  wearAge.onchange=wearPose.onchange=showWorkwear;
+  showRepair();showWorkwear();
+  const habitat=$("habitatView"), photoWild=$("habitatPhoto");
+  function showHabitat(){
+    photoWild.src="data:image/webp;base64,"+D.district["wild-"+habitat.value];
+    photoWild.alt=habitat.selectedOptions[0].text+" on Twin Fords";
+    $("habitatCaption").textContent={
+      shelter:"Moss covers the broken wall. In autumn, leaves drift down from the canopy.",
+      hearth:"The stone ring and fallen poles mark an abandoned camp. Select a working camp to see its orders.",
+      mist:"With weather enabled, mist gathers over water near dawn. This low mist has no effect on sight range.",
+      birds:"Watch the long legs trailing behind the wings. These birds cannot be hunted."
+    }[habitat.value];
+  }
+  habitat.onchange=showHabitat;
+  showHabitat();
+  for(const id of ["industry","impact","ordnance","travel","volley","yardActivity","practiceView","projectHost","fieldStudies","wardView"]){
+    const choice=$(id), photo=$(id+"Photo");
+    function update(){
+      photo.src="data:image/webp;base64,"+D.district[choice.value];
+      photo.alt=choice.selectedOptions[0].text;
+      if(id==="industry") $("industryCaption").textContent={
+        haul:"From the Industrial Age, look for the stone flatbed at the quarry on the left and the ore cart at the mine on the right. The carts show how materials move within each yard.",
+        works:"From left to right, look for the flywheel, the press and the striped platform at the depot. The gate lifts as a carrier approaches.",
+        grid:"The coal stack on the left gives off dark smoke. The cooling towers on the right release pale mist. Check the power panel for actual output."
+      }[choice.value];
+    }
+    choice.onchange=update;
+    update();
+  }
+  const era=$("streetAge"), region=$("streetRegion"), street=$("streetPhoto");
+  era.innerHTML=opts([4,5,9,12].map(i=>[i,ageName(i)]));
+  const landmark=$("landmarkAge");
+  landmark.innerHTML=opts(epoch.map((_,i)=>[i,ageName(i)]));
+  function showLandmark(){
+    const i=Number(landmark.value);
+    const caption=[
+      "Hide shelters surround the hearth. The Temple becomes available in the Copper Age.",
+      "The hall has round thatched roofs. Look for timber braces beside the Temple doorway.",
+      "A stepped parapet rises above the hall. Stairs climb to a raised shrine.",
+      "A timber fence flanks the hall. Beams brace the Temple gable.",
+      "Covered side galleries flank the hall. A tiled pediment projects over the Temple columns.",
+      "A round tower guards the hall. The Temple has a square bell tower with stepped supports.",
+      "A roof pavilion rises above the arcade. A lantern crowns the tiled Temple dome.",
+      "Look for the tall pointed roof above the hall and the green copper dome on the Temple.",
+      "A clock sits above the ridge. Dark ribs divide the low Temple dome.",
+      "An open cupola tops the clock tower. Green and brown patches show where the copper has weathered.",
+      "The clock tower ends in a stepped cap. A shallow dome lights the Temple.",
+      "Vertical fins shade the hall. The Temple ribs curve inward before flaring out at the top.",
+      "Horizontal shades wrap around the offices. Glass panels meet at the top of the Temple.",
+      "An open truss supports the hall roof. Slender braces hold a ring above the Temple."
+    ][i];
+    $("landmarkPhoto").src="data:image/webp;base64,"+D.district["mark-"+i];
+    $("landmarkPhoto").alt=ageName(i)+" · "+caption;
+    $("landmarkNote").textContent=epoch[i].period+" · "+caption;
+  }
+  landmark.onchange=showLandmark;
+  showLandmark();
+  function buildingRow(key,kinds,i){
+    const names=Array.from(kinds,kind=>D.pages[i].buildings.find(group=>group[0].kind===kind)?.[0].name).filter(Boolean);
+    const caption=epoch[i].period+" · "+(names.length>1?"From left to right, ":"")+names.join(", ")+".";
+    $(key+"Photo").src="data:image/webp;base64,"+D.district[key+"-"+i];
+    $(key+"Photo").alt=ageName(i)+" · "+caption;
+    $(key+"Note").textContent=caption;
+  }
+  const riderAge=$("riderAge");
+  for(const [i,page] of D.pages.entries()){
+    if(page.units.some(u=>"ÂÃÉàÚ".includes(u.kind)))riderAge.add(new Option(ageName(i),i));
+  }
+  riderAge.value="5";
+  function showRiders(){
+    const age=+riderAge.value, page=D.pages[age];
+    const riders=page.units.filter(u=>"ÂÃÉàÚ".includes(u.kind));
+    const stable=page.buildings.find(row=>row[0].kind==="E") || [];
+    $("riderNote").textContent=age===2 ? "The Chariot Lord rides a horse in this game. He is a hero. Regular cavalry first appears in the Classical Age." :
+      age===4 ? "Compare the riding pad here with the longer saddle cloth and stirrups in the Feudal Age." :
+      age===5 ? "Look for the Banner Knight’s mantle. The Stable has three occupied stalls. Its upgrade fills the fourth." :
+      age===6 ? "Look for a roll behind the saddle. The Dragoon joins the roster in the Age of Sail." :
+      "Look behind the rider’s legs for the leather bags. Compare the headgear across epochs.";
+    $("riderCards").innerHTML=riders.concat(stable).map(u=>card(items.get(u.art))).join("");
+  }
+  const group=$("yardGroup"), tier=$("yardTier");
+  function showYards(){
+    $("yardNote").textContent=[
+      "Look at the loads. The Quarry cart carries a cut block and the Mine cart has high sides for loose ore. The Coppice has a saw bench. Look for the furnace at the Ironworks.",
+      "The Watchpost has a ladder. The Tower has a projecting gallery and the Keep has four corner towers. Look for the wide bow on the Ballista. A Gate opens when friendly troops approach.",
+      "Look for horses at the stall doors, targets in the Drill Yard and a washing bench outside the Infirmary.",
+      "The council meets under a canopy. Two standards flank the Hall of Heroes. The Scholars’ Hall has an outdoor work area. Look for a bell above the School.",
+      "Read the striped staff beside the Gauge. The Settling pond has two open basins. At the Fishery, the catch on the trays and the number of barrels fall as food runs out."
+    ][group.selectedIndex];
+    $("yardCards").innerHTML=Array.from(group.value,kind=>{
+      const family=D.pages[5].buildings.find(row=>row[0].kind===kind);
+      return card(items.get(family.at(tier.value==="0"?0:-1).art));
+    }).join("");
+  }
+  const serviceAge=$("serviceAge"), serviceGroup=$("serviceGroup");
+  D.pages.forEach((_,i)=>serviceAge.add(new Option(ageName(i),i)));
+  function showService(){
+    const page=D.pages[+serviceAge.value];
+    const structures=page.buildings.filter(row=>serviceGroup.value.includes(row[0].kind));
+    $("serviceVariants").hidden=!structures.some(row=>row.length>1);
+    const buildings=$("withUpgrades").checked ? structures.flat() : structures.map(row=>row[0]);
+    const entries=page.units.filter(u=>!u.hero).concat(buildings)
+      .filter(u=>serviceGroup.value.includes(u.kind));
+    $("serviceNote").textContent=entries.length ? "" : "This group has no entries in this epoch.";
+    $("serviceCards").innerHTML=entries.map(u=>card(items.get(u.art))).join("");
+  }
+  const archKind=$("archKind"),archVersion=$("archVersion");
+  const plans=new Map();
+  for(const x of catalog.filter(x=>x.type==="Buildings")){
+    if(!plans.has(x.kind))plans.set(x.kind,new Map());
+    const versions=plans.get(x.kind), key=planKey(x);
+    if(!versions.has(key))versions.set(key,[]);
+    versions.get(key).push(x);
+  }
+  for(const [kind,name] of [...families].sort((a,b)=>a[1].localeCompare(b[1])))
+    archKind.add(new Option(name,kind));
+  function versions(){
+    archVersion.replaceChildren();
+    for(const [key,row] of plans.get(archKind.value)){
+      const x=row.at(-1);
+      archVersion.add(new Option(x.name+(x.core?" · "+x.core:""),key));
+    }
+    archVersion.disabled=archVersion.length===1;
+  }
+  archKind.value="v";
+  versions();
+  function showPlans(){
+    const kind=archKind.value,row=plans.get(kind).get(archVersion.value);
+    $("archNote").textContent="23".includes(kind)
+      ? "Look at the gate opening and the wall on either side. A new epoch changes the structure. Only certain wall upgrades add sensors."
+      : kind==="7" ? "Look for the exposed bow on the earlier Ballista and the twin rails on later mounts. Both versions attack buildings."
+      : kind==="G" ? "Look beside the gauge for the float and its line. A raised instrument platform replaces the wooden frame in the Steam Age."
+      : kind==="w" ? "Look for the roof vents above the forge. Later workshops have loading bays below a row of angled roof windows."
+      : kind==="v" ? "Follow the roofline from the hide shelters of the first camp to the halls and towers of later settlements. A change of epoch leaves your local upgrade in place."
+      : "Compare the entrance, roof and equipment. A change in appearance alone gives you no new commands.";
+    $("archCards").innerHTML=row.map(x=>'<div><b class="eyebrow">'+esc(ageName(x.age))+'</b>'+card(x)+'</div>').join("");
+  }
+  archKind.onchange=()=>{versions();showFamilies()};
+  archVersion.onchange=showFamilies;
+  function showFamilies(){
+    visible=[];
+    showPlans();
+    showYards();
+    showRiders();
+    showService();
+    hydrate();
+  }
+  $("withUpgrades").onchange=serviceAge.onchange=serviceGroup.onchange=showFamilies;
+  group.onchange=tier.onchange=riderAge.onchange=showFamilies;
+  showFamilies();
+  const village=$("villageView");
+  village.onchange=()=>{
+    const key=village.value;
+    const note={
+      district:"Look for a stone tower on the hall and a tall brick chimney on the Workshop. The two buildings face the same road.",
+      evening:"The light falls from the right. Compare the shaded walls and the sunlit roof edges with the daytime view.",
+      forge:"The smith works outside the large doors. Look for a vent with wooden slats in the roof above. Select the Workshop to check its queue.",
+      rain:"Rain darkens the slate and soil. The smith continues working while the Workshop trains a unit.",
+      home:"Look for the porch and a narrow vegetable bed. Select the House to check its capacity and upgrades.",
+      hall:"The Settlement has a round stair tower, an arched doorway and a pair of small windows in the roof.",
+      town:"The Town Center raises the upper floor. Compare the height of the tower and the windows above the steps.",
+      upper:"The Capitol adds stonework and team banners above the entrance. The steps stay in the same place.",
+      cottage:"The House has a single roof and a garden beside the door. Look for the small shuttered opening under the ridge.",
+      longhouse:"The Longhouse has a broader roof and a covered entrance. Compare the width of the front wall with the House.",
+      court:"Two wings extend toward the road. The entrance to the Courtyard House sits between them.",
+      barracks:"One chimney rises above the timber gable. Spears stand to the left of the entrance and shields hang under the lean-to.",
+      guard:"The Guard school has two chimneys and a wider drill shelter. Look for the spears beside the gate.",
+      range:"The Marksmen’s Lodge has slings and a pile of stones where the Guard school keeps its spears. Round targets replace the shields.",
+      temple:"The Temple has a square bell tower with a pointed roof. The Settlement has a round tower with an open top.",
+      sanctuary:"The Sanctuary has a longer flight of steps and three stone points along the front wall. The bell hangs below the spire.",
+      market:"The stalls flank a hanging balance. Look above the striped canvas for the small vent on the roof.",
+      exchange:"The Exchange has a wider upper room. Three jars stand in front of the scales.",
+      depot:"A sack hangs from the beam over the loading door. The log rack stands to the left of the receiving counter.",
+      freight:"The Freight yard adds a second grain bin and a pale canvas roof over the jars.",
+      porch:"The scaffold stands beside the porch so the Citizen can work in front of the door.",
+      drill:"The crew sets up beside the weapons rack and leaves the middle of the yard open.",
+      steps:"The ladder and hoist stand to one side of the steps. The Citizen faces the damaged Sanctuary.",
+      lift:"The repair crew uses one side of the entrance. As the hall recovers, the crew lowers the scaffold.",
+      grain:"The farmer faces the half-cut field. Look for stubble between the water channels and a pair of wheel tracks along the near edge.",
+      shower:"Rain darkens the field. Look for the cover over the receiving counter on the right of the Depot.",
+      dusk:"The lower light casts long shadows across the rows. The farmer and the wheel tracks are in the same places as in daylight.",
+      garden:"The gardener and basket are scenery. Assign Citizens to a Farm to produce food."
+    }[key];
+    $("villagePhoto").src="data:image/webp;base64,"+D.district["ref-"+key];
+    $("villagePhoto").alt="Feudal settlement · "+village.selectedOptions[0].text+". "+note;
+    $("villageNote").textContent=note;
+  };
+  village.onchange();
+  const frontAge=$("frontAge"), frontSky=$("frontSky");
+  frontAge.innerHTML=landmark.innerHTML;
+  frontAge.onchange=frontSky.onchange=()=>{
+    const i=Number(frontAge.value);
+    const note=i===0?"From left to right, look for the House with a flag, the Hunting Camp with a drying rack and the Toolmakers’ Camp with a workbench.":
+      "From left to right, look for the low porch on the House, two team banners at the Barracks entrance and the lifting hook on the left side of the Workshop.";
+    $("frontPhoto").src="data:image/webp;base64,"+D.district["front-"+frontSky.value+"-"+i];
+    $("frontPhoto").alt=ageName(i)+" · "+frontSky.selectedOptions[0].text+". "+note;
+    $("frontNote").textContent=note;
+  };
+  frontAge.onchange();
+  const haulAge=$("haulAge"), haulView=$("haulView");
+  const tasks=[
+    ["hand","Timber by hand","Before Carts, a worker carries a bundle of timber back on foot."],
+    ["bundle","Full timber cart","This worker is taking 24 timber to the Depot. The cart is part of the worker’s equipment. It needs no orders."],
+    ["light","Partial load","A single row of logs here represents 8 timber. The stack grows with the load."],
+    ["fruit","Food delivery","A worker returning with food pushes baskets on the same cart."],
+    ["ore","Iron ore","Miners carry ore in baskets. Specialists increases the amount of stone, ore and gold a worker can carry. Carts has no effect on those loads."],
+    ["gate","Depot entrance","The receiving bay opens as the worker approaches. The resources enter your stockpile when the worker delivers them."],
+    ["hammer","Construction","Watch the hammer come down on the plank. The bench is part of the animation and takes up no building space."],
+    ["screen","Behind a building","Zoom in to see a pale blue silhouette where a building hides one of your workers. It never marks enemy workers."]
+  ];
+  haulAge.innerHTML=opts([5,9,12].map(i=>[i,ageName(i)]));
+  haulView.innerHTML=opts(tasks);
+  function showDelivery(){
+    const [key,title,note]=tasks[haulView.selectedIndex];
+    $("haulPhoto").src="data:image/webp;base64,"+D.district["haul-"+haulAge.value+"-"+key];
+    $("haulPhoto").alt=ageName(Number(haulAge.value))+" · "+title;
+    $("haulNote").textContent=note;
+  }
+  haulAge.onchange=haulView.onchange=showDelivery;
+  showDelivery();
+  const buildAge=$("buildAge"), buildView=$("buildView");
+  buildAge.innerHTML=landmark.innerHTML;
+  buildAge.value="5";
+  const buildKind=$("buildKind");
+  function buildingOptions(){
+    const i=Number(buildAge.value), previous=buildKind.selectedIndex;
+    const kinds=i<11?["w"]:["w","h",i===11?"Q":"«"];
+    buildKind.innerHTML=opts(kinds.map(kind=>{
+      const row=D.pages[i].buildings.find(group=>group[0].kind===kind);
+      return [kind,row.at(kind==="w"?0:-1).name];
+    }));
+    buildKind.selectedIndex=i<11?0:Math.max(0,previous);
+    showBuild();
+  }
+  function showBuild(){
+    const i=Number(buildAge.value), kind=buildKind.value, shop=kind==="w";
+    for(const option of Array.from(buildView.options).slice(0,2))option.disabled=!shop;
+    if(!shop && buildView.selectedIndex<2)buildView.value="done";
+    const stage=buildView.value, name=buildKind.selectedOptions[0].text;
+    const note={
+      frame:"The lower walls are in place. The supports reach down to the slope on either side of the steps.",
+      roof:i<2?"Look for the bundle of timber on the ladder.":"The platforms rise with the walls. A hoist brings supplies up to the crew.",
+      done:"The crew has removed both platforms. The building is ready for orders.",
+      repair:"The building has taken damage. A single scaffold stands opposite the worker. It gets lower as repairs progress.",
+      fall:"If health reaches zero, the weakened side gives way first. Loose pieces scatter as the roof falls.",
+      ruin:kind==="h"?"Look for the split floors around the stairwell.":
+        kind==="«"?"Look for the fallen orange arms over the rollers.":kind==="Q"?"The lifting beam has buckled over the bay.":i<2?"Look for a torn hide draped over the snapped poles.":i<8?"Part of the furnace flue is still standing.":i<11?"Look for the drive wheel among the fallen beams.":"A section of the sawtooth roof lies folded over its frame."
+    }[stage];
+    $("buildPhoto").src="data:image/webp;base64,"+D.district["build-"+(shop?"":kind)+i+"-"+stage];
+    $("buildPhoto").alt=ageName(i)+" · "+name+" · "+buildView.selectedOptions[0].text;
+    $("buildNote").textContent=name+". "+note;
+  }
+  buildAge.onchange=buildingOptions;
+  buildKind.onchange=buildView.onchange=showBuild;
+  buildingOptions();
+  const hillAge=$("hillAge"), hillStage=$("hillStage");
+  hillAge.innerHTML=landmark.innerHTML;
+  hillAge.value="5";
+  function showHill(){
+    const age=Number(hillAge.value), tier=hillStage.selectedIndex;
+    const names=Array.from("hvb",kind=>D.pages[age].buildings.find(row=>row[0].kind===kind)[tier].name);
+    const caption="Middle row, from left to right between the two outer houses — "+names.join(", ")+".";
+    $("hillPhoto").src="data:image/webp;base64,"+D.district[hillStage.value+"-"+age];
+    $("hillPhoto").alt=ageName(age)+" hillside. "+caption;
+    $("hillNote").textContent=caption;
+  }
+  hillAge.onchange=hillStage.onchange=showHill;
+  showHill();
+  const bendAge=$("bendAge"), bendPlot=$("bendPlot"), bendSide=$("bendSide");
+  bendAge.innerHTML=opts(epoch.slice(8).map((_,i)=>[i+8,ageName(i+8)]));
+  function showBend(){
+    const i=Number(bendAge.value), housing=bendPlot.value==="homes";
+    const kind=housing?"h":["N","O","Q","Q","«","«"][i-8];
+    const site=D.pages[i].buildings.find(row=>row[0].kind===kind).at(-1);
+    const key=bendPlot.value+"-"+bendSide.value+"-"+i;
+    const tip=housing?"Look between the two low garden walls for the entrance.":
+      kind==="«"?"Look for the shutter below the canopy. The robot arms work beside the loading bay.":
+      kind==="Q"?"The overhead lift stands in front of the two vehicle bays.":
+      kind==="N"?"The large flywheel sits in front of the engine hall.":"The presses stand on either side of the rails.";
+    $("bendPhoto").src="data:image/webp;base64,"+D.district[key];
+    $("bendPhoto").alt=ageName(i)+" · "+site.name+" at the bend, high ground on the "+bendSide.selectedOptions[0].text.toLowerCase()+".";
+    $("bendNote").textContent=site.name+". "+tip;
+  }
+  bendAge.onchange=bendPlot.onchange=bendSide.onchange=showBend;
+  showBend();
+  const laneAge=$("laneAge");
+  laneAge.innerHTML=landmark.innerHTML;
+  laneAge.onchange=()=>{
+    const i=Number(laneAge.value);
+    const caption=[
+      "Narrow footpaths cross the grass between the shelters and the track.",
+      "Look for patches of bare soil where the paths meet the entrances.",
+      "Two wheel ruts leave a strip of grass between them.",
+      "Packed earth joins the entrances to the wheel tracks.",
+      "Large paving stones follow the bend in the road.",
+      "Smaller stones form uneven courses between the curbs.",
+      "The paved streets lead up to stone thresholds.",
+      "The warmer paving is easiest to see near the Workshop.",
+      "Small stone blocks cover the roadway. Drains cross the entrances.",
+      "Compacted gravel covers much of the stonework.",
+      "Dark asphalt replaces gravel near the buildings.",
+      "A broken center line marks the main road.",
+      "Light studs and dark drain covers run along the edges.",
+      "Pale panels span the street between the drains."
+    ][i];
+    $("lanePhoto").src="data:image/webp;base64,"+D.district["lane-"+i];
+    $("lanePhoto").alt=ageName(i)+" · "+caption;
+    $("laneNote").textContent=epoch[i].period+" · "+caption;
+  };
+  laneAge.onchange();
+  const ranks=$("rankView");
+  ranks.onchange=()=>{ $("rankPhoto").src="data:image/webp;base64,"+D.district["ranks-"+ranks.value]; };
+  ranks.onchange();
+  const sightView=$("sightView");
+  sightView.onchange=()=>{
+    const note={
+      edge:"The Citizen can see the fork in the road. The dark ground beyond it is still unexplored.",
+      contact:"Two enemies have entered sight from the right. Watch their direction of travel. Their planned route stays hidden.",
+      memory:"The Citizen has left. The fork is still visible, but the two enemy positions are no longer known."
+    }[sightView.value];
+    $("sightPhoto").src="data:image/webp;base64,"+D.district["sight-"+sightView.value];
+    $("sightPhoto").alt=note;
+    $("sightNote").textContent=note;
+  };
+  sightView.onchange();
+  const wolfView=$("wolfView");
+  wolfView.onchange=()=>{
+    const note={
+      circle:"A wolf circles the herd. A lone hunter is at risk while the herd label says Wolves.",
+      stalk:"The wolf lowers its head and closes in. A second hunter or escort can still protect the hunter before pickup.",
+      strike:"The wolf lunges as the hunter finishes. Without protection, this hunter will carry 8 food instead of 16.",
+      retreat:"The wolf turns away after pickup. The hunter must deliver the food before you can spend it.",
+      party:"The second hunter has joined the hunt. Both avoid injury and can carry 20 food each.",
+      escort:"Look for the team-colored strap across the scout’s shoulders. A stopped scout turns toward the herd and raises its head while the hunter works. The scout drives the wolf away. The hunter keeps 16 food and takes no damage. Only a hunting partner gives the extra 4 food."
+    }[wolfView.value];
+    $("wolfPhoto").src="data:image/webp;base64,"+D.district["wolf-"+wolfView.value];
+    $("wolfPhoto").alt=wolfView.selectedOptions[0].text;
+    $("wolfNote").textContent=note;
+  };
+  wolfView.onchange();
+  const forageView=$("forageView");
+  forageView.onchange=()=>{
+    const caption={
+      ripe:"The full bush has clusters of ripe fruit. Select the patch to see exactly how much food remains.",
+      picked:"The same bush has a quarter of its food left. The outer shoots still carry a few berries.",
+      gather:"A Citizen reaches for the low branches. Right-click the bush to send a selected Citizen to gather.",
+      basket:"The Citizen carries a basket of berries back to storage. A shorter route means less time walking.",
+      herd:"Some deer graze while others look up. The herd can move during the year.",
+      browse:"The stag lowers its muzzle to the grass while the smaller deer behind it looks up. The herd is feeding.",
+      look:"A hunter is approaching from the left. The deer lift their heads and raise their tails before they run.",
+      walk:"In autumn the herd follows its trail. The deer face the same direction but set off at slightly different times.",
+      bolt:"The herd bounds away from the hunter. Your hunter follows the herd, so you can leave the order in place.",
+      land:"The front feet reach for the ground. Look for hoofprints behind the lead deer to see which way the herd went.",
+      frost:"Winter coats are darker and the youngest deer loses its spots. Select the herd to check how much food remains.",
+      party:"At a quarter of the original food supply, one deer represents the remaining stock. The second hunter stands guard.",
+      alert:"Look for raised heads and white tails as the hunter approaches the herd.",
+      strike:"The hunter closes in on one deer. The others remain nearby in this example.",
+      dress:"The hunter kneels beside the deer before carrying the food back.",
+      return:"The hunter is carrying food. It enters your stockpile when the hunter reaches a delivery point.",
+    }[forageView.value];
+    $("foragePhoto").src="data:image/webp;base64,"+D.district["forage-"+forageView.value];
+    $("foragePhoto").alt=caption;
+    $("forageNote").textContent=caption;
+  };
+  forageView.onchange();
+  const logView=$("logView");
+  logView.onchange=()=>{
+    const caption={
+      stand:"Six main trees stand behind the chopping block. The woodcutter works at the upper left.",
+      thinning:"Five main trees remain. Look for the first stump near the right edge of the stand.",
+      clearing:"Three main trees remain. Broken branches lie beside the stumps in the foreground.",
+      last:"One tall tree remains. The young trees and the log on the ground are part of the same deposit.",
+      haul:"The Citizen carries a tied bundle toward the Depot. The timber is still in transit.",
+      rack:"The barrier rises beside the log rack as the Citizen approaches. Check the timber count after the load arrives.",
+    }[logView.value];
+    $("logPhoto").src="data:image/webp;base64,"+D.district["logging-"+logView.value];
+    $("logPhoto").alt=caption;
+    $("logNote").textContent=caption;
+  };
+  logView.onchange();
+  const seamKind=$("seamKind"),seamView=$("seamView");
+  seamKind.onchange=seamView.onchange=()=>{
+    const kind=seamKind.value,step=seamView.value;
+    const label=seamKind.selectedOptions[0].text+" · "+seamView.selectedOptions[0].text;
+    const note={
+      100:{stone:"Look for pale stone above the darker lower ledges.",ore:"Rust-colored bands mark the iron ore.",gold:"Look for yellow seams running through the darker rock."}[kind],
+      75:"The front row has been cut away. The ledges behind it are still in place.",
+      50:"The exposed ground is wider. Loose fragments lie below the two remaining rows.",
+      25:"Only the back row remains. Right-click the deposit to gather the rest.",
+      pick:"The Citizen strikes a loose slab at the edge of the deposit.",
+      load:"The Citizen carries a basket away. The load counts toward your stockpile when it arrives."
+    }[step];
+    $("seamPhoto").src="data:image/webp;base64,"+D.district["seam-"+kind+"-"+step];
+    $("seamPhoto").alt=label+". "+note;
+    $("seamNote").textContent=label+". "+note;
+  };
+  seamKind.onchange();
+  const woodAge=$("woodAge");
+  woodAge.innerHTML=opts(epoch.slice(2).map((_,i)=>[i+2,ageName(i+2)]));
+  woodAge.onchange=()=>{
+    const i=Number(woodAge.value);
+    const pair=D.pages[i].buildings.find(g=>g[0].kind==="X");
+    const caption=ageName(i)+" · "+pair[0].name+" on the left, "+pair[1].name+" on the right.";
+    $("woodPhoto").src="data:image/webp;base64,"+D.district["coppice-"+i];
+    $("woodPhoto").alt=caption;
+    $("woodNote").textContent=caption;
+  };
+  woodAge.onchange();
+  const pit=$("pitAge");
+  pit.innerHTML=landmark.innerHTML;
+  pit.onchange=()=>buildingRow("pit","45",Number(pit.value));
+  pit.onchange();
+  const army=$("armyAge"),industry=$("industryAge");
+  army.innerHTML=industry.innerHTML=landmark.innerHTML;
+  army.onchange=()=>buildingRow("army","bDEH",Number(army.value));
+  industry.onchange=()=>{
+    const i=Number(industry.value);
+    buildingRow("forge","wCJN",i);
+    $("millRow").hidden=i<9;
+    if(i>=9)buildingRow("mill","OQV«",i);
+  };
+  army.onchange();
+  industry.onchange();
+  const courtAge=$("courtAge"), courtRegion=$("courtRegion"), square=$("courtPhoto");
+  courtAge.innerHTML=era.innerHTML;
+  courtRegion.innerHTML=region.innerHTML;
+  courtAge.value="5";
+  const life=$("lifeView");
+  function showLife(){
+    const age=Number(courtAge.value);
+    $("lifePhoto").src="data:image/webp;base64,"+D.district["life-"+age+"-"+life.value];
+    $("lifePhoto").alt=ageName(age)+" · "+life.selectedOptions[0].text;
+    const detail=life.value==="y"?
+      (age<9?"Produce fills woven baskets.":"Produce fills open crates.") :
+      (age===4?"An inscription faces the courtyard.":age===12?"An electronic display stands beside the steps.":"Paper notices hang on a board beside the hall.");
+    $("lifeCaption").textContent=ageName(age)+" · Open ground. "+detail;
+  }
+  life.onchange=showLife;
+  function showSquare(){
+    showLife();
+    square.src="data:image/webp;base64,"+D.district["court-"+courtAge.value+"-"+courtRegion.value];
+    square.alt=ageName(Number(courtAge.value))+" public square · "+courtRegion.selectedOptions[0].text;
+    $("courtCaption").textContent={
+      4:"Compare the open shelter over the drill yard with the columned front of the Temple.",
+      5:"The Temple has a pointed bell tower. A gallery stands beside the steps of the settlement hall. Switch from Floodplain to Tundra to compare roof coverings.",
+      9:"Look for the ribbed dome above the Temple and the clock above the civic arcade. Crates line the Market stalls.",
+      12:"A glass canopy shades the civic steps. At the Market, a parcel rolls onto a platform scale between the counters. This animation does not change your stockpile."
+    }[courtAge.value];
+  }
+  courtAge.onchange=courtRegion.onchange=showSquare;
+  showSquare();
+  function showStreet(){
+    street.src="data:image/webp;base64,"+D.district[era.value+"-"+region.value];
+    street.alt=ageName(Number(era.value))+" Houses on "+region.selectedOptions[0].text.toLowerCase();
+    $("streetCaption").textContent={
+      Plain:"Notice how the roof heights and the yards vary from plot to plot.",
+      Floodplain:era.value==="5"?"Look for red clay tiles and rounded caps along the roof ridges.":"Warm clay colors carry across the street. Low walls frame the entrances.",
+      Cave:era.value==="5"?"The widest rows of stone slates sit at the eaves. The rows narrow toward the ridge.":"Cool stone colors appear on the walls and at the edges of the yards.",
+      Tundra:era.value==="5"?"A timber edge holds the turf in place on the low roofs.":"Look for timber tones and short rails around the yards."
+    }[region.value];
+  }
+  era.onchange=region.onchange=showStreet;
+  showStreet();
+  const season=$("farmSeason"), farm=$("farmPhoto");
+  function showFarm(){
+    farm.src="data:image/webp;base64,"+D.district["farm-"+season.value];
+    farm.alt="Classical Farm in "+season.value;
+    $("farmCaption").textContent={
+      spring:"Green shoots rise from the furrows.",
+      summer:"Tall stalks start to turn gold.",
+      autumn:"The grain ripens and the grass takes on a warmer color.",
+      winter:"Frost collects on the ground and the stalks grow shorter."
+    }[season.value];
+  }
+  season.onchange=showFarm;
+  showFarm();
+  const scenes=[
+    [0,"Dawn","Two Citizens stand beside a hide shelter at the Hunting Camp."],
+    [4,"Midday","Fields surround the Houses. Zoom in to see the planting rows and the kitchen garden."],
+    [5,"Rain","Zoom out to find the Gate in the wall behind the Barracks."],
+    [9,"Sunset","Look for the orange glow at the working end of the Workshop."],
+    ["12-dawn","Dawn","At sunrise, pale light comes from the left. Look for the long shadows to the right of the buildings."],
+    ["12-noon","Midday","Compare the light on the roof with the shaded walls below."],
+    ["12-sunset","Sunset","At sunset, amber light comes from the right. Compare the glass and the shadows with dawn."],
+    [12,"Night","Look for lit offices and the pool of light below the Settlement steps. Lights help you find the entrance. They do not extend your sight range."]
+  ];
+  const fieldAge=$("fieldAge"),fieldStock=$("fieldStock");
+  fieldAge.innerHTML=landmark.innerHTML;
+  function fieldPair(id,i,percent,key){
+    const pair=D.pages[i].buildings.find(group=>group[0].kind==="f");
+    const caption=ageName(i)+" · "+pair.map((b,j)=>(j?"Right, ":"Left, ")+b.name+" with "+b.stock*percent/100+" food").join(". ")+".";
+    $(id+"Photo").src="data:image/webp;base64,"+D.district[key];
+    $(id+"Photo").alt=caption;
+    $(id+"Note").textContent=caption;
+  }
+  const penAge=$("penAge"),penMode=$("penMode");
+  penAge.innerHTML=opts([0,5,9,13].map(i=>[i,ageName(i)]));
+  penAge.onchange=penMode.onchange=()=>{
+    const age=Number(penAge.value),mode=penMode.value;
+    const notes={
+      idle:"The stool is empty. Assign a farmer to start milk production.",
+      graze:"The goats feed even when no farmer is assigned. Grazing alone gives no food.",
+      milk:"The seated milker shows that a farmer is assigned. Select the plot to check the milk rate. The milker is part of the pen and takes no orders."
+    };
+    $("penPhoto").src="data:image/webp;base64,"+D.district["pen-"+age+"-"+mode];
+    $("penPhoto").alt=ageName(age)+" · "+penMode.selectedOptions[0].text;
+    $("penNote").textContent=notes[mode];
+  };
+  penMode.value="milk";
+  penAge.onchange();
+  const reapPhase=$("reapPhase");
+  fieldAge.onchange=reapPhase.onchange=()=>{
+    const age=Number(fieldAge.value), reach=reapPhase.value==="4";
+    fieldPair("field",age,100,"field-"+age);
+    const tool=age===0?"a flint sickle":age===1?"a copper sickle":age===2?"a bronze sickle":age<8?"an iron sickle":"a hand rake";
+    const motion=age<8?(reach?"cuts a handful of grain":"draws the stalks back"):(reach?"reaches into the loose straw":"pulls the straw into a row");
+    const note=ageName(age)+". With "+tool+", the worker "+motion+".";
+    $("reapPhoto").src="data:image/webp;base64,"+D.district["reap-"+age+"-"+reapPhase.value];
+    $("reapPhoto").alt=note;
+    $("reapNote").textContent=note;
+  };
+  const cutAge=$("cutAge");
+  cutAge.innerHTML=landmark.innerHTML;
+  cutAge.value="5";
+  cutAge.onchange=fieldStock.onchange=()=>{
+    const i=Number(cutAge.value), n=Number(fieldStock.value);
+    fieldPair("cut",i,n,n===100?"field-"+i:"stubble-"+i+"-"+n);
+  };
+  fieldAge.onchange();
+  fieldStock.onchange();
+  const scene=$("studyAge"), zoom=$("studyZoom"), study=$("studyPhoto");
+  scene.innerHTML=opts(scenes.map(([i,time])=>[i,ageName(parseInt(i,10))+" · "+time]));
+  function showStudy(){
+    const [i,time,caption]=scenes.find(([i])=>String(i)===scene.value);
+    study.src="data:image/webp;base64,"+D.district[i+"-"+zoom.value];
+    study.alt=ageName(parseInt(i,10))+", "+time.toLowerCase()+", "+zoom.selectedOptions[0].text+" view";
+    $("studyCaption").textContent=caption;
+  }
+  scene.onchange=zoom.onchange=showStudy;
+  showStudy();
+  const age=$("districtAge"), view=$("districtView"), photo=$("districtPhoto");
+  age.innerHTML=opts([5,9,12].map(i=>[i,ageName(i)]));
+  const features={
+    5:"A timber gatehouse marks the Barracks. A smith shapes a heated bar on the Workshop bench.",
+    9:"Look for the stepped brick entrance to the Barracks and the upright drill at the Workshop.",
+    12:"A raised observation gallery overlooks the yard. A moving probe tests components at the Workshop."
+  };
+  function showView(){
+    photo.src="data:image/webp;base64,"+D.district[age.value+"-"+view.value];
+    photo.alt=ageName(+age.value)+" · "+view.selectedOptions[0].text;
+    $("districtCaption").textContent=({
+      approach:"Follow the path from the steps past the garden. Grass grows on the shoulders. Switch epochs to compare stone paving, curbs and asphalt.",
+      runoff:"Rain darkens the soil. Look for water in the wheel ruts and along the edge of the foundation. These puddles do not slow your units.",
+      garden:"Look beside the vegetable bed. At some Houses a resident tends the soil. You cannot select the gardener, and the garden adds no food to your stores.",
+      gate:"This Gatehouse was cut through an upgraded wall. Its defenses depend on the wall you chose.",
+      passage:"The gate opens as your troops approach. A crew repairing the gate works beside the opening. Enemy troops still have to break through.",
+      shelter:"A cover extends over the receiving counter in rain or snow. Deliveries continue.",
+      closed:"The barrier stays down until a loaded worker approaches this Depot.",
+      delivery:"The barrier rises for an incoming load. Timber counts toward your supply when the worker delivers it.",
+      shore:"Deer graze among the reeds. Watch for raised tails when hunters approach. Migrating deer leave short trails of hoofprints and grow thicker coats in winter. The herd is a food source. The reeds and river stones are scenery.",
+      frame:"At 25% the lower walls are in place. Select the site to check progress.",
+      roof:"At 75% the scaffold reaches the upper courses. The Workshop opens at 100%.",
+      damage:"Damage becomes visible at 75% health. At 50% and 25%, look for deeper breaks and scorched ground. This Workshop has 45% health. Send a worker to repair it.",
+      repair:"Compare the same damage with a repair crew assigned. A hoist lifts supplies to the scaffold.",
+      finishing:"At 88% health the crew has lowered the scaffold and used most of the supplies. The scaffold disappears when repairs finish.",
+      smolder:"Smoke drifts from the wreckage for a few seconds. Rain and snow suppress the smoke and cut down on dust.",
+      collapse:"At zero health the weakened side gives way first. Beams tip over and loose pieces bounce before settling.",
+      ruins:"Look for fallen roof sections and exposed beams. You can rebuild immediately. Rubble and ash can remain in sight for up to a minute. They do not block movement.",
+      idle:"The bench is empty. Compare it with the working Workshop in the same epoch."
+    })[view.value] || features[age.value];
+  }
+  age.onchange=view.onchange=showView;
+  showView();
+}
+function research(){
+  book.innerHTML=intro("Research","Select a card to see its requirements. Start research spends the resources. Finish every starred study before advancing. Copper and Bronze each require a technology as well as a unit upgrade. You can do them in either order.");
+  let text='<section><h2>Study tree</h2><p>Open <b>Research → Study tree</b>. Read each row from left to right. The left column lists prerequisites, the middle button selects a study, and the right column shows what it changes. On a narrow screen the result appears below the button. Underlined studies take you to an earlier requirement.</p><img id="treePicture" alt="Copper Age study tree with Alloying selected"><p>For example, to reach Bronze, complete Alloying and raise Rock Throwers to Level 2. Both use the Craft Circle. Select a study to see its cost and effect. Only <b>Start research</b> spends supplies. Once both studies are complete, check the buildings and resources listed under <b>E</b> at your settlement.</p><p>Open <b>Completed</b> to see what your civilization has learned. For each unit you can check the highest level earned and the resulting attack and defense. You can review these entries while another project runs. Equipment, Spring flood, Study Hall and Trails have their own tabs.</p></section><section><h2>Units</h2><p>All eligible units begin at Level 1. An upgrade applies to current and future units of that type. Level 2 requires a teaching site. Level 3 adds an upgraded producer. From Feudal, upgrade the teaching site to a Research Academy for 65 timber to unlock Level 4. For types introduced from Bronze onward, Levels 3 and 4 require a University.</p><table><tr><th>Level</th><th>Gain</th><th>Food / timber</th><th>Time</th></tr>'+D.levels.slice(1).map((level,i)=>{
+    const gains=level.bonus.map((n,j)=>n-D.levels[i].bonus[j]);
+    const gain=gains.map((n,j)=>n?"+"+n+(j?" armor":" attack"):"").filter(Boolean).join(", ");
+    return '<tr><td>'+(i+2)+'</td><td>'+gain+'</td><td>'+level.cost.join(" / ")+'</td><td>'+level.seconds+' s</td></tr>';
+  }).join("")+'</table><p>Philosophy reduces these times by 10%. Cancel returns 75% of the unfinished share, rounded down with a minimum of one per paid resource. The order card quotes the exact amount.</p></section>';
+  text+='<section><h2>Teaching sites</h2><p>The Teaching Hearth changes its name automatically. Use the same building for food studies and unit upgrades. A Garden Plot becomes a Farm and a Hunting Camp becomes a Barracks in Copper.</p><table><tr><th>From</th><th>Teaching site</th></tr>'+epoch.map((a,i)=>i&&a.host===epoch[i-1].host?"":"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.host)+"</td></tr>").join("")+'</table><p>Build a School from Bronze. From Feudal, spend 85 timber to upgrade it to a University. The University qualifies you for advanced studies. Start medical research at the appropriate medical building and Nuclear Fission at the Research Center.</p></section>';
+  text+='<section><h2>Early discoveries</h2><p>Use the teaching site for each of these studies. Starting in a later epoch skips earlier advancement requirements. Optional unlocks still need research. Compare the same building before and after each discovery.</p>';
+  for(const t of D.research.filter(t=>t.craft)){
+    const view=D.previews.find(u=>u.study===t.name);
+    const category=t.branch?t.branch+" · Choose one":t.advance?"Required for "+t.advance:t.unlock?"Optional · Unlocks "+t.unlock:"Optional";
+    text+='<h3>'+esc(t.name)+'</h3><b>'+esc(category)+'</b><p>From '+esc(ageName(t.firstAge))+' · '+esc(epoch[t.firstAge].host)+' · '+price(t.cost)+' · '+t.steps/10+' seconds</p><p>'+esc(t.effect)+'</p>';
+    if(view)text+='<div class="grid">'+card(items.get(view.base))+card(items.get(view.art))+'</div>';
+    else {
+      const unlocked=catalog.find(x=>x.name===t.unlock&&x.age===t.firstAge);
+      if(unlocked)text+='<div class="grid">'+card(unlocked)+'</div>';
+    }
+  }
+  text+='</section>';
+  for(const field of ["technology","humanities","medical","energy"]){
+    text+='<section><h2>'+field[0].toUpperCase()+field.slice(1)+'</h2>';
+    for(const t of D.research.filter(t=>!t.craft&&(t.field||(t.medical?"medical":t.energy?"energy":"technology"))===field)){
+      text+='<h3>'+esc(t.name)+'</h3><b>'+esc(t.requirement)+'</b><p>'+price(t.cost)+' · '+t.steps/10+' seconds</p><p>'+esc(t.effect)+'</p>';
+    }
+    text+='</section>';
+  }
+  chapters(text+'<section><h2>Other projects</h2><p>Equipment purchases, spring flood investigations, scholars and trail surveys use separate rules. See Food and deliveries and Studies and crossings.</p><button data-go="How to play">Open the play guide</button></section>');
+}
+function feedback(){
+  visible=[];
+  book.innerHTML=intro("Design notes","Open any image to write a note. Notes stay in this browser when local storage is available. Download a copy to share or keep before replacing the manual.")+
+    '<button class="solid" id="export">Download notes (.md)</button><div class="grid" style="margin-top:20px">'+catalog.filter(x=>notes[x.id]).map(x=>'<div>'+card(x)+'<p class="note">'+esc(notes[x.id])+'</p></div>').join("")+'</div>';
+  $("export").disabled=!visible.length;
+  $("export").onclick=()=>{
+    const text=["# Flint & Fission design notes",D.version,...visible.map(x=>"## "+label(x)+"\n\n"+notes[x.id])].join("\n\n");
+    const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([text],{type:"text/markdown"}));
+    link.download="flint-and-fission-notes.md";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  hydrate();
+}
+function nav(){
+  $("nav").innerHTML=tabs.map(t=>'<button data-go="'+t+'" aria-current="'+(tab===t)+'">'+t+(t==="Notes"?" ("+catalog.filter(x=>notes[x.id]).length+")":"")+'</button>').join("");
+}
+function openTab(t){
+  tab=t;nav();visible=[];observer.disconnect();
+  if(t==="Overview")overview();
+  else if(t==="How to play"){book.innerHTML=intro(t,"From the first food delivery to an orbital expedition.");chapters($("guide").innerHTML);
+    $("foundingGuide").innerHTML=D.heritages.map(([name,rule])=>"<p><b>"+esc(name)+"</b> · "+esc(rule)+"</p>").join("");
+    $("battle").src="data:image/jpeg;base64,"+D.screen;riverRoad()}
+  else if(t==="Epochs")ages();
+  else if(t==="Research"){research();$("treePicture").src="data:image/jpeg;base64,"+D.tree;hydrate()}
+  else if(t==="Notes")feedback();
+  else gallery();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.go)openTab(d.go);
+  if(d.art||d.view)show(items.get(+(d.art||d.view)));
+  if(d.epoch||d.roster){openTab(d.epoch?"Buildings":"Units");$("age").value=d.epoch||d.roster;$("age").dispatchEvent(new Event("input",{bubbles:true}))}
+});
+modal.onclose=()=>{if(tab==="Notes")feedback()};
+modal.onkeydown=e=>{if(!["TEXTAREA","SELECT"].includes(e.target.tagName)){
+  if(e.key==="ArrowLeft")$("prev").click();
+  if(e.key==="ArrowRight")$("next").click();
+}};
+openTab("Overview");
+</script>
+</html>

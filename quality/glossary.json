@@ -1,0 +1,14 @@
+{
+  "terms": [
+    {
+      "preferred": "domain",
+      "aliases": [
+        "businesslogic"
+      ],
+      "scope": [
+        ".",
+        "docs"
+      ]
+    }
+  ]
+}

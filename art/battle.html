@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flint &amp; Fission · Battlefield</title>
+<style>
+body{background:#152420;color:#efe6d2;font:16px/1.55 system-ui;margin:5vh auto;max-width:900px;padding:0 4vw}
+h1{font:normal clamp(2em,5vw,3em) Georgia;margin:.25em 0 .6em}
+small,output{color:#e8c483;letter-spacing:.09em}
+img{display:block;width:100%;aspect-ratio:900/540}
+nav{display:flex;align-items:center;gap:16px;margin:1em 0}
+button,select{background:#e9ce9b;color:#162921;border:0;padding:.6em;font:inherit;border-radius:4px}
+button{min-width:5em;cursor:pointer}
+input{flex:1;min-width:0;accent-color:#e9ce9b}
+#events{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1em}
+#events button{background:#253934;color:#efe6d2}
+#events button[aria-pressed=true]{background:#e9ce9b;color:#162921}
+</style>
+<small>FLINT &amp; FISSION &nbsp; / &nbsp; TWIN FORDS &nbsp; / &nbsp; FIELD STUDY</small>
+<h1>Battlefield</h1>
+<div id="events"></div>
+<img alt="Battlefield in a Twin Fords skirmish">
+<nav>
+<button id="play">Play</button>
+<input aria-label="Frame" type="range" min="0" value="0">
+<output></output>
+<select aria-label="Playback speed"><option value="1">Normal</option><option value="2" selected>Slow</option><option value="4">Slower</option></select>
+</nav>
+<p id="note"></p>
+<small>Staged combat · Twin Fords · Seed 34</small>
+<script>
+const notes = {
+  Launch: "Watch the stabilizers plant, the rocket pod elevate and the Mass driver charge and recover.",
+  Salvo: "Check launch points and target alignment at field zoom. Switch to Launch for the same frame.",
+  Tracks: "Follow the track shoes as the wheels climb the ramp. Compare the tank’s long recoil stroke with the carrier’s shorter rail movement.",
+  Column: "Check turret direction against the hull at field zoom. Switch to Tracks for the same instant.",
+  Motor: "Watch the four-wheel Scout car and six-wheel Recon rover climb the approach. Each hull holds its course while the weapon turns to fire across the bridge.",
+  Convoy: "Compare the burst and laser at field scale. Switch to Motor at the same instant to inspect the wheels and turret.",
+  Robotics: "Kestrel on the left, Argent Weaver on the right. The weapons fold and amber indicators light during a shortened lockout. Watch the Weaver’s scales close below half health and the repair sweep resume on release.",
+  Range: "Compare laser alignment and chassis silhouettes at field zoom. Switch to Robotics for the same frame. The middle second represents the end of a lockout.",
+  Footing: "Watch each paw settle on the approach as the scout crosses onto the raised deck.",
+  Watch: "Follow the team strap as the scout turns toward the winter herd, lifts its head and relaxes after pickup.",
+  Scout: "Follow the four-beat walk into a diagonal trot. Watch the front wrists and rear hocks through the turn, then switch to Trail at the same instant.",
+  Trail: "Check the Canine Scout’s scale and harness near the Citizen. Switch to Scout for the same stride up close.",
+  Advance: "An Arquebusier and both Renaissance heroes step out during the volley. Pause at release and follow the leading foot through recovery.",
+  Rivals: "The same three fighters move with their orders hidden. Switch to Advance to compare the same instant.",
+  Muster: "War hero on the left, research hero on the right. Each epoch has six poses. Switch to Escort to keep the same pair and pose at field zoom.",
+  Escort: "Compare each pair with regular troops on the flanks. Switch to Muster for a close view. Both views advance by six poses per epoch.",
+  Armour: "Watch the Exosuit plant its feet and shorten its punch against a Raider. The forearm emitter fires at 0.26 s.",
+  Breach: "At full reach the Exosuit extends its arm and holds the pulse on a wall for 0.12 s.",
+  Assault: "Compare the two strikes at field zoom. Follow the leg pistons on approach and the shoulder plates through recovery.",
+  Burst: "The Ranger fires at 0.14 s and the Gunner at 0.20 s. Follow each muzzle through three rounds spaced 86 ms apart.",
+  Squad: "Compare the Gunner’s wide stance with the Ranger’s compact carbine and field hat over two volleys.",
+  Firelock: "The Rifleman fires at 0.16 s and the Marine at 0.22 s. Compare breech and muzzle loading before the next volley.",
+  Formation: "Follow three Marines and three Riflemen through two volleys at field zoom.",
+  Reload: "Watch the Crossbowman release at 0.24 s and the Arquebusier at 0.30 s. Follow their right hands as they load and return to the trigger.",
+  Line: "Compare the two-second firing and loading cycle at field zoom.",
+  Vigil: "The Priest bows over the offering bowl. Both pulses leave the Prophet’s staff together at 0.28 s.",
+  Procession: "Compare the Medic on the left with the linen-clad Priest and the hooded Prophet at field zoom.",
+  Aid: "The Medic turns toward the wounded Guard and unwinds a dressing. The Raider strikes at 0.22 s and brings the blade back to guard.",
+  Patrol: "Compare the same approach, treatment and blade recovery at field zoom.",
+  Volley: "The archer releases at 0.24 s. Step through the Dragoon’s shot at 0.26 s and watch the stock push back against the shoulder.",
+  Heroes: "Follow the Chariot Lord’s transverse crest and the Banner Knight’s twin plumes through the turn and charge.",
+  Paddock: "Follow the two riders past the Stable and through the Gate. Watch the front hooves as the ground rises.",
+  Riders: "Track the diagonal trot into the turn. At zero the Lancer lowers the shaft and the Mounted Archer draws. Compare the boots with the stirrups through recovery.",
+  Ranks: "Compare the Swordsman’s cut and the Pikeman’s two-handed thrust. Each frame advances 20 ms.",
+  Drill: "Follow the Guard’s shield and spear through contact at 0.22 s, then the Bowman’s release at 0.24 s. Each frame advances 20 ms.",
+  Grounds: "On the left, follow the Infirmary through five medical tiers. On the right, the Drill Yard becomes a Military Academy in frame two. Frames 6–10 show damage. The last three show both sites at field zoom.",
+  Civic: "Follow the School through its four tiers beside each era’s teaching site and Hall of Heroes. Compare the last two frames with the second at full health.",
+  Streets: "Compare the Hunting Camp and Teaching Hearth with their Copper Age successors. Later frames show the extraction rigs and industrial compounds.",
+  Companies: "Inspect shields, equipment, clothing and the proportions of mounted and foot troops.",
+  Machines: "Compare running gear, turret profiles and weapon mounts.",
+  Fleet: "Compare sail, steam and aviation details at close range.",
+  Crossing: "A ram crew crosses the south bridge with infantry and archers. The defenders emerge from the shroud as the escort advances. Each frame advances two simulation ticks.",
+  Deck: "The same crossing at close range. Follow the wheels up the ramp and compare arrow strikes with the height of the deck.",
+  Overview: "84 troops at the former opening distance. Look for cavalry chevrons on the flanks, triangles behind the front and diamonds in the center.",
+  Frontage: "Six Lancers ride in from the South Ford. Follow them past the workers and watch them fan out around the Barracks.",
+  Town: "The same 84 troops at the new starting distance. A number beside a chevron counts nearby riders on that side. Wounds still show on individual health bars.",
+  Field: "Two 14-unit formations on Twin Fords. The simulation takes over from the staged opening positions. Watch the cavalry turn and the front ranks meet.",
+  Close: "The same fight at inspection zoom. Follow the weapon tips, then compare the soldiers who fall with the wider view.",
+  Repair: "A Feudal settlement takes damage in quarter steps. Watch the roof line and compare the restored hall with the first frame.",
+  Collapse: "A boulder strikes a weakened hall. Watch the frame give way, followed by dust and debris.",
+  Cavalry: "A lancer charges a shield guard. Follow the diagonal hoof pairs, lance tip and the guard’s fall.",
+  Materials: "Compare settlements at 40% health across epochs.",
+  Village: "Look for the laundry, the handcart between the stalls, baskets and grazing sheep.",
+  Seasons: "Time lapse of the same street under changing sunlight, autumn wind and a passing snow front."
+};
+const trials = /* trials */ [];
+let frames, active;
+const image = document.querySelector("img"), slider = document.querySelector("input");
+const play = document.querySelector("button"), speed = document.querySelector("select");
+let timer;
+function show(i) {
+  slider.value = i;
+  image.src = frames[i].image;
+  document.querySelector("output").textContent = frames[i].label;
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = "Play";
+}
+function start() {
+  if (+slider.value === frames.length - 1) show(0);
+  play.textContent = "Pause";
+  timer = setInterval(() => {
+    show(+slider.value + 1);
+    if (+slider.value === frames.length - 1) stop();
+  }, (["Launch","Salvo","Tracks","Column","Motor","Convoy","Robotics","Range"].includes(active) ? 40 : ["Scout","Trail","Footing","Watch","Advance","Rivals"].includes(active) ? 25 : ["Drill","Ranks","Riders","Paddock","Volley","Heroes","Aid","Patrol","Vigil","Procession","Reload","Line","Firelock","Formation","Burst","Squad","Armour","Breach","Assault"].includes(active) ? 20 : ["Muster","Escort"].includes(active) ? 750 : ["Grounds","Civic","Streets","Companies","Machines","Fleet"].includes(active) ? 2400 : active === "Materials" || active === "Repair" || active === "Seasons" ? 620 : active === "Crossing" || active === "Deck" ? 200 : 100) * speed.value);
+}
+play.onclick = () => timer ? stop() : start();
+slider.oninput = () => { stop(); show(+slider.value); };
+speed.onchange = () => { if (timer) { stop(); start(); } };
+const buttons = trials.map(({name, frames: clip}) => {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = () => {
+    stop();
+    const paired = active !== name && frames && [["Riders","Volley","Heroes","Paddock"],["Field","Close"],["Overview","Town"],["Crossing","Deck"],["Scout","Trail"],["Robotics","Range"],["Motor","Convoy"],["Launch","Salvo"],["Tracks","Column"],["Muster","Escort"],["Advance","Rivals"]].some(pair=>pair.includes(active) && pair.includes(name));
+    const index = paired ? +slider.value : 0;
+    frames = clip;
+    active = name;
+    slider.max = frames.length - 1;
+    document.querySelector("#note").textContent = notes[name];
+    document.querySelector("h1").textContent = name;
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+    show(index);
+  };
+  document.querySelector("#events").append(button);
+  return button;
+});
+buttons[0].click();
+</script>
+</html>

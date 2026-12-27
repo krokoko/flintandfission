@@ -1,0 +1,32 @@
+{
+  "id": "auto",
+  "name": "Autosave",
+  "saved": 1797544367405,
+  "seconds": 9,
+  "record": {
+    "version": 1,
+    "seed": 913210740,
+    "steps": 90,
+    "events": [
+      [
+        0,
+        "key",
+        110
+      ]
+    ]
+  },
+  "checkpoint": "{\"time\":9,\"hp\":[100,100],\"grain\":51,\"farms\":[0,1],\"stats\":[4,5,5],\"units\":[{\"id\":3,\"side\":0,\"lane\":0,\"hp\":5,\"max\":5,\"x\":670,\"y\":105,\"route\":[[720,80],[860,150],[1220,330]]},{\"id\":4,\"side\":1,\"lane\":0,\"hp\":5,\"max\":5,\"x\":965,\"y\":202,\"route\":[[860,150],[720,80],[580,150],[220,330]]},{\"id\":5,\"side\":1,\"lane\":1,\"hp\":5,\"max\":5,\"x\":1065,\"y\":408,\"route\":[[860,510],[720,580],[580,510],[220,330]]}],\"workers\":[{\"id\":1,\"x\":301,\"y\":289,\"harvest\":false,\"route\":[]},{\"id\":2,\"x\":301,\"y\":391,\"harvest\":false,\"route\":[]}],\"plots\":[],\"berries\":[[394,204],[411,459]],\"gathering\":0,\"draft\":[],\"history\":[],\"result\":\"\"}",
+  "view": {
+    "zoom": 1,
+    "cx": 720,
+    "cy": 330,
+    "paused": true,
+    "elapsed": 0,
+    "animationTime": 0,
+    "group": [
+      3
+    ],
+    "selected": 3,
+    "focus": 0
+  }
+}

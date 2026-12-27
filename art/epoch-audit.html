@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flint &amp; Fission · Epoch comparisons</title>
+<style>
+*{box-sizing:border-box}body{margin:3em auto;padding:0 4vw;max-width:1220px;color:#263b33;background:#f7f5ee;font:16px/1.5 system-ui}h1,h2{font:normal 2.9em/1.06 Georgia;margin:.3em 0}h2{font-size:1.45em}p{max-width:72ch}small{color:#825530;letter-spacing:.13em;text-transform:uppercase}nav{display:flex;flex-wrap:wrap;gap:1em;margin:1.5em 0}select,input{display:block;padding:.55em;font:inherit;background:white;border:1px solid #b8baaf;color:inherit;border-radius:.25em;max-width:100%}label{max-width:100%}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,465px),1fr));gap:2em}article{border-top:1px solid #9b9f93;padding-top:1em}section{display:grid;grid-template-columns:1fr 1fr;gap:.5em}img{display:block;width:100%;margin:.4em 0}figure{margin:0}figcaption{font-size:.9em}output{display:block;margin-bottom:1em;font-weight:600}
+</style>
+<small>Flint &amp; Fission &nbsp; / &nbsp; Art review</small>
+<h1>What changes with each epoch?</h1>
+<p>Compare buildings, their upgrades and regular units available in consecutive epochs. Each pair uses the same camera, plot and subject ID. An identical picture is a prompt to review the design. A difference may be as small as a shadow. Open the handbook for hero designs and unit ranks.</p>
+<nav><label>Group<select id="group"><option>All</option><option>Buildings</option><option>Units</option></select></label>
+<label>Later epoch<select id="age"><option>All</option></select></label>
+<label>Pictures<select id="match"><option>Identical</option><option>Different</option><option>All</option></select></label>
+<label>Find by name<input type="search" id="query"></label></nav>
+<output></output><main></main>
+<script>
+const {rows,images}=/* DATA */null;
+const [group,age,match,query]=document.querySelectorAll('select,input');
+if(!rows.some(r=>r.same))match.selectedIndex=2;
+for(const name of new Set(rows.map(r=>r.age)))age.add(new Option(name));
+function element(tag,text){
+  const el=document.createElement(tag);
+  if(text)el.textContent=text;
+  return el;
+}
+function show(){
+  const main=document.querySelector("main");
+  main.replaceChildren();
+  const filters=rows.filter(r=>(!group.selectedIndex||r.type===group.value)&&(!age.selectedIndex||r.age===age.value)&&
+    [r.name,r.before.name].some(n=>n.toLowerCase().includes(query.value.toLowerCase())));
+  const shown=filters.filter(r=>match.selectedIndex===2||r.same===(match.selectedIndex===0));
+  document.querySelector("output").textContent=shown.length+" of "+filters.length+" comparisons";
+  for(const row of shown){
+    const card=element("article"),pair=element("section");
+    card.append(element("small",row.same?"Identical":"Different"),element("h2",row.name),pair);
+    for(const item of [row.before,row]){
+      const fig=element("figure"),photo=element("img");
+      photo.alt=item.name+" · "+item.age;
+      photo.loading="lazy";
+      photo.width=256;
+      photo.style.aspectRatio="4/3";
+      photo.src="data:image/webp;base64,"+images[item.image];
+      fig.append(photo,element("figcaption",item.age+(row.name===item.name?"":" · "+item.name)));
+      pair.append(fig);
+    }
+    main.append(card);
+  }
+}
+document.querySelector("nav").oninput=show;
+show();
+</script></html>

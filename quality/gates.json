@@ -1,0 +1,177 @@
+[
+  {
+    "id": "staged",
+    "lane": "staged",
+    "task": "check:staged",
+    "reason": "Catch staged secrets, shell mistakes and documentation defects before commit.",
+    "remediation": "Fix the reported file and stage the corrected content."
+  },
+  {
+    "id": "repo-contract",
+    "lane": "pr",
+    "task": "doctor",
+    "reason": "Verify the declared project capabilities and gate registry.",
+    "remediation": "Read the missing path or capability and reconcile the project manifest."
+  },
+  {
+    "id": "vocabulary",
+    "lane": "pr",
+    "task": "check:names",
+    "reason": "Enforce project vocabulary in first-party names and documentation.",
+    "remediation": "Use the preferred term from the domain glossary or scope an exception."
+  },
+  {
+    "id": "documentation",
+    "lane": "pr",
+    "task": "check:docs",
+    "reason": "Validate commands, examples and their expected results.",
+    "remediation": "Update the documented command or correct the behavior it demonstrates."
+  },
+  {
+    "id": "repository-files",
+    "lane": "pr",
+    "task": "check:quality-files",
+    "reason": "Validate Markdown, spelling, shell scripts and workflow syntax.",
+    "remediation": "Fix the file and line referenced by the validator."
+  },
+  {
+    "id": "workflow-permissions",
+    "lane": "pr",
+    "task": "check:workflows",
+    "reason": "Check the GitHub event and job wiring to the root quality task and audit Actions security with zizmor.",
+    "remediation": "Restore the required triggers and blocking quality step, pin Actions by SHA and scope job permissions to the operation."
+  },
+  {
+    "id": "secrets",
+    "lane": "pr",
+    "task": "security:secrets",
+    "reason": "Scan history, the Git index and working files with redacted output.",
+    "remediation": "Rotate genuine exposed credentials and remove the secret from the affected Git state."
+  },
+  {
+    "id": "exceptions",
+    "lane": "pr",
+    "task": "check:waivers",
+    "reason": "Require ownership, evidence and expiry for policy waivers.",
+    "remediation": "Resolve the finding or obtain a reviewed extension in quality/waivers.json."
+  },
+  {
+    "id": "waiver-expiry",
+    "lane": "scheduled",
+    "task": "check:waivers",
+    "reason": "Waivers expire even when code is unchanged.",
+    "remediation": "Remove the suppression or document an owner-reviewed, time-limited exception."
+  },
+  {
+    "id": "external-docs",
+    "lane": "scheduled",
+    "task": "check:external-links",
+    "reason": "External documentation can move independently of this repository.",
+    "remediation": "Open the failing source page and replace or remove the stale link."
+  },
+  {
+    "id": "component:game:lint",
+    "task": "component:game:lint",
+    "lane": "pr",
+    "reason": "Check formatting, static diagnostics and types.",
+    "remediation": "Install rustfmt and clippy for the pinned Rust toolchain and fix the diagnostic at the reported span."
+  },
+  {
+    "id": "component:game:test",
+    "task": "component:game:test",
+    "lane": "pr",
+    "reason": "Verify observable behavior with the native test runner.",
+    "remediation": "Exercise a real interface and its failure cases. Make missing tests fail."
+  },
+  {
+    "id": "component:game:architecture",
+    "task": "component:game:architecture",
+    "lane": "pr",
+    "reason": "Check dependency direction and domain boundaries.",
+    "remediation": "Use cargo metadata --locked --format-version 1 to check crate dependency directions; preserve module privacy and exercise disallowed visibility in a compile-fail test."
+  },
+  {
+    "id": "component:game:coverage",
+    "task": "component:game:coverage",
+    "lane": "pr",
+    "reason": "Enforce a documented coverage floor for first-party code.",
+    "remediation": "Pin cargo-llvm-cov and llvm-tools-preview for this toolchain. Run cargo llvm-cov for the workspace with a minimum line threshold and commit the measured branch policy."
+  },
+  {
+    "id": "component:game:build",
+    "task": "component:game:build",
+    "lane": "pr",
+    "reason": "Build or validate the project's actual deliverable.",
+    "remediation": "Build the distributable or validate the consumable artifact with its intended runtime or schema."
+  },
+  {
+    "id": "component:game:smoke",
+    "task": "component:game:smoke",
+    "lane": "pr",
+    "reason": "Exercise one real consumer entry point.",
+    "remediation": "Invoke the built binary, library, UI, migration or other public interface and assert a deterministic observable result."
+  },
+  {
+    "id": "component:game:sast",
+    "task": "component:game:sast",
+    "lane": "pr",
+    "reason": "Detect insecure constructs in first-party code.",
+    "remediation": "Pin a scanner that supports the language, commit the rules, scan the production source roots and fix the reported operation. Check that an unsafe fixture is rejected."
+  },
+  {
+    "id": "component:game:dependencies",
+    "task": "component:game:dependencies",
+    "lane": "pr",
+    "reason": "Check the resolved dependency graph for published advisories.",
+    "remediation": "Inspect the OSV finding in Cargo.lock and update the affected crate. A workspace already using cargo-deny can override this role with its advisories check."
+  },
+  {
+    "id": "component:game:licenses",
+    "task": "component:game:licenses",
+    "lane": "pr",
+    "reason": "Check dependencies against the repository's license policy.",
+    "remediation": "Apply cargo-deny's licenses check to the locked workspace and declare the accepted SPDX expressions in deny.toml."
+  },
+  {
+    "id": "component:game:debt",
+    "task": "component:game:debt",
+    "lane": "scheduled",
+    "reason": "Find complexity and unused implementation paths.",
+    "remediation": "Report complexity and unused-code findings with file locations. Check dynamic and public entry points before removing candidates."
+  },
+  {
+    "id": "architecture-map",
+    "task": "check:architecture-map",
+    "lane": "pr",
+    "reason": "Verify dependency paths and the checked-in architecture diagram.",
+    "remediation": "Remove the forbidden path or review the policy. Run mise run architecture:render and commit the diagram."
+  },
+  {
+    "id": "mutation",
+    "task": "mutation",
+    "lane": "pr",
+    "reason": "Surface MutationHQ code quality and files to investigate.",
+    "remediation": "Inspect the MutationHQ report and rerun mise run mutation."
+  },
+  {
+    "id": "payment-proofs",
+    "task": "test:kani",
+    "lane": "pr",
+    "reason": "Prove bounded reservation, cancellation and refund invariants on the production rules.",
+    "remediation": "Run mise run test:kani and reduce the reported counterexample to a native regression."
+  },
+  {
+    "id": "paired-simulation",
+    "task": "simulate:balance",
+    "lane": "pr",
+    "reason": "Replay checkpoints and validate stock across ten rotated AI matches.",
+    "remediation": "Rerun mise run simulate with the reported map seed, duration, players, size and age."
+  },
+  {
+    "id": "browser",
+    "task": "check:browser",
+    "lane": "pr",
+    "reason": "Compile WebAssembly and verify graphical gameplay and persistence.",
+    "remediation": "Run mise run check:browser and inspect the first browser error."
+  }
+]

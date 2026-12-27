@@ -1,0 +1,453 @@
+min_version = "2026.10.7"
+
+[settings]
+experimental = true
+lockfile = true
+activate_aggressive = true
+
+[tool_alias.mutation]
+backend = "github:mutationhq/cli"
+
+[tools]
+mutation = "0.0.6"
+node = "24.22.3"
+"actionlint" = "1.7.12"
+"gitleaks" = "8.30.1"
+"lychee" = "0.24.2"
+"osv-scanner" = "2.7.1"
+"prek" = "0.5.10"
+"python" = "3.14.10"
+"rumdl" = "0.3.4"
+"rust" = "1.100.0"
+"shellcheck" = "0.11.0"
+"typos" = "1.52.1"
+"uv" = "0.13.8"
+"zizmor" = "1.32.0"
+
+[tasks."setup"]
+description = "Install the selected application's and checkers' locked dependencies"
+depends = ["setup:docs-tools", "component:game:setup"]
+
+[tasks."setup:docs-tools"]
+description = "Install the documentation checker's locked tools"
+run = "uv sync --locked --python 3.14.10 --script scripts/check-docs.py"
+
+[tasks."doctor"]
+description = "Verify selected gates and repository layout"
+run = "python scripts/doctor.py"
+
+[tasks."doctor:github"]
+description = "Read the live default branch's required checks and reviews"
+run = "python scripts/doctor.py --github"
+
+[tasks."check:docs"]
+description = "Verify Markdown examples and referenced tasks"
+depends = ["setup:docs-tools"]
+run = "uv run --locked --python 3.14.10 --script scripts/check-docs.py"
+wait_for = ["component:game:lint", "component:game:test", "component:game:architecture", "component:game:coverage", "component:game:build", "component:game:smoke", "component:game:sast", "component:game:dependencies", "component:game:licenses", "check:architecture-map"]
+
+[tasks."check:names"]
+description = "Check preferred names in project sources and documentation"
+run = "python scripts/check-names.py"
+
+[tasks."check:first-run"]
+description = "Verify the documented local product result and CLI input behavior"
+run = "uv run --locked --python 3.14.10 --script scripts/check-docs.py --first-run"
+
+[tasks."check:workflows"]
+description = "Verify the PR and merge-queue quality job and audit Actions permissions and dependencies"
+run = ["uv run --locked --python 3.14.10 --script scripts/check-docs.py --repository-policy", "zizmor --offline --strict-collection .github/workflows"]
+
+[tasks."check:quality-files"]
+description = "Check Markdown, spelling and shell scripts across first-party files"
+run = "python scripts/quality-files.py lint"
+
+[tasks."check:staged"]
+description = "Check staged changes with redacted secret, spelling, Markdown and shell diagnostics"
+run = "python scripts/quality-files.py staged"
+
+[tasks."hooks:install"]
+description = "Install the local staged checks in this Git worktree"
+run = "prek install"
+
+[tasks."security:secrets"]
+description = "Inspect commit history, staged changes and first-party working files"
+run = "python scripts/quality-files.py secrets"
+
+[tasks."check:waivers"]
+description = "Detect expired or unowned policy exceptions"
+run = "python scripts/check-waivers.py"
+
+[tasks."check:external-links"]
+description = "Verify external HTTP links in first-party Markdown"
+run = "python scripts/quality-files.py links"
+
+[tasks."upgrade"]
+description = "Refresh native dependency locks within the committed version constraints"
+run = ["mise run component:game:upgrade", "uv lock --upgrade --script scripts/check-docs.py"]
+
+[tasks."component:game:setup"]
+description = "game: Restore the component's declared tools and dependencies."
+run = "python scripts/run-component.py game setup"
+
+[tasks."component:game:lint"]
+description = "game: Check formatting, static diagnostics and types."
+run = "python scripts/run-component.py game lint"
+
+[tasks."component:game:test"]
+description = "game: Verify observable behavior with the native test runner."
+run = "python scripts/run-component.py game test"
+
+[tasks."component:game:architecture"]
+description = "game: Check dependency direction and domain boundaries."
+run = "python scripts/run-component.py game architecture"
+
+[tasks."component:game:coverage"]
+description = "game: Enforce a documented coverage floor for first-party code."
+run = "python scripts/run-component.py game coverage"
+
+[tasks."component:game:build"]
+description = "game: Build or validate the project's actual deliverable."
+run = "python scripts/run-component.py game build"
+
+[tasks."component:game:smoke"]
+description = "game: Exercise one real consumer entry point."
+run = "python scripts/run-component.py game smoke"
+
+[tasks."component:game:sast"]
+description = "game: Detect insecure constructs in first-party code."
+run = "python scripts/run-component.py game sast"
+
+[tasks."component:game:dependencies"]
+description = "game: Check the resolved dependency graph for published advisories."
+run = "python scripts/run-component.py game dependencies"
+
+[tasks."component:game:licenses"]
+description = "game: Check dependencies against the repository's license policy."
+run = "python scripts/run-component.py game licenses"
+
+[tasks."component:game:debt"]
+description = "game: Find complexity and unused implementation paths."
+run = "python scripts/run-component.py game debt"
+
+[tasks."component:game:upgrade"]
+description = "game: Refresh dependency versions and regenerate reviewed locks."
+run = "python scripts/run-component.py game upgrade"
+
+[tasks."architecture:render"]
+run = "python scripts/architecture-map.py --write"
+
+[tasks."check:architecture-map"]
+run = "python scripts/architecture-map.py"
+
+[tasks."test"]
+description = "Run selected test checks"
+depends = ["component:game:test"]
+
+[tasks."build"]
+description = "Run selected build checks"
+depends = ["component:game:build"]
+
+[tasks."coverage"]
+description = "Run selected coverage checks"
+depends = ["component:game:coverage"]
+
+[tasks."check:architecture"]
+description = "Run selected architecture checks"
+depends = ["component:game:architecture", "check:architecture-map"]
+
+[tasks."check:stack"]
+description = "Run selected lint checks"
+depends = ["component:game:lint"]
+
+[tasks."smoke"]
+description = "Verify observable behavior for every component"
+run = "python scripts/project-checks.py smoke"
+
+[tasks."start"]
+description = "Defeat the rival settlement in a live skirmish."
+raw = true
+run = "python scripts/run-workflow.py start"
+
+[tasks."play"]
+description = "Open the offline isometric skirmish"
+raw = true
+run = "python scripts/run-workflow.py play"
+
+[tasks."default"]
+description = "Run the documented local product example"
+raw = true
+run = "python scripts/run-workflow.py --first-run"
+
+[tasks."check"]
+description = "Run the selected pr checks"
+depends = ["test:kani", "simulate:balance", "mutation", "check:browser", "doctor", "check:names", "check:docs", "check:quality-files", "check:workflows", "security:secrets", "check:waivers", "component:game:lint", "component:game:test", "component:game:architecture", "component:game:coverage", "component:game:build", "component:game:smoke", "component:game:sast", "component:game:dependencies", "component:game:licenses", "check:architecture-map"]
+
+[tasks."check:scheduled"]
+description = "Run the selected scheduled checks"
+depends = ["check:waivers", "check:external-links", "component:game:debt"]
+
+[tasks.mutation]
+description = "Report MutationHQ code quality and hotspots"
+run = "python scripts/mutation.py"
+
+[tasks."setup:browser"]
+description = "Install locked browser test dependencies and Chromium for art and handbook tasks"
+run = "python scripts/check-browser.py --setup-only"
+
+[tasks."build:cloud"]
+description = "Build the static alpha in target/cloud"
+run = "python scripts/play.py --cloud"
+
+[tasks."preview:cloud"]
+description = "Preview the static alpha at http://127.0.0.1:8787"
+depends = ["build:cloud"]
+run = "python -m http.server 8787 --bind 127.0.0.1 --directory target/cloud"
+
+[tasks."check:phone"]
+description = "Test touch commands and rotation in Chromium phone emulation"
+depends = ["build:web"]
+run = "node scripts/test-phone.cjs"
+
+[tasks."check:cloud"]
+description = "Exercise the hosted build in Chromium over loopback HTTP"
+depends = ["build:cloud"]
+run = "node scripts/test-cloud.cjs"
+
+[tasks."check:cloudflare"]
+description = "Validate the tested static alpha with Wrangler without publishing"
+depends = ["check:cloud"]
+run = "WRANGLER_SEND_METRICS=false npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --dry-run"
+
+[tasks."verify:alpha"]
+description = "Check the deployed ALPHA_URL in a fresh Chromium profile"
+run = "node scripts/test-cloud.cjs --deployed"
+
+[tasks."deploy:alpha"]
+description = "Publish the tested static alpha to the authenticated Cloudflare account"
+depends = ["check:cloudflare"]
+run = "WRANGLER_SEND_METRICS=false npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy"
+
+[tasks."build:web"]
+description = "Build target/FlintAndFission.html without launching a browser"
+run = "python scripts/play.py --build-only"
+
+[tasks."check:browser"]
+description = "Build the offline WebAssembly client and verify graphical gameplay"
+run = "python scripts/check-browser.py"
+
+[tasks.balance]
+description = "Replay paired M3 economy trials across seeded maps"
+run = "cargo run --locked --release --features balance -- --balance"
+
+[tasks.simulate]
+description = "Run seeded AI matches with rotated starts and emit JSON lines"
+run = "cargo run --locked --release --features balance -- --simulate"
+
+[tasks."simulate:economy"]
+description = "Check paid advancement and sustained income from all fourteen starting epochs"
+run = "cargo run --locked --release --features balance -- --simulate economy"
+
+[tasks."test:properties"]
+description = "Shrink generated gameplay and checkpoint counterexamples"
+run = "cargo test --locked --lib properties::"
+
+[tasks."test:bombadil"]
+description = "Explore the offline skirmish with Bombadil and record a browser trace"
+run = [
+  "python scripts/play.py --build-only",
+  "npm ci --ignore-scripts --no-audit --no-fund --prefer-offline",
+  "python scripts/battle.py",
+]
+
+[tasks."simulate:balance"]
+description = "Compare ten paired AI results across five maps"
+run = "mise run simulate 42 5 300"
+
+[tasks."test:soak"]
+description = "Stress checkpoints and 500 rotated matches with longer property runs"
+run = [
+  "PROPTEST_CASES=10000 cargo test --locked --release --lib properties::",
+  "mise run simulate 1 250 1200",
+]
+
+[tasks."inspect:bombadil"]
+description = "Open an existing Bombadil trace in the local inspector"
+run = "node node_modules/@antithesishq/bombadil/bin/bombadil.js browser inspect"
+
+[tasks."test:kani"]
+description = "Check production payment rules with the pinned Kani Rust verifier"
+run = [
+  "cargo install --root target/verifiers --locked --version '=0.68.0' kani-verifier",
+  "rustfmt --edition 2024 --check proofs/payments.rs",
+  "target/verifiers/bin/kani --output-format terse --target-dir target/kani proofs/payments.rs",
+]
+
+[tasks."verify:quick"]
+description = "Run native lint, tests, bounded proofs and ten deterministic matches"
+depends = ["component:game:lint", "component:game:test", "test:kani", "simulate:balance"]
+
+[tasks."verify:deep"]
+description = "Run release gates, proofs, extended seeded properties and UI exploration"
+run = [
+  "mise run check",
+  "PROPTEST_CASES=10000 cargo test --locked --release --lib properties::",
+  "mise run balance:report",
+  "mise run test:bombadil",
+]
+
+[tasks."balance:report"]
+description = "Compare 750 seeded duels to Build 69 and retain the trial records"
+run = "python scripts/balance-report.py"
+
+[tasks."experiment:prepare"]
+description = "Download the optional decision model and Python environment (several GB)"
+run = [
+  "uv venv --allow-existing --python 3.12 target/decision-env",
+  "uv pip install --python target/decision-env/bin/python strands-decider==0.5.0",
+  "target/decision-env/bin/python -I scripts/decider.py --prepare",
+]
+
+[tasks."experiment:decider"]
+description = "Evaluate local strategy suggestions against identical checkpoint forks"
+run = [
+  "mise run simulate experiment 371 6 900 > target/pace-trials.jsonl",
+  "HF_HUB_OFFLINE=1 target/decision-env/bin/python -I scripts/decider.py < target/pace-trials.jsonl",
+]
+
+[tasks."balance:towers"]
+description = "Compare proactive defense timing and placement across 700 matched duels"
+run = [
+  "mkdir -p target",
+  "mise run simulate towers mirror 401 100 1200 > target/towers.jsonl",
+  "python scripts/tower-report.py",
+]
+
+[tasks."balance:seats"]
+description = "Cross starting camps with command order on 200 generated duel maps"
+run = [
+  "mkdir -p target",
+  "mise run simulate seats mirror 401 200 1200 > target/seats.jsonl",
+  "python scripts/seat-report.py",
+]
+
+[tasks."art:settlement"]
+description = "Build the Feudal hall, dwelling shells and masonry texture"
+run = '"/Applications/Blender.app/Contents/MacOS/Blender" -b --factory-startup --python-exit-code 1 --python art/settlement.py'
+
+[tasks."art:workshop"]
+description = "Regenerate the Feudal Workshop mesh and editable Blender scene"
+run = '"/Applications/Blender.app/Contents/MacOS/Blender" -b --factory-startup --python-exit-code 1 --python art/workshop.py'
+
+[tasks."art:capture"]
+description = "Capture a Feudal Workshop at three zoom levels in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-view.cjs"]
+
+[tasks."art:timber"]
+description = "Capture a Citizen harvesting timber on Twin Fords"
+run = ["python scripts/play.py --build-only", "node scripts/art-timber.cjs"]
+
+[tasks."art:citizen"]
+description = "Build the Feudal Citizen armature, animation and offline pose library"
+run = '"/Applications/Blender.app/Contents/MacOS/Blender" -b --factory-startup --python-exit-code 1 --python art/citizen.py'
+
+[tasks."art:crowd"]
+description = "Compare Feudal Citizen poses and 40-worker offline render times"
+run = ["python scripts/play.py --build-only", "node scripts/art-crowd.cjs"]
+
+[tasks.manual]
+description = "Build and verify the versioned and standalone player handbooks"
+run = ["python scripts/play.py --build-only", "node scripts/manual.cjs", "node scripts/district.cjs", "node scripts/handbook-build.cjs", "node scripts/handbook-test.cjs"]
+
+[tasks."art:district"]
+description = "Compare the same riverside district and operating workshops in three epochs"
+run = ["python scripts/play.py --build-only", "node scripts/district.cjs"]
+
+[tasks."art:work"]
+description = "Exercise Feudal construction, gathering and deliveries in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-work.cjs"]
+
+[tasks."art:motion"]
+description = "Check unit and hero footwork, turns and recovery on both sides"
+run = ["python scripts/play.py --build-only", "node scripts/art-battle.cjs --motion"]
+
+[tasks."art:scouts"]
+description = "Compare scout movement, bridge footing and winter escorts"
+run = ["python scripts/play.py --build-only", "node scripts/art-battle.cjs --scouts"]
+
+[tasks."art:front"]
+description = "Review a bridge escort, settlement streets and military equipment"
+run = ["python scripts/play.py --build-only", "node scripts/art-battle.cjs --front"]
+
+[tasks."art:structures"]
+description = "Check construction, repair, damage, collapse and gates for every building version"
+run = ["python scripts/play.py --build-only", "node scripts/manual.cjs --structures"]
+
+[tasks."art:epochs"]
+description = "Compare recurring buildings and units at a fixed camera and subject ID"
+run = ["python scripts/play.py --build-only", "node scripts/manual.cjs --epoch-audit", "node scripts/epoch-audit.cjs"]
+
+[tasks."art:riders"]
+description = "Compare mounted troops, heroes and a stable approach in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-battle.cjs --riders"]
+
+[tasks."art:battle"]
+description = "Review damage, collapse, repairs and mounted combat in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-battle.cjs"]
+
+[tasks."art:events"]
+description = "Review meteorite entry, weather hazards and exploration visibility in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-events.cjs"]
+
+[tasks."art:siege"]
+description = "Review siege crew movement, weapon release and recovery in offline Chromium"
+run = ["python scripts/play.py --build-only", "node scripts/art-siege.cjs"]
+
+[tasks."art:match"]
+description = "Time 40 working Citizens on Twin Fords at field and close zoom"
+run = ["python scripts/play.py --build-only", "node scripts/art-match.cjs"]
+
+[tasks."art:ground"]
+description = "Bake the ground scans and moisture field with Blender"
+run = '"/Applications/Blender.app/Contents/MacOS/Blender" -b --factory-startup --python-exit-code 1 --python art/ground.py'
+
+[tasks."art:terrain"]
+description = "Check and capture ground materials on Twin Fords and the frontier"
+run = ["python scripts/play.py --build-only", "node scripts/art-terrain.cjs"]
+
+[tasks."art:readability"]
+description = "Check town selection, Fit and return home at two window sizes"
+run = ["python scripts/play.py --build-only", "node scripts/art-readability.cjs"]
+
+[tasks."build:site"]
+description = "Build the public website from the handbook and game artwork"
+run = "python scripts/site.py"
+
+[tasks."preview:site"]
+description = "Serve the website locally on port 8789"
+depends = ["build:site"]
+run = "python -m http.server 8789 --bind 127.0.0.1 --directory target/site"
+
+[tasks."check:site"]
+description = "Check the public website and all epoch comparisons"
+depends = ["build:site"]
+run = "node scripts/test-site.cjs"
+
+[tasks."deploy:site"]
+description = "Publish the verified home page on flintandfission.com"
+depends = ["check:site"]
+run = "WRANGLER_SEND_METRICS=false npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --config wrangler.site.jsonc"
+
+[tasks."verify:site"]
+description = "Exercise the public website over HTTPS"
+run = "node scripts/test-site.cjs --live"
+
+[tasks."publish:checked"]
+description = "CI only. Publish the two previously tested static directories"
+run = """
+test "${GITHUB_ACTIONS:-}" = true
+test "${GITHUB_REF:-}" = refs/heads/main
+export WRANGLER_SEND_METRICS=false
+npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy
+npm exec --yes --package=wrangler@4.177.0 -- wrangler deploy --config wrangler.site.jsonc
+"""

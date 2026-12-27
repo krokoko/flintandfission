@@ -1,0 +1,34 @@
+name: Stale pull requests
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: stale-pull-requests
+  cancel-in-progress: false
+jobs:
+  triage:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # Save the stale action's progress between runs.
+      issues: read
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+          remove-issue-stale-when-updated: false
+          days-before-pr-stale: 14
+          days-before-pr-close: 7
+          exempt-draft-pr: true
+          exempt-pr-labels: 'backlog,keep-open'
+          stale-pr-label: stale
+          stale-pr-message: 'This pull request has been inactive for 14 days. Comment or push a commit within 7 days to keep it open. A maintainer can also apply the keep-open label.'
+          close-pr-message: 'Closing after 7 more days of inactivity. Reopen when the change is ready to continue.'
+          remove-pr-stale-when-updated: true
+          delete-branch: false
+

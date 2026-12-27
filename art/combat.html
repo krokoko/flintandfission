@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flint &amp; Fission · First engagement</title>
+<style>
+body{background:#152420;color:#efe6d2;font:16px/1.55 system-ui;margin:5vh auto;max-width:940px;padding:0 4vw}
+h1{font:normal clamp(2em,5vw,3em) Georgia;margin:.25em 0 .6em}
+small,output{color:#e8c483;letter-spacing:.09em}
+img{display:block;width:100%;aspect-ratio:940/440}
+nav{display:flex;align-items:center;gap:16px;margin:1em 0}
+button,select{background:#e9ce9b;color:#162921;border:0;padding:.6em;font:inherit;border-radius:4px}
+button{min-width:5em;cursor:pointer}
+input{flex:1;min-width:0;accent-color:#e9ce9b}
+</style>
+<small>FLINT &amp; FISSION &nbsp; / &nbsp; PREHISTORIC AGE</small>
+<h1>First engagement</h1>
+<img alt="A Rock Thrower and Clubman attack a rival Clubman beside a Citizen">
+<nav>
+<button>Play</button>
+<input aria-label="Frame" type="range" min="0" max="24" value="4">
+<output></output>
+<select aria-label="Playback speed"><option value="1">1×</option><option value="2" selected>½×</option><option value="4">¼×</option></select>
+</nav>
+<p>This staged volley shows one second of combat. Follow the throwing hand on the left and the club head on the right. Both reach the release or contact pose at 0.32 seconds.</p>
+<script>
+const frames = /* frames */ [];
+const image = document.querySelector("img"), slider = document.querySelector("input");
+const play = document.querySelector("button"), speed = document.querySelector("select");
+let timer;
+function show(i) {
+  slider.value = i;
+  image.src = frames[i];
+  document.querySelector("output").textContent = (i * .04).toFixed(2) + " s";
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = "Play";
+}
+function start() {
+  if (+slider.value === frames.length - 1) show(0);
+  play.textContent = "Pause";
+  timer = setInterval(() => {
+    show(+slider.value + 1);
+    if (+slider.value === frames.length - 1) stop();
+  }, 40 * speed.value);
+}
+play.onclick = () => timer ? stop() : start();
+slider.oninput = () => { stop(); show(+slider.value); };
+speed.onchange = () => { if (timer) { stop(); start(); } };
+show(+slider.value);
+</script>
+</html>

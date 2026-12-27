@@ -1,0 +1,51 @@
+{
+  "profile": "composed",
+  "features": [],
+  "owner": null,
+  "devcontainer": false,
+  "name": "flintandfission",
+  "kind": "Offline real-time strategy skirmish for macOS with graphical and terminal controls",
+  "runner": "macos-15",
+  "devcontainer_reason": "The graphical launcher opens the macOS default browser.",
+  "workflows": {
+    "start": {
+      "description": "Defeat the rival settlement in a live skirmish.",
+      "argv": [
+        "cargo",
+        "run",
+        "--locked",
+        "--quiet"
+      ]
+    },
+    "play": {
+      "description": "Open the offline isometric skirmish",
+      "argv": [
+        "python",
+        "scripts/play.py"
+      ]
+    }
+  },
+  "first_run": {
+    "task": "start",
+    "interface": "terminal",
+    "description": "Start a prehistoric settlement and build Barracks to train fighters.",
+    "stdout": "Flint & Fission | Prehistoric Age | 1 Settlement | 5 Citizens | No army"
+  },
+  "components": [
+    {
+      "id": "game",
+      "path": ".",
+      "stack": "rust",
+      "artifacts": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "package.json",
+        "package-lock.json"
+      ],
+      "tools": {
+        "node": "24.22.3",
+        "mutation": "0.0.6"
+      }
+    }
+  ]
+}

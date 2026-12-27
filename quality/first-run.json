@@ -1,0 +1,11 @@
+{
+  "task": "start",
+  "interface": "terminal",
+  "description": "Start a prehistoric settlement and build Barracks to train fighters.",
+  "stdout": "Flint & Fission | Prehistoric Age | 1 Settlement | 5 Citizens | No army",
+  "args": [],
+  "command": [
+    "mise",
+    "run"
+  ]
+}

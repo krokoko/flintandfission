@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flint &amp; Fission · Skirmish</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111e20;
+      color: #fff3d3;
+      font: 14px system-ui;
+      overflow: hidden;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+    }
+    #world {
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+    header,
+    footer,
+    .box,
+    button {
+      background: linear-gradient(#26373b, #122227);
+      border: 1px solid #aa915e;
+      box-shadow:
+        inset 0 0 0 3px #132226,
+        0 4px 14px #09171d60;
+    }
+    header,
+    footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 1.6vw;
+      padding: 0 2vw;
+    }
+    header {
+      top: 0;
+      height: 62px;
+      border-width: 0 0 2px;
+    }
+    footer {
+      bottom: 0;
+      height: 136px;
+      border-width: 2px 0 0;
+    }
+    h1,
+    h2,
+    h3 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      margin: 0;
+    }
+    h1 {
+      font-size: 23px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    h2 {
+      font-size: 24px;
+      margin: 6px 0;
+    }
+    h3 {
+      font-size: 18px;
+    }
+    small {
+      display: block;
+      color: #d9bd80;
+      text-transform: uppercase;
+      font: bold 10px system-ui;
+      letter-spacing: 1.7px;
+      margin-bottom: 5px;
+    }
+    b {
+      font-variant-numeric: tabular-nums;
+    }
+    span {
+      color: #acc2bc;
+      font-size: 13px;
+    }
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 10px 15px;
+      border-radius: 4px;
+    }
+    button:hover:enabled {
+      background: #40524c;
+      border-color: #fbe5a6;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .gold {
+      color: #f7ce77;
+    }
+    .rule {
+      height: 54%;
+      border-left: 1px solid #ae956455;
+    }
+    #mini {
+      touch-action:none;
+      width: 16vw;
+      max-width: 220px;
+      height: 106px;
+      border: 1px solid #b89e6b;
+      cursor: crosshair;
+    }
+    #orders {
+      display: flex;
+      gap: 9px;
+    }
+    #orders button {
+      position: relative;
+      width: clamp(110px, 12vw, 182px);
+      height: 99px;
+      padding: 5px;
+    }
+    .icon {
+      height: 45px;
+      width: 76px;
+      margin: auto;
+    }
+    kbd {
+      position: absolute;
+      left: 9px;
+      top: 7px;
+      color: #c4b793;
+      font-size: 11px;
+    }
+    #orders span {
+      display: block;
+      color: #f4cc7c;
+      font-size: 12px;
+      margin: 3px;
+    }
+    #focus {
+      width: 18vw;
+      line-height: 1.65;
+    }
+    #focus span {
+      display: block;
+    }
+    #zoom {
+      position: absolute;
+      right: 18px;
+      bottom: 153px;
+      display: flex;
+      gap: 4px;
+    }
+    #zoom button {
+      font-size: 17px;
+    }
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: #09171785;
+      display: grid;
+      place-items: center;
+    }
+    #overlay[hidden] {
+      display: none;
+    }
+    .box {
+      padding: 30px;
+      text-align: center;
+      max-width: 680px;
+      border-radius: 7px;
+    }
+    .box button {
+      margin: 14px 5px 0;
+      line-height: 1.8;
+    }
+    #guide {
+      position: absolute;
+      top: calc(50% - 57px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #122427dc;
+      padding: 9px 18px;
+      border: 1px solid #b6a169;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    @media (max-width: 1050px) {
+      h1 {
+        font-size: 17px;
+      }
+      header,
+      footer {
+        gap: 1vw;
+        padding: 0 1vw;
+      }
+      #focus {
+        font-size: 12px;
+      }
+      #mini {
+        width: 14vw;
+      }
+      .extra {
+        display: none;
+      }
+      #orders button {
+        width: 104px;
+        font-size: 12px;
+      }
+    }
+    #orders .placing {
+      border: 2px solid #bef79c;
+      background: #364e3e;
+    }
+    #guide {
+      top: 70px;
+    }
+    @media (max-width: 960px) {
+      header h1 {
+        display: none;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #landing {
+      position: fixed;
+      inset: 0;
+      background: #112a34;
+      display: grid;
+      align-items: center;
+      z-index: 10;
+    }
+    #buildLabel {
+      display: block;
+      margin-top: 8px;
+      color: #c8d6d5;
+      font: 12px/1.5 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .04em;
+    }
+    #vista {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+    #landing article {
+      position: relative;
+      margin-left: 9vw;
+      width: min(80vw, 520px);
+      text-shadow: 0 3px 16px #061821;
+    }
+    #landing h2 {
+      font:
+        small-caps clamp(26px, 9vw, 68px) Georgia,
+        serif;
+      letter-spacing: 0.015em;
+      line-height: 1.04;
+      margin: 0 0 4vh;
+    }
+    #loading { color: var(--paper); margin: 1em 0; }
+    #loading progress { display: block; height: 6px; width: min(310px, 75vw); margin-bottom: 12px; accent-color: var(--brass); }
+    #home[inert] { opacity: .55; }
+    #landing h2 em { color: var(--brass); font-size: .78em; }
+    #landing article > small { letter-spacing: .09em; margin-bottom: 10px; }
+    #landing small {
+      color: #edcf90;
+      letter-spacing: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    #landing small:before {
+      content: "";
+      width: 50px;
+      border-top: 1px solid currentColor;
+    }
+    #landing button {
+      display: block;
+      width: min(310px, 75vw);
+      text-align: left;
+      font: 20px Georgia;
+      padding: 14px 24px;
+      margin-top: 12px;
+      background: #0f2834db;
+      border-color: #bca477;
+    }
+    #landing button:after {
+      content: "›";
+      float: right;
+    }
+    #landing button:hover,
+    #landing button:focus-visible {
+      background: #365666;
+    }
+    #landing .primary {
+      color: #1a2b2e;
+      background: linear-gradient(120deg, #fae1a9, #cf9e53);
+      border-color: #ffe9b4;
+      box-shadow: inset 0 0 0 3px #76582e50;
+    }
+    #landing .primary:hover {
+      background: #ffdf94;
+    }
+    #settings {
+      max-width: 610px;
+      height: min(78vh, 595px);
+      display: flex;
+      flex-direction: column;
+      padding: 25px;
+      background: #0c232ee6;
+      border: 1px solid #bca477;
+    }
+    #landing:has(#confirm:not([hidden])) h2 {font-size:clamp(36px,7vh,72px);margin-bottom:2vh}
+    #confirm {background:#0b222ef2;border:1px solid #beab7b;padding:24px;max-height:76vh;overflow:auto}
+    #scenario {width:100%;box-sizing:border-box;background:#102831;color:#fff5dd;padding:8px;border:1px solid #897854;resize:vertical}
+    #confirm h3 {font:26px Georgia;margin:0 0 20px;color:#ffdb94}
+    #confirm select,#confirm input {width:55%;box-sizing:border-box}
+    #terrainOptions {margin-bottom:12px;color:#ffdb94}
+    #confirm #regions {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+    #confirm #regions label {display:block;padding:9px;border:1px solid #48605e;background:#162f39;border-radius:5px;cursor:pointer}
+    #confirm #regions label:has(:checked){border-color:#d5b073;background:#284743}
+    #confirm #regions input {width:auto;accent-color:#efcd82;margin:0 6px 0 0}
+    #regions small {display:block;font:12px/1.4 system-ui;color:#ceded8;margin-top:5px}
+    #terrainOptions summary {cursor:pointer;padding:6px 0 10px}
+    #confirm #terrainOptions label {margin-bottom:6px;font-size:15px}
+    #confirm input::placeholder {color:#cad1cc}
+    #confirm div {display:flex;gap:12px}
+    #landing #confirm p {max-width:none;margin:5px 0;font-size:14px}
+    #landing #confirm button {width:auto;flex:1;padding:12px;font-size:17px}
+    #landing #cancel:after {content:none}
+    #confirm label, #settings label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 20px;
+      font: 17px Georgia;
+    }
+    #confirm input,#confirm select, #settings select {
+      padding: 6px;
+      color: #fff1cd;
+      background: #223946;
+      border: 1px solid #907c58;
+      font-size: 14px;
+    }
+    #settings input {
+      accent-color: #dcaf6c;
+      width: 20px;
+      height: 20px;
+    }
+
+    #landing p {
+      color: #ddcbaa;
+      max-width: 310px;
+      line-height: 1.6;
+    }
+    #selection {
+      position: fixed;
+      pointer-events: none;
+      border: 1px solid #ffe9a1;
+      background: #ffe9a122;
+    }
+    @media (max-width: 1120px) {
+      header h1 {
+        display: none;
+      }
+    }
+    #saveBubble {
+      position: fixed;
+      z-index: 20;
+      top: 72px;
+      right: 14px;
+      pointer-events: none;
+      background: #102b2bea;
+      color: #dcf2cf;
+      border: 1px solid #a6bb8966;
+      border-radius: 18px;
+      padding: 4px 10px;
+      font: 12px system-ui;
+      box-shadow: 0 2px 7px #0003;
+    }
+    #saveBubble.error {
+      color: #ffe2c2;
+      background: #552f24;
+    }
+    #landing:has(#settings:not([hidden])) article {
+      width: min(610px, 94vw);
+      margin-left: 6vw;
+    }
+    #landing:has(#settings:not([hidden])) h2 {
+      font-size: min(6vh, 52px);
+      margin-bottom: 2vh;
+    }
+    #settings nav,
+    #settings form,
+    .slot,
+    .actions,
+    .binding {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #settings nav {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #887250;
+    }
+    #landing #settings button:not(#back) {
+      font: 14px system-ui;
+      width: auto;
+      margin: 0;
+      padding: 7px 11px;
+      box-shadow: none;
+    }
+    #landing #settings button:after {
+      content: none;
+    }
+    #landing #settings nav button {
+      flex: 1;
+      text-align: center;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      padding: 10px 4px;
+      border-bottom: 3px solid transparent;
+      color: #b7c7c9;
+    }
+    #landing #settings nav button[aria-pressed="true"] {
+      color: #ffe1a0;
+      border-color: #e9bd6c;
+      background: #efd6920b;
+    }
+    #landing #settings button:hover:enabled {
+      background: #41555a;
+    }
+    #landing #settings #back {
+      width: 100%;
+      font-size: 17px;
+      padding: 10px 16px;
+      margin-top: 20px;
+      text-align: center;
+    }
+    #settings input[type="text"] {
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      flex: 1;
+      background: #091d26;
+      color: #fff1cd;
+      border: 1px solid #907c58;
+      padding: 6px 9px;
+      font-size: 15px;
+    }
+    #settings form button,
+    .actions {
+      flex-shrink: 0;
+    }
+    #settings #saveInfo {
+      font-size: 13px;
+      max-width: 100%;
+    }
+    .slot {
+      border-top: 1px solid #61716d66;
+      padding: 12px 0;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .slot strong {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .slot form {
+      width: 100%;
+    }
+    .slot span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+    #controls,
+    #saves,
+    #gameplay {
+      overflow: auto;
+      min-height: 0;
+    }
+    #settings nav,
+    #landing #settings #back {
+      flex-shrink: 0;
+    }
+    #landing #settings #back {
+      margin-top: auto;
+    }
+    #settings #saves,
+    #settings #gameplay,
+    #settings #controls {
+      padding-bottom: 12px;
+    }
+    #controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 28px;
+    }
+    #controls h3 {
+      color: #e6c78e;
+      margin-bottom: 6px;
+    }
+    .binding {
+      font: 13px system-ui;
+      min-height: 34px;
+      justify-content: space-between;
+      border-bottom: 1px solid #627e843b;
+    }
+    .binding div {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #c9b186;
+    }
+    .binding kbd {
+      position: static;
+      display: inline-grid;
+      place-items: center;
+      min-width: 25px;
+      height: 24px;
+      font: 600 12px system-ui;
+      padding: 0 5px;
+      color: #fff0c8;
+      background: linear-gradient(#425961, #213641);
+      border: 1px solid #b5ad91;
+      box-shadow:
+        0 2px 0 #7c735a,
+        inset 0 0 0 2px #1e313c;
+      border-radius: 5px;
+    }
+    @media (max-height: 750px) {
+      #settings {
+        padding: 15px 21px;
+      }
+      #settings nav {
+        margin-bottom: 12px;
+      }
+      .binding {
+        min-height: 31px;
+      }
+    }
+    @media (max-width: 640px) {
+      #controls {
+        grid-template-columns: 1fr;
+      }
+      #landing:has(#settings:not([hidden])) article {
+        margin-left: 3vw;
+      }
+      #settings {
+        padding: 12px;
+      }
+    }
+    #orders{flex:1;gap:5px;min-width:0}
+    #orders button{width:clamp(85px,9vw,136px);min-width:0;flex-shrink:1;padding:3px;font-size:13px}
+    #orders span{font-size:11px;white-space:normal}
+    #orders .icon{width:68px;height:39px}
+    #focus{line-height:1.35;width:16vw}
+    #epochProgress:not([hidden]){display:block;width:100%;height:5px;accent-color:#e7b44d}
+    #next{font-size:12px}
+    header,footer{gap:1.1vw}
+    @media(max-width:1300px){.extra{display:none}}
+    @media(max-width:1020px){#orders span{white-space:normal} #mini{width:12vw;height:85px} #orders button{font-size:11px} #orders .icon{width:50px}}
+    #buildingHealth {
+      position:absolute; pointer-events:none; transform:translate(-50%,-100%);
+      font:bold 12px system-ui; background:#10212bf2; color:#fff3d3;
+      border:1px solid #c7ad73; padding:5px 8px; min-width:132px;
+      text-align:center; border-radius:5px; white-space:nowrap;
+    }
+    #buildingHealth i, #focus progress {display:block;width:100%;height:6px;margin-top:4px;accent-color:#f5c561}
+    #focus .stats{font:600 12px system-ui;display:flex;gap:10px;color:#ffda88;margin:4px 0;flex-wrap:wrap}
+    #focus .stats b{white-space:nowrap}
+    #focus .training{font-size:12px;color:#ffda88;margin-top:3px}
+    #orders button .duration{position:absolute;top:6px;right:6px;color:#e7cd94;font:11px system-ui}
+    #dossier {position:absolute;left:2vw;bottom:149px;max-width:min(88vw,340px)}
+    #record {padding:15px 18px;background:#0b232ef5;border:1px solid #bd9a61;margin-bottom:6px;
+      max-height:calc(100vh - 282px);overflow:auto;box-shadow:0 6px 14px #12282b40}
+    #record h3 {font-size:20px;color:#ffe2a0;margin-bottom:7px}
+    #record p {white-space:pre-line;line-height:1.55;margin:6px 0 10px;font-size:13px}
+    #record small {color:#e9bf7d}
+    #journal {border-color:#dab472;background:#102832f2;color:#ffe3ac;font-size:13px;padding:7px 14px}
+    .account{position:absolute;top:70px;background:#102831f7;padding:15px 18px;border:1px solid #c19c62;z-index:2;box-shadow:0 6px 18px #0005}
+    #gridReport{white-space:pre-line;color:#b6e5d4;line-height:1.55;border-top:1px solid #60746a;padding-top:6px}
+    #ledger{left:2vw;max-width:min(490px,86vw);max-height:65vh;overflow:auto}#trading{right:2vw;max-width:285px}
+    .account table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .account td,.account th{padding:7px;border-bottom:1px solid #415354}
+    .account th{font-size:12px;color:#f8d28b}
+    .account tr>:first-child{text-align:left}
+    .account p{font:13px/1.5 system-ui;color:#d1ded9;margin-bottom:0}
+    #engineering{position:absolute;bottom:147px;left:50%;transform:translateX(-50%);width:max-content;max-width:60vw;background:#102831f5;color:#ffe7b2;border:1px solid #be9959;padding:9px 15px;font:13px/1.4 system-ui;text-align:center;pointer-events:none}
+    #staff {position:absolute;bottom:149px;left:calc(2vw + 142px);display:flex;gap:6px}
+    #watch{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+    #skyPhase{display:grid;place-items:center;color:#ffce72;background:#392f22;border-radius:50%;cursor:help}
+    #skyPhase svg{display:block;flex:none}
+    #skyPhase[data-night=true]{background:#172e46;color:#c5e2ff}
+    #skyPhase[data-night=true] #sunMark,#skyPhase[data-night=false] #moonMark{display:none}
+    @media(max-width:1330px){#watch{flex-direction:column;gap:0}#skyPhase svg{width:25px;height:25px}}
+    #staff button,header button,.account button{font-size:13px;padding:7px 10px;white-space:nowrap}
+    #idleButton.available{color:#ffda88;border-color:#e0b66a}
+    #ledgerButton[data-pact]::after{content:attr(data-pact);display:block;color:#b9e7da;font:600 11px/1.25 system-ui;font-variant-numeric:tabular-nums}
+    #ledgerButton[aria-expanded=true]{background:#41615a}
+    #orders{overflow-x:auto}#orders button{min-width:82px}
+    @media(max-width:1120px){#orders button{min-width:75px;font-size:11px}#orders{gap:4px}}
+    @media(max-width:1450px){header h1,header .rule{display:none}header{gap:1vw}}
+    @media(max-width:1190px){header .push,header svg{display:none}header{justify-content:space-between}header small{letter-spacing:0.5px}}
+    @media(max-width:935px){header div:has(#workers),header div:has(#count),header #clock{display:none}}
+    #orders .upgradeCard {position:relative;width:clamp(85px,9vw,136px);min-width:82px}
+    @media(max-width:1120px){#orders .upgradeCard{min-width:75px}}
+    #orders .upgradeCard > button:first-child {width:100%}
+    #orders button.inProgress {opacity:1;border-color:#e8bf76;background:#193839;padding-bottom:11px;line-height:1.08}
+    #orders .inProgress .icon {height:32px;width:56px}
+    #orders .inProgress span {margin:2px 0 0;font-weight:bold;color:#ffdf9b}
+    #orders .inProgress progress {position:absolute;bottom:4px;left:6%;width:88%;height:6px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:#081c23;accent-color:#ffc55d}
+    #orders progress::-webkit-progress-bar {background:#081c23}
+    #orders progress::-webkit-progress-value {background:linear-gradient(90deg,#d79437,#ffe79a)}
+    #orders .upgradeCard .duration {top:28px;right:4px;background:#10212be6;border-radius:4px;padding:0 2px}
+    #battle button.infoDot {
+      position:absolute;right:4px;top:4px;width:20px;height:20px;min-width:0;
+      font:bold italic 15px/18px Georgia;text-align:center;color:#ffe6a3;padding:0;
+      background:#17333c;border:1px solid #e0ba70;border-radius:50%;box-shadow:0 1px 4px #0009;cursor:help
+    }
+    #battle .infoDot:is(:hover,:focus-visible){background:#f7d58e;color:#13292f}
+    #upgradeTip {
+      position:fixed;bottom:145px;width:min(312px,calc(100vw - 20px));z-index:6;
+      background:linear-gradient(145deg,#213b42,#0e212a);border:1px solid #c4a465;
+      border-radius:7px;box-shadow:0 6px 22px #0009;pointer-events:none;
+      padding:14px 16px;font:13px/1.45 system-ui
+    }
+    #focus {position:relative}
+    #focus small, #focus h3 {padding-right:26px}
+    #battle #info-focus {top:0;right:0}
+    #upgradeTip h3 {color:#ffe2a0;font-size:20px}
+    #upgradeTip small {margin:4px 0 10px;font-size:11px;letter-spacing:.7px}
+    #upgradeTip div {border-top:1px solid #aac2be38;padding:5px 0;display:flex;justify-content:space-between;gap:8px}
+    #upgradeTip b {color:#a4e6be}
+    #upgradeTip p {margin:7px 0 0;color:#d3e0dd}
+    #upgradeTip .missing {color:#ffb790}
+    #upgradeTip .needs {margin-top:10px}
+    #upgradeTip strong {display:block;color:#ffb790;margin-top:8px}
+    #battle:has(#upgradeTip:not([hidden])) #engineering {visibility:hidden}
+    #rates {display:flex;align-items:center;gap:2px;flex:none}
+    #rates button {padding:7px 6px;min-width:32px;font-weight:600;box-shadow:none}
+    #rates button[aria-pressed="true"] {color:#16272b;background:#f4d08d;border-color:#ffe5ab}
+    #customRate {color:#f4d08d;margin-right:4px;font-size:12px}
+    #battleNotices {position:absolute;right:14px;top:108px;display:grid;justify-items:end;gap:6px;pointer-events:none}
+    #cheatMessage {pointer-events:none;padding:7px 12px;border:1px solid #d7ae68;color:#ffe399;background:#102222ef;border-radius:8px;font:600 13px system-ui;max-width:50vw}
+    #pause {min-width:86px}
+    @media(max-width:1630px){header h1,header .rule{display:none}}
+    @media(max-width:1330px){header svg{display:none}header{gap:.75vw;padding:0 1vw}}
+    @media(max-width:1060px){header button,#rates button {padding:6px 4px;font-size:12px}#pause{min-width:70px}}
+    #forecast {display:flex;align-items:center;gap:8px;padding:7px 11px;background:linear-gradient(105deg,#0b222df2,#183747eb);color:#f9e1ab;border:1px solid #b9c5b86b;border-radius:7px;box-shadow:0 3px 12px #07151a40;font:12px system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+    #outlook {width:239px;box-sizing:border-box;padding:10px 12px;pointer-events:auto;border:1px solid #ba9a64;border-radius:7px;background:linear-gradient(110deg,#11262cf7,#182d32f5);box-shadow:0 4px 12px #07151a38;font:12px/1.4 system-ui;color:#f2eedf}
+    #outlook b {display:block;color:#ffda94;font-variant-numeric:tabular-nums}
+    #outlook p {margin:5px 0}
+    #outlook button {padding:5px 7px;font-size:12px}
+    #outlook small {display:block;color:#b6ead6;margin:4px 0;font-size:11px}
+    #outlook #locateEvent {float:right;padding:2px 5px;margin-bottom:4px}
+    #fuelWarning {padding:6px 10px;border:1px solid #f6ad55;color:#ffd08a;background:#271f19ef;font:600 12px system-ui;border-radius:5px}
+    #forecast canvas {position:static;width:30px;height:30px}
+    #forecast span {display:block;color:#d1e6ee;font-size:11px;margin-top:2px}
+    #studyButton {position:absolute;top:72px;left:2vw;padding:7px 13px;color:#ffdfa4;font:600 13px system-ui}
+    #studyButton.attention {color:#12252a;background:#f4d486;box-shadow:0 0 12px #f6be5366}
+    #studyButton span {color:inherit}
+    #studyButton progress,#studyPanel progress {display:block;width:100%;height:7px;accent-color:#e6bd71}
+    #studyPanel {position:absolute;z-index:5;top:70px;left:2vw;width:min(850px,94vw);max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(160deg,#183740,#102026);color:#e8ede3;border:1px solid #c2a16a;border-radius:8px;padding:15px;box-shadow:0 8px 32px #07161cc9;font:13px/1.38 system-ui}
+    #researchPath:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0;padding:8px;background:#0e2026;border-left:3px solid #ceab6b}
+    #researchPath strong {margin-right:6px}
+    #studyPanel #researchPath .done {color:#a4dbbf}
+    #studyPanel h3 {font-size:23px;color:#ffe4af}
+    #studyPanel button {font-size:12px;padding:6px 10px;color:#ffe0a1}
+    #studyPanel p {margin:5px 0}
+    #studyPanel small {margin-top:8px}
+    #studyPanel #studyClose,#studyList button {float:right}
+    #studyPanel #studyClose {font-size:18px;padding:2px 8px}
+    #studyPanel nav button[aria-pressed=true] {background:#41615a}
+    #schools article,#studyList article {padding:7px 9px 3px;margin-top:6px;background:#0c1e26aa;border-left:3px solid #709f9a;clear:both}
+    #studyList b,#studyCost {color:#ffda8b}
+    #studyList p,#studyNote,#studyReason {font-size:12px;color:#c3d4ce}
+    #studyList .muted {opacity:.72;border-color:#546567}
+    #studyList .chosen {border-color:#fcd582}
+    #studyMessage {color:#ffc092}
+    #studyEvidence {border-top:1px solid #96aa9a55;padding-top:8px;font-variant-numeric:tabular-nums}
+    #battle:has(#ledger:not([hidden])) #studyButton {visibility:hidden}
+    /* theme */
+    #riftButton{pointer-events:auto;background:#0f2532ef;color:#a3f3ed;border:1px solid #478b91;border-radius:6px;padding:8px 12px;max-width:290px;font:600 12px/1.5 system-ui}
+    #riftButton.danger{color:#ffc7ae;border-color:#ff7347;background:#411e2a}
+    #riftPanel{background:radial-gradient(ellipse at 18% 4%,#183a44,#101f29 57%);color:#f1ecdb;border:1px solid #9d8763;border-radius:12px;padding:25px;width:min(790px,87vw);max-height:82vh;font:14px/1.45 system-ui;overflow:auto}
+    #riftPanel::backdrop{background:#020e16ad}
+    #riftPanel h2{font:32px Georgia;margin:6px 0}
+    #riftPanel small,#riftPanel h3{font:600 12px system-ui;letter-spacing:1.5px;color:#eac68a}
+    #riftPanel h3{margin:18px 0 8px}
+    #riftPanel p{color:#c2d4db;margin:8px 0 14px}
+    #riftRoutes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    #riftRoutes button{background:#0e1c27;border:1px solid #48636f;border-radius:8px;white-space:normal;text-align:left;padding:12px;color:#d4e4e8;font:13px/1.45 system-ui}
+    #riftRoutes button[aria-pressed=true]{border-color:#86f5e5;background:#193943;box-shadow:inset 0 0 0 1px #86f5e5}
+    #riftRoutes button:disabled{opacity:1;color:#efc67c}
+    #riftRoutes strong{display:block;font:19px Georgia;margin:5px 0;color:#fff2cd}
+    #riftRoutes canvas{display:block;width:100%;height:64px}
+    #riftClose{float:right}
+    #riftSend{padding:10px 18px;background:#9be7d9;color:#092631;font-weight:bold}
+    #riftCrew{display:flex;gap:6px;flex-wrap:wrap;max-height:110px;overflow:auto}
+    #riftCrew label{background:#243944;padding:6px 9px;border-radius:4px;cursor:pointer}
+    #riftCrew label:has(:checked){background:#205b62}
+    #riftCrew input{accent-color:#91eacf}
+    #riftLog{font-size:13px;color:#c1d2db;line-height:1.7}
+    #missileAlert,#orbitAlert{pointer-events:auto;background:#451d1aef;color:#ffd4b2;border:1px solid #ff9a55;border-radius:6px;padding:9px;font:600 13px system-ui}
+    #cargoPanel{background:linear-gradient(135deg,#173844,#11232e);color:#f2eede;border:1px solid #c39866;border-radius:12px;padding:25px;width:min(560px,86vw);max-height:78vh;font:14px/1.5 system-ui}
+    #cargoPanel::backdrop{background:#071320ab}
+    #cargoPanel small{color:#f9c684;letter-spacing:1px}
+    #cargoPanel h2{font:26px Georgia;margin:9px 0}
+    #cargoClose{float:right}
+    #cargoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:16px 0;max-height:37vh;overflow:auto}
+    #cargoList label{padding:8px;border:1px solid #4c656b;cursor:pointer;border-radius:5px;background:#142735}
+    #cargoList label:has(:checked){border-color:#8be2d6;background:#24545d}
+    #cargoList input{accent-color:#94ebde}
+    #cargoGo{padding:10px 18px;background:#9be7d9;color:#102232;font-weight:bold}
+  </style>
+  <img hidden id="masonryMap" alt="" src="data:image/png;base64,MASONRY_DATA" />
+  <img hidden id="workwear" alt="" src="data:image/png;base64,WORKWEAR_DATA" />
+  <img hidden id="groundTiles" alt="" src="data:image/jpeg;base64,GROUND_DATA" />
+  <img hidden id="materials" alt="" src="data:image/png;base64,MATERIAL_DATA" />
+  <section id="battle" inert>
+    <canvas id="world" aria-label="Skirmish battlefield"></canvas>
+    <header>
+      <svg width="35" height="44" viewBox="0 0 36 44">
+        <path fill="#20699a" stroke="#e4bd71" stroke-width="2" d="M2 4L18 1L34 4V26L18 42L2 26Z" />
+        <path fill="#ffe1a0" d="M5 26L18 7L31 26H22L18 18L14 26ZM11 29H25L18 35Z" />
+      </svg>
+      <h1>Flint &amp; Fission</h1>
+      <div class="rule"></div>
+      <div><small>Food</small><b id="food" class="gold"></b></div>
+      <div><small>Timber</small><b id="timber"></b></div>
+      <div><small>Stone</small><b id="stone"></b></div>
+      <div><small>Ore</small><b id="ore"></b></div>
+      <div><small>Coin</small><b id="coin" class="gold"></b></div>
+      <button id="ledgerButton" aria-controls="ledger" aria-expanded="false">Economy</button>
+      <button id="idleButton" title="Next idle citizen (.)">Idle <b id="idleCount"></b></button>
+      <div><small>Gathering</small><b id="workers"></b></div>
+      <div title="Includes queued recruits, crews and mounts. Upgrade Houses for more capacity."><small>Population</small><b id="count"></b></div>
+      <button id="eraButton" aria-label="Epoch guide" title="Epoch guide · requirements and unlocks"><small id="age">Prehistoric Age</small><b id="next"></b><progress id="epochProgress" aria-label="Epoch progress" hidden></progress></button>
+      <div class="rule"></div>
+      <span id="watch">
+        <span id="skyPhase" role="img">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+            <circle cx="16" cy="16" r="14.5" opacity=".23"/>
+            <circle id="skyArc" cx="16" cy="16" r="14.5" stroke-width="1.6" transform="rotate(-90 16 16)" pathLength="1" stroke-dasharray="1"/>
+            <g id="sunMark"><circle cx="16" cy="16" r="5" fill="currentColor"/>
+              <path d="M16 6v2.4M16 23.6V26M6 16h2.4M23.6 16H26M9 9l1.7 1.7M21.3 21.3 23 23M9 23l1.7-1.7M21.3 10.7 23 9" stroke-width="1.6"/></g>
+            <g id="moonMark" fill="currentColor" stroke="none"><path d="M17 7A9 9 0 1 0 25 19A8.5 8.5 0 0 1 17 7Z"/>
+              <path d="M22 7l.8 3.2L26 11l-3.2.8L22 15l-.8-3.2L18 11l3.2-.8Z"/></g>
+          </svg>
+        </span><b id="clock"></b>
+      </span><small id="goal" hidden></small>
+      <div id="rates" role="group" aria-label="Game speed">
+        <b id="customRate" hidden></b>
+        <button data-rate="1" title="Normal speed">1×</button>
+        <button data-rate="2" title="Double speed">2×</button>
+        <button data-rate="4" title="Quadruple speed">4×</button>
+      </div>
+      <button id="pause">Ⅱ &nbsp; Pause</button><button id="menu">Menu</button><button id="battleSound" data-sound></button><button id="battleScreen" data-screen>⛶</button>
+    </header>
+    <button hidden id="surrender">Surrender…</button>
+    <div id="battleNotices">
+      <aside id="machineWarning" role="status" hidden></aside>
+      <aside id="forecast" hidden aria-label="Local weather forecast"><canvas width="64" height="64"></canvas><div><b></b><span></span></div></aside>
+      <button hidden id="missileAlert" aria-live="polite"></button>
+      <button hidden id="orbitAlert" aria-live="polite"></button>
+      <button hidden id="riftButton" aria-live="polite"></button>
+      <aside hidden id="fuelWarning" role="status"></aside>
+      <aside id="outlook" hidden aria-label="Regional outlook">
+        <button id="locateEvent" title="Center camera on event">Locate</button>
+        <b id="eventTitle"></b><p id="eventDetail"></p>
+        <small id="eventBenefit"></small><button id="prepareEvent"></button>
+      </aside>
+      <div role="status" id="cheatMessage" hidden></div>
+    </div>
+    <button id="studyButton" aria-expanded="false" aria-controls="studyPanel">⚗ <span id="studyLabel">Research</span><progress id="deskProgress" hidden aria-label="Study progress"></progress></button>
+    <aside id="studyPanel" hidden aria-label="Discovery journal">
+      <button id="studyClose" aria-label="Close research">×</button>
+      <nav><button id="treeTab">Study tree</button> <button id="journalTab">Completed</button> <button id="unitsTab">Units</button> <button id="medicalTab">Medical</button> <button id="supplyTab">Equipment</button> <button id="energyTab">Energy</button> <button id="technologyTab">Technology</button> <button id="humanitiesTab">Humanities</button> <button id="floodTab">Spring flood</button> <button id="hallTab">Study Hall</button> <button id="trailTab">Trails</button></nav>
+      <section id="library" hidden>
+ <div id="researchPath" hidden></div>
+ <div id="researchQueue" hidden><strong id="projectText"></strong><progress id="projectBar"></progress><button id="stopStudy"></button></div>
+ <div id="libraryBody">
+ <div id="studyTree" hidden aria-label="Research branches"></div>
+ <div id="tiles"></div>
+ <div id="studyDetail">
+ <div id="treeArt"></div>
+ <small id="studyType"></small><h3 id="studyTitle"></h3>
+ <p id="studyEffect"></p><p id="studyGate"></p><strong id="studyPrice"></strong>
+ <button id="fundStudy"></button>
+ </div>
+ </div>
+ </section>
+ <section id="trailPage" hidden>
+        <div id="bridgeDesk" hidden>
+          <h3>Mobile bridge workshop</h3>
+          <p id="spanInfo"></p><p id="spanStatus"></p>
+          <progress id="spanMeter" aria-label="Temporary crossing" hidden></progress>
+          <button data-study="n"></button><button data-study="d"></button><button data-study="y"></button>
+        </div>
+        <h3>Trail Camp</h3>
+        <p id="trailRule"></p><p id="trailStatus"></p>
+        <progress id="trailMeter" aria-label="Pathfinder survey" hidden></progress>
+        <button data-study="c"></button><button data-study="p"></button>
+      </section>
+      <section id="hallPage" hidden>
+        <h3 id="hallTitle"></h3><p id="hallStaff"></p>
+        <progress id="hallProgress" aria-label="Scholar progress" hidden></progress>
+        <p id="hallCost"></p>
+        <label id="advisorOption"><input type="checkbox" id="advisor"> Ask an installed local model for a mixed discipline. Falls back to the map seed.</label>
+        <p id="advisorStatus"></p><button data-study="h"></button><button data-study="j"></button><button data-study="q"></button>
+        <small>Choose one permanent discipline</small>
+        <div id="schools">
+          <article><b>Stoneworking</b><p>+8 stone per load, including Quarry loads.</p><button data-study="m"></button></article>
+          <article><b>Trailcraft</b><p>Canine Scouts travel 20% faster, including through Gates.</p><button data-study="t"></button></article>
+        </div>
+        <article><b>Field logistics</b><p id="mix"></p><p id="observations"></p><button data-study="v"></button></article>
+        <small>Applied research</small><p id="hallBranch"></p><button data-study="u"></button>
+      </section>
+      <section id="floodPage">
+      <small id="studyPhase"></small>
+      <h3>Spring flood</h3>
+      <p>How will we keep supplies moving when the river rises?</p>
+      <p id="studyCost"></p><p id="studyStaff"></p><p id="studyNote"></p>
+      <progress id="studyMeter" hidden aria-label="Spring flood research"></progress>
+      <button data-study="f"></button><button data-study="s"></button><button data-study="x"></button><button data-study="b"></button>
+
+      <p id="studyEvidence"></p><p id="studyReason"></p>
+      <small id="studyOutcomes"></small>
+      <div id="studyList">
+        <article><button data-study="1"></button><b></b><p></p></article>
+        <article><button data-study="2"></button><b></b><p></p></article>
+        <article><b></b><p></p></article>
+      </div>
+      </section>
+      <p id="studyMessage" role="status"></p>
+    </aside>
+    <div id="guide" style="pointer-events: none">
+      Select your citizens to begin
+    </div>
+    <aside id="ledger" class="account" hidden>
+      <p id="heritageReport" hidden></p>
+      <div><label>Send up to <select id="crewLimit"><option>1</option><option selected>3</option><option>5</option></select> idle citizens</label>
+      <label>to <select id="crewSupply"><option>Food</option><option>Timber</option><option>Stone</option><option>Ore</option><option>Coin</option></select></label>
+      <button id="sendCrew">Assign</button></div>
+      <details><summary>Plan a crew</summary>
+        <label>Near <select id="crewStore"><option value="0">Nearest deposit</option></select></label>
+        <label>Food reserve <select id="foodFloor"><option>0</option><option>50</option><option>100</option><option>250</option><option>500</option></select></label>
+        <p>Below the reserve, only food orders go through. A store limits the search to deposits within 340 of both citizen and store.</p>
+        <button id="previewCrew">Preview</button> <button id="recallCrew">Recall last crew</button>
+      </details>
+      <p id="crewReport" role="status">One order · Visible deposits within 340</p>
+      <details><summary>Guard groups</summary>
+        <select aria-label="Group number" id="savedGroup"></select>
+        <input aria-label="Group name" id="groupName" maxlength="24" placeholder="North ford">
+        <button id="bindGroup">Assign fighters</button>
+        <p>Choose Select, press G and right-click the post. Recall sends only fighters still guarding back home.</p>
+        <button id="selectGroup">Select</button> <button id="recallGroup">Recall guards</button>
+      </details>
+      <details><summary>Diplomacy</summary>
+        <p>Stop direct attacks for 90 seconds. One pact per rival, one at a time. Breaking a pact ends negotiations for the match.</p>
+        <div id="passageOptions"></div>
+      </details>
+      <small>Deliveries · last 60 seconds</small>
+      <table><thead><tr><th>Supply</th><th>Stock</th><th>In transit</th><th>Per min</th></tr></thead><tbody id="accounts"></tbody></table><p id="foodYear"></p><p id="reserved"></p><p id="gridReport" hidden></p>
+    </aside>
+    <aside id="trading" class="account" hidden>
+      <small>Market · coin exchange</small>
+      <table><thead><tr><th>Supply</th><th id="sale">Earn 6</th><th>Pay 10</th></tr></thead><tbody id="exchange"></tbody></table>
+      <p>Specialists carry 8 more minerals per trip. Carts add 8 to food and timber loads.</p>
+    </aside>
+    <aside id="upgradeTip" role="tooltip" hidden></aside>
+    <div id="engineering" hidden></div>
+    <div id="staff" hidden><select id="shelf" title="Building category · Tab to cycle" aria-label="Building category"></select><button id="shelter">Shelter · G</button><button id="resumeWork">Return to work · X</button></div>
+    <aside id="dossier" hidden>
+      <div id="record" hidden>
+        <h3 id="who"></h3><p id="identity"></p><small>Recent history</small><p id="events"></p>
+      </div>
+      <button id="journal" aria-controls="record" aria-expanded="false">Citizen record</button>
+    </aside>
+    <div id="zoom">
+      <button id="out" title="Zoom out">−</button><button id="fit" title="Center battlefield">Fit</button
+      ><button id="in" title="Zoom in">+</button>
+    </div>
+    <nav id="touchBar" aria-label="Touch controls">
+      <button id="touchOrder" aria-pressed="false">Order</button>
+      <button id="touchAdd" aria-pressed="false">Select +</button>
+      <button id="touchWorkers">Citizens</button>
+      <button id="touchArmy">Army</button>
+      <button id="touchCancel">Cancel</button>
+    </nav>
+    <footer>
+      <canvas id="mini" width="420" height="212" title="Click or drag to navigate · Squares are buildings · Dots are units · Your faction is blue"></canvas>
+      <div id="focus">
+        <div id="focusContent"></div>
+        <button type="button" id="info-focus" class="infoDot" aria-label="Selection details" aria-describedby="upgradeTip">i</button>
+      </div>
+      <div class="rule"></div>
+      <div id="orders"></div>
+      <div class="push extra">
+        <small id="mapTitle">Frontier</small><span>Drag to pan<br />Shift-drag to select<br />Z for citizens · A for army</span>
+      </div>
+    </footer>
+    <div id="overlay" hidden><div class="box" id="dialog"></div></div>
+    <div id="buildingHealth" hidden><strong></strong><i></i></div>
+    <div id="selection" hidden></div>
+    <dialog id="cargoPanel" aria-labelledby="cargoTitle">
+      <button id="cargoClose">Close ×</button>
+      <small>TRANSPORT　 /　 SIMULATION PAUSED</small>
+      <h2 id="cargoTitle"></h2><p id="cargoHint"></p>
+      <div id="cargoList"></div>
+      <button id="cargoGo">Load</button>
+    </dialog>
+    <dialog id="riftPanel" aria-labelledby="riftTitle">
+      <button id="riftClose">Close ×</button>
+      <small>ORBITAL COMMAND　 /　 SIMULATION PAUSED</small>
+      <h2 id="riftTitle">Rift Gate expeditions</h2>
+      <p>One team per world. Defend the gate even when idle. If it falls, all teams still away are lost.</p>
+      <section id="riftRoutes"></section>
+      <h3 id="riftCount"></h3>
+      <div id="riftCrew"></div>
+      <p id="riftHint"></p>
+      <button id="riftSend">Launch</button>
+      <h3>Transmission history</h3><div id="riftLog"></div>
+    </dialog>
+    <dialog id="atlas" aria-labelledby="eraName">
+      <button id="closeAtlas" aria-label="Close epoch guide">×</button>
+      <nav id="periods" aria-label="Epochs"></nav>
+      <section><small>Epoch guide   /   <b id="eraStatus"></b></small>
+        <h2 id="eraName"></h2>
+        <strong id="eraPeriod"></strong><p id="eraContext"></p>
+        <small>New this epoch</small><p id="eraUnlocks"></p>
+        <small>Study</small><p id="eraStudy"></p>
+        <div id="eraRoster"></div><small>Requirements</small>
+        <p id="eraNeeds"></p><strong id="eraCost"></strong>
+        <button id="advanceEra"></button><button id="cancelEpoch" hidden></button>
+      </section>
+    </dialog>
+  </section>
+  <section id="landing">
+    <img id="vista" alt="" src="data:image/png;base64,VALLEY_DATA" />
+    <article>
+      <small>One civilization. Fourteen epochs. Your history.</small>
+      <h2 dir="ltr" translate="no">Flint <em>&amp;</em> Fission</h2>
+      <div id="home">
+        <button id="resume" hidden>Resume game</button>
+        <button id="loadGame" hidden>Load game</button>
+        <button class="primary" id="new" disabled>New game</button>
+        <button id="manual">Game manual</button>
+        <button id="options">Settings</button>
+        <p id="status">Single player · Against the computer</p>
+        <div id="displayOptions">
+          <label><span>Language</span><select id="language" translate="no">
+            <option value="en" lang="en">English</option>
+            <option value="es" lang="es">Español</option>
+            <option value="zh" lang="zh-Hans">简体中文</option>
+            <option value="hi" lang="hi">हिन्दी</option>
+            <option value="ar" lang="ar">العربية</option>
+            <option value="fr" lang="fr">Français</option>
+          </select></label>
+          <button id="homeSound" data-sound></button>
+          <button id="homeScreen" data-screen>⛶</button>
+        </div>
+        <span id="buildLabel" dir="ltr">BUILD_LABEL</span>
+      </div>
+      <form id="confirm" hidden aria-label="New skirmish">
+        <h3>New skirmish</h3>
+        <label>Opponents<select id="opponents"><option value="1">1 computer</option><option value="2">2 computers</option><option value="3">3 computers</option></select></label>
+        <label>Map size<select id="mapSize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="0">Twin Fords · Classic</option></select></label>
+        <label>Weather<select id="matchWeather"><option value="dynamic">Dynamic fronts</option><option value="clear">Clear skies</option></select></label>
+        <label>Map visibility<select id="visibility"><option value="explore">Unexplored · Scout to reveal</option><option value="full">Fully revealed</option></select></label>
+        <label>Founding tradition<select id="tradition" aria-describedby="traditionHint"><option value="">Shared rules</option></select></label>
+        <p id="traditionHint"></p>
+        <label>Match style<select id="matchStyle"><option value="standard">Standard</option><option value="empire">Empire Building</option></select></label>
+        <label>Starting epoch<select id="startingAge"></select></label>
+        <label>Final epoch<select id="finalAge"></select></label>
+        <label>Difficulty<select id="matchLevel"><option value="0">Relaxed</option><option value="1" selected>Normal</option><option value="2">Hard</option></select></label>
+        <label>Teams<select id="teamMode"><option value="solo">Free-for-all</option><option value="fixed">Fixed teams</option></select></label>
+        <label>Victory<select id="objective"><option value="Conquest">Conquest</option><option value="Race">Next epoch race</option><option value="Timed">20-minute challenge</option></select></label>
+        <p id="goalHint"></p>
+        <details id="rivalOptions"><summary>Customize rivals</summary>
+        <p>Difficulty sets recruitment. Pace sets how often idle forces receive raid orders. In fixed teams you lead Azure on team 1. Keep your founding settlement alive.</p></details>
+        <label>Map seed<input type="number" id="mapSeed" min="0" max="4294967295" placeholder="Random each game"></label>
+        <details id="terrainOptions"><summary>Terrain &amp; coast</summary>
+<label>Mountains<select id="mountains"><option value="0">None</option><option value="1">Scattered</option><option value="2">Ranges</option></select></label>
+<label>Ocean<select id="ocean"><option value="0">None</option><option value="1">Coast</option><option value="2">Deep coast</option></select></label>
+<label>Islands<select id="islands"><option value="0">None</option><option value="1">Few</option><option value="2">Many</option></select></label>
+<label>Trees<select id="trees"><option value="0">Standard</option><option value="1">Sparse</option><option value="2">Dense</option></select></label>
+<label>Sand<select id="sand"><option value="0">Grassland</option><option value="1">Dunes</option><option value="2">Desert</option></select></label>
+<label>Lakes<select id="lakes"><option value="0">Standard</option><option value="1">Few</option><option value="2">Many</option></select></label>
+<div id="regions">
+<label><input id="floodplains" type="checkbox">Floodplains<small>Fertile fields · Seasonal floods</small></label>
+<label><input id="swamps" type="checkbox">Swamps<small>Healing herbs · Slow armour</small></label>
+<label><input id="volcanoes" type="checkbox">Volcanoes<small>Rich seams · Ashfall</small></label>
+<label><input id="tundra" type="checkbox">Snow &amp; tundra<small>Winter stores · Heating fuel</small></label>
+<label><input id="plateaus" type="checkbox">Cliffs &amp; plateaus<small>Long sight · Defensible ramps</small></label>
+<label><input id="caves" type="checkbox">Cave networks<small>Survey both mouths to cross</small></label>
+</div>
+<p>Islands have causeways. Mountains and forests block travel. Sand changes ground cover.</p></details>
+        <details><summary>Share an offline scenario</summary>
+          <p>Each side begins with five citizens and one settlement. Share the map, opponents, victory rules and starting epoch.</p>
+          <textarea id="scenario" aria-label="Scenario code" rows="3" maxlength="8192" spellcheck="false" dir="ltr"></textarea>
+          <div><button type="button" id="makeScenario">Create code</button><button type="button" id="useScenario">Load code</button></div>
+          <p role="status" id="scenarioStatus"></p>
+        </details>
+        <p id="summary"></p>
+        <p id="replaceNotice">Starting will replace the active battle.</p>
+        <div><button type="button" id="cancel">Back</button><button class="primary" id="replace">Start game</button></div>
+      </form>
+      <div id="settings" hidden>
+        <nav aria-label="Settings sections">
+          <button id="gameplayTab" aria-controls="gameplay">Gameplay</button>
+          <button id="audioTab" aria-controls="audioPanel">Audio</button>
+          <button id="controlsTab" aria-controls="controls">Controls</button>
+          <button id="savesTab" aria-controls="saves">Saves</button>
+        </nav>
+        <div id="audioPanel" hidden>
+          <small>Flint &amp; Fission · Original score</small>
+          <h3 id="trackName">Where the Banks Meet</h3>
+          <label>Master<input type="range" min="0" max="100" id="level-master"><output id="value-master"></output></label>
+          <label>Music<input type="range" min="0" max="100" id="level-music"><output id="value-music"></output></label>
+          <label>Effects<input type="range" min="0" max="100" id="level-effects"><output id="value-effects"></output></label>
+          <label>Ambience<input type="range" min="0" max="100" id="level-ambience"><output id="value-ambience"></output></label>
+          <button id="muteAudio">Mute all</button> <kbd>Alt + M</kbd>
+          <p>The score follows your settlement through the ages. Pause the battle to pause the music.</p>
+        </div>
+        <div id="gameplay">
+          <label
+            >Difficulty for new games<select id="difficulty">
+              <option value="0">Relaxed</option>
+              <option value="1" selected>Normal</option>
+              <option value="2">Hard</option>
+            </select></label>
+          <label>Game speed<select id="speed">
+              <option value="0.5">Slow (½×)</option>
+              <option value="1" selected>Normal (1×)</option>
+              <option value="1.5">Fast (1.5×)</option>
+              <option value="2">Rapid (2×)</option>
+              <option value="4">Very fast (4×)</option>
+            </select></label
+          >
+          <label
+            >Camera zoom<select id="sensitivity">
+              <option value="0.5">Gentle</option>
+              <option value="1" selected>Normal</option>
+              <option value="2">Quick</option>
+            </select></label
+          >
+          <label>Camera scroll speed<select id="panSpeed">
+            <option value="320">Slow</option>
+            <option value="650" selected>Normal</option>
+            <option value="1100">Fast</option>
+            <option value="1600">Rapid</option>
+          </select></label>
+          <label>Weather effects<select id="weatherEffects"><option value="auto">Use system preference</option><option value="full">Full</option><option value="reduced">Reduced motion</option></select></label>
+          <label>Scroll at screen edges<input id="edgeScroll" type="checkbox" checked /></label>
+          <label>Show movement paths<input id="routes" type="checkbox" checked /></label>
+        </div>
+        <div id="controls" hidden></div>
+        <div id="saves" hidden>
+          <form id="newSlot">
+            <input
+              id="saveName"
+              type="text"
+              placeholder="Name this save"
+              aria-label="Save name"
+              maxlength="48"
+              required
+            />
+            <button type="submit">Save game</button>
+          </form>
+          <p id="saveInfo" role="status"></p>
+          <div id="slots"></div>
+        </div>
+        <details><summary>Credits and licenses</summary>
+          <pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font:12px/1.5 system-ui"><!-- license texts --></pre>
+        </details>
+        <button id="back" class="primary">Done</button>
+      </div>
+    </article>
+  </section>
+  <aside id="screenNotice" hidden role="status"></aside>
+  <aside id="saveBubble" hidden role="status"></aside>
+  <script>
+    "use strict";
+    async function gameBytes(source) {
+      if (!source.startsWith("/assets/"))
+        return Uint8Array.from(atob(source), (s) => s.charCodeAt(0)).buffer;
+      const response = await fetch(source);
+      if (!response.ok) throw Error("Missing game file");
+      return response.arrayBuffer();
+    }
+    const $ = (id) => document.getElementById(id);
+    /* languages */
+    /* display */
+    /* terrain */
+    /* weather */
+    /* outlook */
+    /* geometry */
+    /* power */
+    /* architecture */
+    /* early-architecture */
+    /* middle-architecture */
+    /* late-architecture */
+    /* yards */
+    /* actors */
+    /* heroes */
+    /* cavalry */
+    /* vehicles */
+    /* renderer */
+    /* visibility */
+    /* tactics */
+    /* orders */
+    /* projectiles */
+    /* rift */
+    /* logistics */
+    /* orbit */
+    /* cards */
+    /* economy */
+    /* advisor */
+    /* research */
+    /* skirmish */
+    /* menu */
+    /* saves */
+    /* atlas */
+    /* unit-research */
+    /* score */
+    /* soundscape */
+    /* music */
+    /* game */
+  </script>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flint &amp; Fission · Regional events</title>
+<style>
+body{background:#152420;color:#efe6d2;font:16px/1.55 system-ui;margin:5vh auto;max-width:900px;padding:0 4vw}
+h1{font:normal clamp(2em,5vw,3em) Georgia;margin:.25em 0 .6em}
+small,output{color:#e8c483;letter-spacing:.09em}
+img{display:block;width:100%;aspect-ratio:900/540}
+nav{display:flex;align-items:center;gap:16px;margin:1em 0}
+button,select{background:#e9ce9b;color:#162921;border:0;padding:.6em;font:inherit;border-radius:4px}
+button{min-width:5em;cursor:pointer}
+input{flex:1;min-width:0;accent-color:#e9ce9b}
+#events{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1em}
+#events button{background:#253934;color:#efe6d2}
+#events button[aria-pressed=true]{background:#e9ce9b;color:#162921}
+</style>
+<small>FLINT &amp; FISSION &nbsp; / &nbsp; TWIN FORDS &nbsp; / &nbsp; FIELD STUDY</small>
+<h1>Regional events</h1>
+<div id="events"></div>
+<img alt="Regional event in a Twin Fords skirmish">
+<nav>
+<button id="play">Play</button>
+<input aria-label="Frame" type="range" min="0" value="0">
+<output></output>
+<select aria-label="Playback speed"><option value="1">Normal</option><option value="2" selected>Slow</option><option value="4">Slower</option></select>
+</nav>
+<p id="note"></p>
+<small>Staged simulation checkpoints · Short weather fronts hidden for comparison</small>
+<script>
+const notes = {
+  Meteorite: "Watch the trail break up and the shock wave cross the impact zone. Frames are 0.1 seconds apart until four seconds after impact. The cooling sequence then skips ahead to recovery.",
+  Flood: "Time lapse. Ripples and foam mark the flooded belt. Watch the lower walls, bridge and tree trunks as the water recedes.",
+  Ice: "Time lapse. The belt crosses the map from west to east. The terrain remains visible beneath the fractured ice.",
+  Drought: "Time lapse. The meadow dries out, with fissures forming in the soil. Compare the road, grass and riverbank.",
+  Exploration: "A staged scouting pass reveals a second area, then expires. The dark mist covers unexplored land. Previously seen terrain stays dim."
+};
+const trials = /* trials */ [];
+let frames, active;
+const image = document.querySelector("img"), slider = document.querySelector("input");
+const play = document.querySelector("button"), speed = document.querySelector("select");
+let timer;
+function show(i) {
+  slider.value = i;
+  image.src = frames[i].image;
+  document.querySelector("output").textContent = active === "Exploration"
+    ? ["Before","Scouted","Memory"][i] : (frames[i].tick / 10).toFixed(1) + " s";
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = "Play";
+}
+function start() {
+  if (+slider.value === frames.length - 1) show(0);
+  play.textContent = "Pause";
+  timer = setInterval(() => {
+    show(+slider.value + 1);
+    if (+slider.value === frames.length - 1) stop();
+  }, (active === "Meteorite" ? 100 : active === "Exploration" ? 800 : 260) * speed.value);
+}
+play.onclick = () => timer ? stop() : start();
+slider.oninput = () => { stop(); show(+slider.value); };
+speed.onchange = () => { if (timer) { stop(); start(); } };
+const buttons = trials.map(({name, frames: clip}) => {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = () => {
+    stop();
+    frames = clip;
+    active = name;
+    slider.max = frames.length - 1;
+    document.querySelector("#note").textContent = notes[name];
+    document.querySelector("h1").textContent = name;
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b === button));
+    show(0);
+  };
+  document.querySelector("#events").append(button);
+  return button;
+});
+buttons[0].click();
+</script>
+</html>

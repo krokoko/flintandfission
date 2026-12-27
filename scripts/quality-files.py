@@ -1,0 +1,92 @@
+"""Run checks against Git's first-party file inventory, including new untracked files."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def git(*args, env=None):
+    return subprocess.run(["git", *args], env=env, capture_output=True, check=True).stdout
+
+
+def batches(args, paths):
+    for start in range(0, len(paths), 100):
+        subprocess.run([*args, *paths[start:start + 100]], check=True)
+
+
+def run(mode, temp):
+    root = Path.cwd()
+    probe = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True)
+    in_repo = probe.returncode == 0 and Path(os.fsdecode(probe.stdout).strip()).resolve() == root.resolve()
+    env = os.environ.copy()
+    if not in_repo:
+        if mode == "staged":
+            raise ValueError("Run git init and stage changes before checking the index.")
+        git("init", "--bare", str(temp / "repo.git"))
+        env.update(GIT_DIR=str(temp / "repo.git"), GIT_WORK_TREE=str(root))
+
+    def files(*args):
+        raw = git(*args, env=env)
+        return sorted({Path(os.fsdecode(p)) for p in raw.split(b"\0") if p})
+
+    if mode == "staged":
+        staged = files("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--")
+        # pre-commit hides unstaged changes; manual invocations must also inspect index bytes.
+        snapshot = temp / "index"
+        snapshot.mkdir()
+        git("checkout-index", "--all", f"--prefix={snapshot}{os.sep}", env=env)
+        subprocess.run(["gitleaks", "git", "--pre-commit", "--staged", "--redact", "--no-banner", "."], check=True)
+        os.chdir(snapshot)
+        paths = staged
+    elif mode == "secrets":
+        if in_repo:
+            has_head = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], capture_output=True).returncode == 0
+            if has_head:
+                subprocess.run(["gitleaks", "git", "--redact", "--no-banner",
+                                "--log-opts=--full-history --diff-merges=first-parent HEAD", "."], check=True)
+            subprocess.run(["gitleaks", "git", "--pre-commit", "--staged", "--redact", "--no-banner", "."], check=True)
+        working = files("ls-files", "--modified", "--others", "--exclude-standard", "-z")
+        snapshot = temp / "working"
+        snapshot.mkdir()
+        for path in working:
+            if path.is_file() and not path.is_symlink():
+                target = snapshot / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+        subprocess.run(["gitleaks", "dir", "--redact", "--no-banner", str(snapshot)], check=True)
+        return
+    else:
+        paths = files("ls-files", "--cached", "--others", "--exclude-standard", "-z")
+    paths = [p for p in paths if p.is_file() and not p.is_symlink()]
+    docs = [p for p in paths if p.suffix.lower() == ".md"]
+    if mode == "links":
+        batches(["lychee", "--no-progress", "--exclude-all-private", "--scheme", "https", "--scheme", "http", "--"], docs)
+        return
+    shells = [p for p in paths if p.suffix in {".sh", ".bash", ".ksh", ".bats"}]
+    batches(["rumdl", "check", "--no-cache", "--"], docs)
+    batches(["typos", "--"], docs)
+    batches(["shellcheck", "--"], shells)
+    workflows = [p for p in paths if p.parent == Path(".github/workflows") and p.suffix in {".yml", ".yaml"}]
+    if mode == "lint":
+        batches(["actionlint", "--"], workflows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["staged", "secrets", "links", "lint"])
+    mode = parser.parse_args().mode
+    try:
+        with tempfile.TemporaryDirectory() as directory:
+            run(mode, Path(directory))
+    except subprocess.CalledProcessError as error:
+        print(f"QUALITY {mode}: {error}. Inspect the native tool output and rerun the same task.", file=sys.stderr)
+        if mode == "links":
+            sys.exit(1 if error.cmd[0] == "lychee" and error.returncode == 2 else 2)
+        sys.exit(1)
+    except (ValueError, OSError) as error:
+        print(f"QUALITY {mode}: {error}. Fix the file reported above and rerun the same task.", file=sys.stderr)
+        sys.exit(2)
+

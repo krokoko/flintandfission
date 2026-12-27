@@ -1,0 +1,7 @@
+{
+  "Action required": ["breaking", "breaking change", "action required"],
+  "New and improved": ["feature", "enhancement"],
+  "Fixes": ["bug", "fix"],
+  "Documentation and maintenance": ["documentation", "maintenance", "dependencies"]
+}
+

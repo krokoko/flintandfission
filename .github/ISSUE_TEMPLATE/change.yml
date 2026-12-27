@@ -1,0 +1,19 @@
+name: Change request
+description: Define an improvement and an observable completion condition.
+title: "[Change] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+      description: Who needs this and what should they be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance example
+      description: Give the input, expected observable outcome and an important failure case.
+    validations:
+      required: true
+

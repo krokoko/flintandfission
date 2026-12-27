@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flint &amp; Fission · Workers at the ford</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#122320;color:#f5eddc;font:16px/1.45 system-ui}
+main{max-width:1000px;padding:clamp(16px,4vw,44px);margin:auto}
+header,nav,footer,figcaption{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,figcaption{justify-content:space-between}
+header{color:#dfbe83;font-size:12px;letter-spacing:.14em}
+h1,h2{font:normal clamp(30px,5vw,48px) Georgia;margin:12px 0 24px}
+h2{font-size:26px;margin:4px 0 14px}
+nav{gap:6px;margin-bottom:18px}
+button{background:#243b37;color:#e2ebde;border:1px solid #425750;padding:9px 15px;font:inherit;font-size:14px;border-radius:6px;cursor:pointer}
+button:hover{border-color:#e9c686}
+button[aria-pressed=true],#play{background:#e9c686;color:#14221e;border-color:#e9c686}
+section{display:grid;grid-template-columns:2fr 1fr;border:1px solid #425750;background:#0a1816}
+figure{margin:0}
+img{width:100%;aspect-ratio:3/2;display:block}
+figcaption,aside,footer{padding:15px 20px}
+aside{background:#1c302c;padding:24px}
+p{color:#c6d2c7;font-size:15px}
+small,output{color:#e7c88d;font-variant-numeric:tabular-nums}
+footer{padding-inline:0}
+input{accent-color:#e9c686;min-width:80px;flex:1}
+#play{width:84px}
+@media(max-width:720px){section{grid-template-columns:1fr}aside{padding:16px}button{padding:7px 10px}}
+</style>
+<main>
+<header><span>FLINT &amp; FISSION &nbsp; / &nbsp; TWIN FORDS</span><span id="epoch">FEUDAL AGE</span></header>
+<h1>Workers at the ford</h1>
+<nav aria-label="Work orders"></nav>
+<section>
+<figure>
+<img alt="Citizen working in the game">
+<figcaption><b id="action"></b><output id="tool"></output></figcaption>
+</figure>
+<aside>
+<small id="number"></small>
+<h2 id="name"></h2>
+<p id="note"></p>
+<small>ORDER OUTCOME</small>
+<p id="result"></p>
+</aside>
+</section>
+<footer>
+<button id="play">Play</button>
+<input type="range" aria-label="Review frame" min="0" value="0">
+<output id="clock"></output>
+</footer>
+<p>Drag to inspect grip and stance. Workwear uses staged poses. The other clips follow simulated work orders.</p>
+</main>
+<script>
+const trials = /* trials */ [];
+const copy = [
+  ["Workshop", "The builder plants both feet beside the scaffold, braces with the left arm and strikes with a short hammer."],
+  ["Berries", "The forager crouches, reaches into the outer branches and lifts a basket of berries."],
+  ["Stone", "The quarry worker swings a two-handed pick and returns with a basket of stone."],
+  ["Iron ore", "The miner draws the pick back before striking. The reddish load identifies iron ore."],
+  ["Gold", "The miner shifts from a wide stance to a shorter loaded stride. The basket holds gold ore."],
+  ["First harvest", "The first Citizen leaves the Prehistoric settlement, stoops to pick berries and returns with a loaded basket."],
+  ["Bridge repair", "A stationed Engineer fits a deck brace with a banded mallet. Watch the stance relax when the last wear clears."],
+  ["Workwear", "Citizen on the left, Engineer on the right. Compare the tools in each hand, the loaded basket, the hammer lift and contact, then the pair at field zoom."]
+];
+const labels = {walk:"Walking", build:"Hammering", gather:"Picking berries", mine:"Swinging the pick", carry:"Carrying", idle:"Resting"};
+const get = id => document.getElementById(id);
+const slider = document.querySelector("input");
+let timer, frames;
+function show(i) {
+  const f = frames[i];
+  slider.value = i;
+  document.querySelector("img").src = f.image;
+  if (f.epoch) get("epoch").textContent = f.epoch.toUpperCase();
+  get("action").textContent = f.field ? "Field view" : f.stroke || labels[f.clip];
+  get("tool").textContent = f.tool || "Free hands";
+  get("clock").textContent = f.epoch ? (i+1)+" / "+frames.length : ((f.tick - frames[0].tick) / 10).toFixed(1) + " s";
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  get("play").textContent = "Play";
+}
+function select(i) {
+  stop();
+  const trial = trials[i];
+  frames = trial.frames;
+  slider.max = frames.length - 1;
+  get("number").textContent = "ORDER 0" + (i + 1) + " / 0" + trials.length;
+  get("epoch").textContent = i === 5 ? "PREHISTORIC AGE" : "FEUDAL AGE";
+  get("name").textContent = copy[i][0];
+  get("note").textContent = copy[i][1];
+  get("result").textContent = trial.job==="outfits" ? "Staged comparison across 14 epochs." : trial.job==="bridge" ? "Bridge wear cleared." : i ? trial.result + " units delivered to the Settlement." : "Workshop completed.";
+  document.querySelectorAll("nav button").forEach((button,j) => button.setAttribute("aria-pressed", i === j));
+  show(0);
+}
+copy.forEach(([title],i) => {
+  const b = document.createElement("button");
+  b.textContent = title;
+  b.onclick = () => select(i);
+  document.querySelector("nav").append(b);
+});
+slider.oninput = () => { stop(); show(+slider.value); };
+get("play").onclick = () => {
+  if (timer) return stop();
+  if (+slider.value === frames.length - 1) show(0);
+  get("play").textContent = "Pause";
+  timer = setInterval(() => {
+    show(+slider.value + 1);
+    if (+slider.value === frames.length - 1) stop();
+  },frames[0].epoch ? 700 : 100);
+};
+select(0);
+</script>
+</html>

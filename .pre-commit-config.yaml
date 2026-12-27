@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: init-jones-staged
+        name: Staged repository checks
+        entry: mise run check:staged
+        language: system
+        pass_filenames: false
+        always_run: true
+

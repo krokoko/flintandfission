@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "name": "flintandfission",
+  "profile": "composed",
+  "required_gates": {
+    "staged": [
+      "staged",
+      "check:staged"
+    ],
+    "repo-contract": [
+      "pr",
+      "doctor"
+    ],
+    "vocabulary": [
+      "pr",
+      "check:names"
+    ],
+    "documentation": [
+      "pr",
+      "check:docs"
+    ],
+    "repository-files": [
+      "pr",
+      "check:quality-files"
+    ],
+    "workflow-permissions": [
+      "pr",
+      "check:workflows"
+    ],
+    "secrets": [
+      "pr",
+      "security:secrets"
+    ],
+    "exceptions": [
+      "pr",
+      "check:waivers"
+    ],
+    "waiver-expiry": [
+      "scheduled",
+      "check:waivers"
+    ],
+    "external-docs": [
+      "scheduled",
+      "check:external-links"
+    ],
+    "component:game:lint": [
+      "pr",
+      "component:game:lint"
+    ],
+    "component:game:test": [
+      "pr",
+      "component:game:test"
+    ],
+    "component:game:architecture": [
+      "pr",
+      "component:game:architecture"
+    ],
+    "component:game:coverage": [
+      "pr",
+      "component:game:coverage"
+    ],
+    "component:game:build": [
+      "pr",
+      "component:game:build"
+    ],
+    "component:game:smoke": [
+      "pr",
+      "component:game:smoke"
+    ],
+    "component:game:sast": [
+      "pr",
+      "component:game:sast"
+    ],
+    "component:game:dependencies": [
+      "pr",
+      "component:game:dependencies"
+    ],
+    "component:game:licenses": [
+      "pr",
+      "component:game:licenses"
+    ],
+    "component:game:debt": [
+      "scheduled",
+      "component:game:debt"
+    ],
+    "architecture-map": [
+      "pr",
+      "check:architecture-map"
+    ]
+  },
+  "files": {
+    ".agents/skills/verify-change/SKILL.md": "037721b0886d365717274fe7f5da441c8a884b504f983f9968469f3d8f22148a",
+    ".gitattributes": "8b7473e1992ca12e71f7ec59066aaf6e9336090bc98ff224bba7ab6aa2bf4f2c",
+    ".github/ISSUE_TEMPLATE/bug.yml": "bbc1f1ca17639d34390c8006800e4cf2f968c986b6c7f04a381b0f6752b84359",
+    ".github/ISSUE_TEMPLATE/change.yml": "7adfd754bb215c66aa007726b934b265339e26ea76250f29e78fe17689da301a",
+    ".github/pull_request_template.md": "781050d1984a12c1dd84366c02e76a6fcc3dde6794a554883528a92a8d2d4cc2",
+    ".github/workflows/change-digest.yml": "b0b991542cb9e2d3d4eeb06c15fbed86210c8fff81b9d81164c70467341f41b7",
+    ".github/workflows/maintenance.yml": "90e49d9345edbbeda1f19b7dce7d2f4b93c537cb9714a0c26459e81f896e4cec",
+    ".github/workflows/monthly-repo-metrics.yml": "9e0e457a3b538b6ef5cadf2bc041d45fff4094c44e1ad9c67e52256fdd964df5",
+    ".github/workflows/quality.yml": "27d68d525dd33fd50cc4e41de6308c75ec4421a7a2ef73b2967aa276326b5f62",
+    ".github/workflows/stale.yml": "7a11aeac3dfac0aad55ad9920d341219f9ad953a4193951da60373a7ddfc5a41",
+    ".github/workflows/upgrade-main.yml": "ca4e79dfbf123583d6aa943205018a8a8648aa1805c19fa90ab389ef182f806c",
+    ".gitignore": "0079b386a515a248fdfaafe30d3983d651216e987db1437496f70564b1cbb313",
+    ".init-jones.json": "04f97d757ea54a2300734cfad158563278b0a3b6504dab8da3ec3b01ae023607",
+    ".pre-commit-config.yaml": "84ee3ee137cee1bc98d19708af2324f6284e0573c9c1b29292094f40a624e80d",
+    ".rumdl.toml": "2ff19a972c30d08a2d1c60fbd25a4b532caeed4b304cc3ea41c4d8c1a78c424c",
+    "AGENTS.md": "c17586786dfb49bd834bce6fb5c7ee8932d873b96580d358476aee337b80b8ad",
+    "ARCHITECTURE.md": "41a938a0da3e5fb3935ce26adc0c9c32e9ffded986b4b70e070055643e8957f5",
+    "CLAUDE.md": "5e71c3b6392f45b0f9d2c3717be2a2ec9b941d7a3b60f9514d8e547479e025a8",
+    "CONTRIBUTING.md": "5b6b89972012cee828c03063dd0f0e9f909f6e8123cb9d285e43cfbde0c09707",
+    "README.md": "38b9bc44a63ab760d72a0d29e76c8ac327652c1506bc7cf54e24d9417caa9ff9",
+    "docs/stack.md": "520df21c1a02ff3c497ee304093de1bd4a7b8243da55b2393d3016cd68e91717",
+    "docs/verification.md": "79e5b65e424782f9d5d3233acc23b86e33d539ea0486f4fbaa6e9abc97043572",
+    "mise.lock": "7da6f487cf6dd8bbd073d82fdf092f54a2cc7522bdb39c6d1acc513ac2c49dbd",
+    "mise.toml": "f8b1a2af2ac0a5fac13d77783fc4640c7992bb423a11b0affdd3f8e1cef5b6d5",
+    "quality/README.md": "b2de3450ad9413788a05e3a77540b1d185b3b208bdf1ead9c30b5e598394f7bd",
+    "quality/architecture.json": "9588dba4e2d4e33853459fa52c787069d5d58c19788e4e1d029c132658513f79",
+    "quality/change-digest.json": "ae9b2d91413cc93794480d5fffc63b7b7957da5d89d549bff626f77da8d2c76e",
+    "quality/components.json": "bbe361670f55354a731fd4b2152794881407ff53a99d685adfb0f8a2de5775d1",
+    "quality/first-run.json": "1015609b310d557e32700a5aa00e35f04e319b57ab5a1303eddfe921ff4b3a55",
+    "quality/gates.json": "f240d79dff1f0e3bbc06ea0d556c342b548caed6637fb9d788e79f01fc8c03e1",
+    "quality/glossary.json": "2c85e9e64ad8c296abc8792d938d15cf1e726e6ee45b50ca0badc182fe483e0f",
+    "quality/operations.md": "a7efb5da5a4cd8f6d650a2705c1febe133bbba78835d105c99da6f62e5049c2f",
+    "quality/upgrade-paths.json": "c32ba7f35f8b7ef08afbe7c49b9c580e862d2f1130666134f40f5ab038d58349",
+    "quality/waivers.json": "5239a7754876b9a70871c45e41f1bd9abbd91ed2de67af926c1cfcc9c9377d51",
+    "scripts/architecture-map.py": "54bec5a259bbd0889841d8ccde225b3c26598bae338ecd3ca945cba8e6fcb12e",
+    "scripts/change-digest.py": "5c66b9d16f0e853c83f3a5fd8abd269e5835b8fedc130012a730e12e40043cca",
+    "scripts/check-docs.py": "d84d81605ae2da143b8594d4a88e1f43e0cd4723a84d773dccf456e4361bb142",
+    "scripts/check-docs.py.lock": "957ab4639f40168be217a1c74d3b21ca63412f07a5988bc6e01e5f14b6beea07",
+    "scripts/check-names.py": "4e73b9e16843b1f811da1966792dc65950ef4ac3b9e88a0bd6d4c31aab3d39d2",
+    "scripts/check-waivers.py": "ac322228778a00cc940595e56932a397d88b56127e80ad47891b25a2434b715b",
+    "scripts/doctor.py": "e43a92ffe9180c6633ebb8434b7425c2a0f90176e050c37d6ed155fd2c0252f4",
+    "scripts/first_run.py": "f205210a5d7f1bac8883ba53b591befcfdaa29f472a0e51d099138410d41f987",
+    "scripts/json_outcome.py": "653e73a13b5c0caaec13b3ec4736b1a1d028990b884da31b487ab95eb5276d1a",
+    "scripts/maintenance.py": "64288e7095f98b97e37220a5e5196a1b6d34ec3bfd82a1558ac034f2deb05e3c",
+    "scripts/monthly-repo-metrics.py": "4277901fa5fccc48a36b43ce0c37d0cf283f31ad9fbd1f19ee93e68239ab485f",
+    "scripts/project-checks.py": "83c20e828144b8b00df220c0e8ae4be6fc81ac2e80ac44b27f1f0fc958ad229c",
+    "scripts/quality-files.py": "1feca2d7dd69c561182e018cdf124ee27c0ce103f0032132a357fafc9c1d52eb",
+    "scripts/run-component.py": "2e05e7c86b0d0a84b6a7ab34f40cd61e2b9a6914fc5d849f71606e38bd134e27",
+    "scripts/run-workflow.py": "b21bb4ee1b39f68071b6d746f2f38d4ef412ce0681ee42871ba409aed1084e7d",
+    "scripts/upgrade-project.py": "1199d66e0c520d8494e55bf0363a3cca727b4f32b9b2a3ed638c02128c300d3d",
+    "scripts/workflow_wiring.py": "befcfe049b81a8177a9195c6d6866cf43cb8c6d17e029942d546dc9f10721b12"
+  }
+}

@@ -1,0 +1,7 @@
+[
+  "Cargo.lock",
+  "Cargo.toml",
+  "package-lock.json",
+  "package.json",
+  "scripts/check-docs.py.lock"
+]

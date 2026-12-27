@@ -1,0 +1,9 @@
+{
+  "name": "flint-and-fission-browser-tests",
+  "license": "MIT",
+  "private": true,
+  "devDependencies": {
+    "@antithesishq/bombadil": "0.9.0",
+    "playwright": "1.62.1"
+  }
+}

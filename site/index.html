@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Flint &amp; Fission — A real-time strategy game across 14 epochs
+    </title>
+    <meta
+      name="description"
+      content="Build your settlement, research new technologies and fight for control of the river. Play a free single-player strategy game in your browser."
+    />
+    <link rel="canonical" href="https://flintandfission.com/" />
+    <link rel="icon" href="/mark.svg" />
+    <meta property="og:title" content="Flint &amp; Fission" />
+    <meta
+      property="og:description"
+      content="One civilization. Fourteen epochs. Your history."
+    />
+    <meta
+      property="og:image"
+      content="https://flintandfission.com/valley.png"
+    />
+    <link rel="stylesheet" href="/site.css" />
+    <script src="/site.js" defer></script>
+  </head>
+  <body>
+    <div class="vista">
+      <img class="valley" src="/valley.png" alt="" fetchpriority="high" />
+      <header>
+        <a class="brand" href="/" aria-label="Flint and Fission home"
+          ><img src="/mark.svg" alt="" />Flint &amp; Fission</a
+        >
+        <nav>
+          <a href="#epochs">Epochs</a
+          ><a href="https://play.flintandfission.com/manual/"
+            >Game manual <span aria-hidden="true">↗</span></a
+          >
+        </nav>
+      </header>
+      <main>
+        <div class="intro">
+          <div class="eyebrow">Real-time strategy</div>
+          <h1>Flint <i>&amp;</i> Fission</h1>
+          <p class="tagline">
+            One civilization. Fourteen epochs. Your history.
+          </p>
+          <p>
+            Start with five citizens on a riverbank. Raise a city, defend the
+            crossing and take your people from stone tools to orbital weapons.
+          </p>
+          <a class="play" href="https://play.flintandfission.com/"
+            >Play free <span aria-hidden="true">→</span></a
+          >
+          <small
+            >Public alpha &nbsp; · &nbsp; Single player &nbsp; · &nbsp; Desktop &amp; phones (beta)</small
+          >
+        </div>
+      </main>
+    </div>
+    <section id="epochs" aria-labelledby="title">
+      <div class="eyebrow">In-game views</div>
+      <h2 id="title">One road through history</h2>
+      <p>
+        Follow the same stretch of road as your settlement grows. Choose an
+        epoch, then drag the divider to compare it with your first camp.
+      </p>
+      <div class="compare">
+        <div class="scene">
+          <img id="later" alt="" src="/lane-13.webp" loading="lazy" />
+          <img
+            id="early"
+            alt="Prehistoric shelters beside a dirt track"
+            src="/lane-0.webp"
+            loading="lazy"
+          />
+          <div class="divider" aria-hidden="true"><span>↔</span></div>
+          <input
+            id="split"
+            type="range"
+            min="0"
+            max="100"
+            value="38"
+            aria-label="Percentage of the prehistoric camp shown"
+          />
+        </div>
+        <div class="caption" aria-live="polite">
+          <div id="count" class="eyebrow"></div>
+          <h3 id="name"></h3>
+          <div id="period"></div>
+          <p id="detail"></p>
+          <div class="arrows">
+            <button id="prev" aria-label="Previous epoch">←</button
+            ><button id="next" aria-label="Next epoch">→</button>
+          </div>
+        </div>
+      </div>
+      <label for="epoch">Epoch</label>
+      <select id="epoch"></select>
+    </section>
+    <section class="guide">
+      <div>
+        <div class="eyebrow">Your first skirmish</div>
+        <h2>At the river crossing</h2>
+      </div>
+      <div>
+        <p>
+          Send citizens to gather food and timber. Scout the far bank before
+          committing to a bridge. In Conquest, you win by destroying every
+          rival’s founding settlement while keeping yours standing.
+        </p>
+        <p>
+          Choose a starting epoch for a shorter match, or play through all
+          fourteen. Your saves stay in this browser on this device.
+        </p>
+        <a href="https://play.flintandfission.com/manual/"
+          >Read the game manual ↗</a
+        >
+      </div>
+    </section>
+    <footer>
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" />Flint &amp; Fission</a
+      ><a href="https://play.flintandfission.com/">Play free →</a>
+    </footer>
+  </body>
+</html>
