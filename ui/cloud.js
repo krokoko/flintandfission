@@ -30,7 +30,7 @@ const alphaModels = {};
         meter.value++;
       }),
       ...Object.entries(models).map(async ([name, url]) => {
-        const response = await fetch(url);
+        const response = await hostedAsset(url);
         if (!response.ok) throw Error(name);
         alphaModels[name] = await response.json();
         meter.value++;

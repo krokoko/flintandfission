@@ -65,6 +65,7 @@ if "--cloud" in sys.argv:
     publish(page, binary, images, recordings, meshes)
     sys.exit(0)
 
+page = page.replace("/* offline bytes */", Path("ui/offline-bytes.js").read_text())
 for marker, path in (images | recordings).items():
     page = page.replace(marker, base64.b64encode(path.read_bytes()).decode())
 for marker, path in meshes.items():

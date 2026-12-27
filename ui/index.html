@@ -1099,13 +1099,7 @@
   <aside id="saveBubble" hidden role="status"></aside>
   <script>
     "use strict";
-    async function gameBytes(source) {
-      if (!source.startsWith("/assets/"))
-        return Uint8Array.from(atob(source), (s) => s.charCodeAt(0)).buffer;
-      const response = await fetch(source);
-      if (!response.ok) throw Error("Missing game file");
-      return response.arrayBuffer();
-    }
+    /* offline bytes */
     const $ = (id) => document.getElementById(id);
     /* languages */
     /* display */

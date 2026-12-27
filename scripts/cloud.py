@@ -39,7 +39,8 @@ def publish(page, binary, images, recordings, meshes):
         html, script = page.split("<script>")
         game, end = script.split("</script>")
         game_url = asset(Path("game.js"), game.encode())
-        loader = Path("ui/cloud.js").read_text().replace("/* models */ null", json.dumps(models))
+        loader = Path("scripts/hosted-assets.js").read_text() + "\n"
+        loader += Path("ui/cloud.js").read_text().replace("/* models */ null", json.dumps(models))
         loader = loader.replace("GAME_URL", game_url)
         html = html.replace('<div id="home">', '''<div id="loading" role="status">
           <progress id="progress" aria-label="Loading game"></progress>
