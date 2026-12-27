@@ -11,6 +11,7 @@ const fs=require("node:fs");
     const errors=[];
     p.on("pageerror",e=>errors.push(e.message));
     await p.goto(pathToFileURL(book).href);
+    await require("./test-repository-link.cjs")(p);
     assert.match(await p.innerText("main"),/single-player, real-time strategy game/);
     const audit=await p.evaluate(async()=>{
       if(new Set(catalog.map(x=>x.id)).size!==catalog.length) throw Error("Duplicate entry");

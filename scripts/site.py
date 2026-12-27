@@ -21,7 +21,7 @@ if len(ages) != 14 or set(roads) != set(range(len(ages))):
 
 with tempfile.TemporaryDirectory(dir="target") as staging:
     root = Path(staging)
-    for name in ("index.html", "mark.svg", "site.css", "_headers", "_redirects"):
+    for name in ("index.html", "mark.svg", "github.svg", "site.css", "_headers", "_redirects"):
         shutil.copyfile(source / name, root / name)
     shutil.copyfile("assets/valley.png", root / "valley.png")
     for index, image in roads.items():

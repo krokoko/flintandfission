@@ -21,6 +21,10 @@ The [Rust dependency notices](THIRD_PARTY_LICENSES.txt) include the MIT terms se
 
 The browser tests use [Playwright and Playwright Core](https://github.com/microsoft/playwright/blob/main/LICENSE) under Apache-2.0, [Bombadil](https://github.com/antithesishq/bombadil) under MIT and the optional macOS dependency [fsevents](https://github.com/fsevents/fsevents/blob/master/LICENSE) under MIT. These tools are installed separately. Versions are pinned in [package-lock.json](package-lock.json).
 
+## GitHub mark
+
+The [GitHub Invertocat](https://brand.github.com/foundations/logo) in site/github.svg links to the project repository. GitHub owns the mark. The project license does not grant trademark rights.
+
 ## Image provenance
 
 The valley backdrop and surface atlas in assets/valley.png and assets/surfaces.png include images generated with OpenAI’s image tools. They are separate from the Poly Haven materials.

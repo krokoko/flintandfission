@@ -331,3 +331,30 @@ footer {
     padding: 44px 0;
   }
 }
+
+.repoLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 44px;
+  gap: 8px;
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+  text-decoration: none;
+}
+.repoLink img { width: 21px; height: auto; }
+.repoLink:hover, .repoLink:focus-visible { color: #f4d79e; text-decoration: underline; }
+.repoLink:focus-visible { outline: 2px solid #f4d79e; outline-offset: 2px; }
+@media (max-width: 800px) {
+  nav { gap: 8px; }
+  .repoLink span { display: none; }
+}
+@media (max-width: 390px) {
+  header { width: 95%; }
+  header .brand { font-size: 17px; }
+  header nav { gap: 2px; }
+}
+@media (max-width: 800px) {
+  nav .repoLink { background: #101815b3; border-radius: 6px; }
+}

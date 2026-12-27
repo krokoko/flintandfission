@@ -8,8 +8,32 @@
 @media(max-width:950px){nav{position:static}nav button{padding:9px}.matrix{grid-template-columns:repeat(5,minmax(0,1fr))}.head>div{grid-column:1/-1}.period>div:first-child{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.period h3{margin:0}.chapter{display:block}.index{position:static;display:grid;grid-template-columns:1fr 1fr;margin-bottom:20px}header .wrap{flex-wrap:wrap;gap:4px 12px}.detail{grid-template-columns:1fr}.detail img{max-width:380px}.card b{font-size:14px}}
 @media(max-width:650px){.matrix,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header small{display:none}.tools label{display:block;width:100%}nav .wrap{gap:0}nav button{font-size:13px}header strong{font-size:28px}dialog .line{padding:8px}h2{font-size:26px}.detail{padding:14px}th,td{padding:6px}}
 @media print{nav,.tools,.index,button:not(.card){display:none}body{background:white}.chapter{display:block}section,.card,tr{break-inside:avoid}header{color:#122f2c;background:white}}
+.repoLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 44px;
+  gap: 8px;
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+  text-decoration: none;
+}
+.repoLink img { width: 21px; height: auto; }
+.repoLink:hover, .repoLink:focus-visible { color: #f4d79e; text-decoration: underline; }
+.repoLink:focus-visible { outline: 2px solid #f4d79e; outline-offset: 2px; }
+header .repoLink span { color: inherit; font: inherit; }
+@media (max-width: 950px) {
+  header .repoLink { margin-inline-start: auto; }
+  header .repoLink span { display: none; }
+}
+@media (max-width: 480px) {
+  header .wrap > span { order: 1; flex-basis: 100%; }
+  header strong { font-size: 24px; }
+}
+@media print { .repoLink { display: none; } }
 </style>
-<header><div class="wrap"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#d8b77d" stroke-width="2" aria-hidden="true"><path d="M20 2 38 13v18L20 42 2 31V13Z M3 22l11-11 9 8 6-5 8 8 M4 26Q33 16 23 25T34 33 M6 31Q23 24 17 31T19 41"/></svg><strong>Flint &amp; Fission</strong><span>Player’s handbook</span><small id="edition"></small></div></header>
+<header><div class="wrap"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#d8b77d" stroke-width="2" aria-hidden="true"><path d="M20 2 38 13v18L20 42 2 31V13Z M3 22l11-11 9 8 6-5 8 8 M4 26Q33 16 23 25T34 33 M6 31Q23 24 17 31T19 41"/></svg><strong>Flint &amp; Fission</strong><span>Player’s handbook</span><small id="edition"></small><a class="repoLink" href="https://github.com/krokoko/flintandfission" target="_blank" rel="noopener noreferrer" aria-label="Flint &amp; Fission on GitHub" title="Flint &amp; Fission on GitHub" translate="no"><img width="21" height="21" src="data:image/svg+xml;base64,GITHUB_MARK" alt=""><span>GitHub</span></a></div></header>
 <nav aria-label="Chapters"><div class="wrap" id="nav"></div></nav>
 <main id="main"></main>
 <footer class="wrap">Flint &amp; Fission · Offline edition. Pictures use the in-game renderer. Camera distance varies by subject. All times are game time.</footer>

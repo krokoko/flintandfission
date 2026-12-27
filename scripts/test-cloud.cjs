@@ -181,6 +181,7 @@ async function check() {
     );
     assert.ok(await page.isEnabled("#new"), JSON.stringify(errors));
     assert.ok(!(await page.locator("#loading").count()));
+    await require("./test-repository-link.cjs")(page);
     assert.ok(!requests.some((url) => /catalog-|scenes-/.test(url)));
     await page.waitForFunction(() => window.decodedClips === 2);
     // Reproduce a browser holding the context until the first gesture.
@@ -199,6 +200,7 @@ async function check() {
       page.click("#manual"),
     ]);
     await manual.waitForLoadState();
+    await require("./test-repository-link.cjs")(manual);
     assert.equal(manual.url(), origin + "/manual/");
     assert.match(await manual.innerText("main"), /Welcome to Flint & Fission/);
     const [pictures, entries] = await manual.evaluate(() => [

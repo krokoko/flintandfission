@@ -126,7 +126,7 @@ for(const age of [5,9,12])for(const view of ["road","rain","idle","work","frame"
   data.district[key]=fs.readFileSync(dir+key+".webp").toString("base64");
 }
 const assets=Array.from({length:count},(_,i)=>JSON.stringify(fs.readFileSync(dir+i+".webp").toString("base64")));
-const template=fs.readFileSync("scripts/handbook.html","utf8");
+const template=fs.readFileSync("scripts/handbook.html","utf8").replace("GITHUB_MARK",fs.readFileSync("site/github.svg","base64"));
 const catalog=d=>JSON.stringify(d).replaceAll("<","\\u003c");
 const portable=template
   .replace("/* CATALOG */null",()=>catalog(data))

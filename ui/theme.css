@@ -818,3 +818,32 @@ html.phone {
     padding: 4px;
   }
 }
+
+.repoLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 44px;
+  gap: 8px;
+  color: #fff;
+  font: 600 14px system-ui, sans-serif;
+  text-decoration: none;
+}
+.repoLink img { width: 21px; height: auto; }
+.repoLink:hover, .repoLink:focus-visible { color: #f4d79e; text-decoration: underline; }
+.repoLink:focus-visible { outline: 2px solid #f4d79e; outline-offset: 2px; }
+.buildRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; margin-top: 6px; }
+.buildRow #buildLabel { margin: 0; }
+@media (max-width: 600px) {
+  .buildRow { column-gap: 4px; }
+  .buildRow #buildLabel { flex: 1; }
+  .repoLink span { display: none; }
+}
+.buildRow .repoLink {
+  padding-inline: 10px;
+  border: 1px solid #d8b77d80;
+  border-radius: 5px;
+  background: #102026e6;
+}
+.buildRow .repoLink:hover { background: #24423d; }

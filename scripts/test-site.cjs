@@ -73,6 +73,7 @@ const fs = require("node:fs");
         ),
         "overflow at " + width,
       );
+      await require("./test-repository-link.cjs")(page);
       if (process.env.CAPTURE_SITE)
         await page.screenshot({
           path: "target/site-" + width + ".jpg",

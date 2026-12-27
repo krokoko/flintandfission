@@ -36,6 +36,7 @@ page = Path("ui/index.html").read_text().replace("BUILD_LABEL", escape(build_lab
 # Keep license texts accessible in both the offline file and the hosted edition.
 notices = "\n\n".join(Path(f).read_text() for f in ("LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES.txt"))
 page = page.replace("<!-- license texts -->", escape(notices))
+page = page.replace("GITHUB_MARK", base64.b64encode(Path("site/github.svg").read_bytes()).decode())
 page = page.replace("/* theme */", Path("ui/theme.css").read_text())
 for name in ("languages", "display", "terrain", "weather", "outlook", "geometry", "power", "architecture", "early-architecture", "middle-architecture", "late-architecture", "yards", "actors", "heroes", "cavalry", "vehicles", "renderer", "visibility", "tactics", "orders", "projectiles", "rift", "logistics", "orbit", "cards", "economy", "advisor", "research", "skirmish", "menu", "saves", "atlas", "unit-research", "score", "soundscape", "music", "game"):
     page = page.replace(f"/* {name} */", Path(f"ui/{name}.js").read_text())
