@@ -118,8 +118,9 @@ const { chromium } = require("playwright"),
     });
     await track("Lamps on the Water");
     await p.evaluate(() => {
+      // Keep the opening fixed during mixer checks. Background ticks can
+      // otherwise introduce a raid that takes priority over construction.
       state.time = 0;
-      started = true;
     });
     await track("Uncharted Water");
     const signals = await p.evaluate(() => {
@@ -464,14 +465,12 @@ const { chromium } = require("playwright"),
       ([a, b]) => fieldHits.includes(a) && fieldHits.includes(b),
       [clips.hammer[0], clips.hammer2[0]],
     );
+    // The construction cue expires five audio seconds after the last
+    // building tick. Check it on that frame before finishing the wall.
+    await track("Raising the Town");
     await p.evaluate(() => {
       for (let i = 0; i < 36; i++) sim.command(0);
       read();
-      started = true;
-    });
-    await track("Raising the Town");
-    await p.evaluate(() => {
-      started = false;
       const worker = state.workers.find((w) => !w.side && !w.load);
       const tree = state.resources
         .filter((n) => n.kind === "timber")
