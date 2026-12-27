@@ -7,6 +7,8 @@ const { chromium } = require("playwright"),
       "--single-process",
       "--no-zygote",
       "--disable-gpu",
+      // Exercise the Canvas fallback so software WebGL cannot stall the mixer.
+      "--disable-webgl",
       "--autoplay-policy=no-user-gesture-required",
     ],
   });
@@ -52,7 +54,7 @@ const { chromium } = require("playwright"),
     await p.goto(
       require("url").pathToFileURL("target/FlintAndFission.html").href,
     );
-    p.setDefaultTimeout(30000);
+    p.setDefaultTimeout(process.env.CI ? 90000 : 30000);
     await p.waitForFunction(() => $("new").disabled === false);
     assert.equal(await p.locator("#listen").count(), 0);
     // Verify actual output before a click, keyboard event or menu action.

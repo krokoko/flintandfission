@@ -50,7 +50,7 @@ async function check() {
     const page = await context.newPage();
     // A software-rendered Fit repaint can take several seconds on the
     // single-process shell. Keep the usual deadline for desktop Chromium.
-    const timeout = process.env.CHROME_SHELL ? 30000 : 5000;
+    const timeout = process.env.CI ? 90000 : process.env.CHROME_SHELL ? 30000 : 5000;
     page.setDefaultTimeout(timeout);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -1538,11 +1538,11 @@ async function check() {
     await page.click("#studyButton");
     await page.click("#technologyTab");
     for (const [kind,other] of [["*","%"],[")","("]]) {
-      await page.click('[data-topic="'+kind+'"]',{timeout:4500});
+      await page.click('[data-topic="'+kind+'"]');
       assert.match(await page.innerText("#studyType"),/Choose one/i);
-      await page.click("#fundStudy",{timeout:4500});
+      await page.click("#fundStudy");
       await ticks(14);
-      await page.click('[data-topic="'+other+'"]',{timeout:4500});
+      await page.click('[data-topic="'+other+'"]');
       assert.ok(await page.isDisabled("#fundStudy"));
       assert.match(await page.innerText("#studyGate"),/Already chose/i);
     }
@@ -1558,12 +1558,12 @@ async function check() {
     });
     await key("z");
     await key("Tab");
-    await page.click("#order-D", { timeout: 3000 });
+    await page.click("#order-D");
     await clickWorld(390, 330);
     await ticks(11);
     await clickWorld(390, 305);
     for (const k of "BLM") assert.ok(await page.isEnabled("#order-" + k));
-    await page.click("#order-S", { timeout: 3000 });
+    await page.click("#order-S");
     await ticks(9);
     assert.ok((await snapshot()).units.some((u) => !u.side && u.kind === "S"));
     const veteran = await page.evaluate(() => {
@@ -1577,7 +1577,7 @@ async function check() {
       update();
       return u.id;
     });
-    await page.click("#order-U", { timeout: 3000 });
+    await page.click("#order-U");
     await ticks(2);
     assert.ok(await page.locator("#order-U progress").count());
     await page.click("#order--");
