@@ -6,7 +6,7 @@
     "tools": {
       "rust": "1.100.0",
       "node": "24.22.3",
-      "mutation": "0.0.6",
+      "mutation": "0.0.7",
       "osv-scanner": "2.7.1"
     },
     "artifacts": [

@@ -1373,19 +1373,31 @@ async function check() {
       await page.evaluate(() => {
         const entry = slots().find((s) => s.id === session.id);
         const game = JSON.parse(entry.record.game);
+        // A rival can start a pontoon during the study. Version 12 has
+        // neither bridge kits nor a bridge job, even while en route.
         delete game.pontoon;
-        for (const w of game.workers) delete w.kit;
+        const engineers = new Set();
+        for (const w of game.workers) {
+          if (w.kit) engineers.add(w.id);
+          if (w.job === "Bridge") {
+            w.job = "Idle";
+            w.walk.route = [];
+          }
+          delete w.kit;
+        }
         for (const n of game.nations) delete n.godmode;
+        entry.record = { ...entry.record, version: 12, game: JSON.stringify(game) };
         const checkpoint = JSON.parse(entry.checkpoint);
-        // A rival can equip an engineer while the advisor is running. The
-        // version 12 fixture drops the kit above, including its derived title.
-        for (const worker of checkpoint.workers)
-          if (worker.name === "Bridge Engineer") worker.name = "Engineer";
+        // Refresh only the affected workers' derived occupation and route.
+        if (engineers.size) {
+          const workers = snapshotOf(stage(entry.record)).workers;
+          checkpoint.workers = checkpoint.workers.map(w =>
+            engineers.has(w.id) ? workers.find(v => v.id === w.id) : w);
+        }
         legacyTroops(checkpoint);
         checkpoint.build = checkpoint.build.filter((a) => !"YZ[]".includes(a.key));
         delete checkpoint.godmode;
         delete checkpoint.pontoon;
-        entry.record = { ...entry.record, version: 12, game: JSON.stringify(game) };
         entry.checkpoint = JSON.stringify(checkpoint);
         return (
           restore(entry) &&

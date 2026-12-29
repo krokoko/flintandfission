@@ -8,15 +8,26 @@ import subprocess
 output = Path(".artifacts/mutation")
 output.mkdir(parents=True, exist_ok=True)
 revision = ["--at", "HEAD"] if os.getenv("GITHUB_ACTIONS") else []
-result = subprocess.run(
-    ["mutation", "run", *revision, "--format", "json"],
-    env=dict(os.environ, MUT_UPDATE="off"), stdout=subprocess.PIPE, check=False,
-)
-(output / "report.json").write_bytes(result.stdout)
-result.check_returncode()
-report = json.loads(result.stdout)
-if report["completeness"] != "complete" or report["error"]:
-    raise SystemExit("Incomplete MutationHQ report. See .artifacts/mutation/report.json")
+
+
+# The report compares the worktree with HEAD. Older history is opt-in for
+# interactive analysis and does not belong in a pull request check.
+def measure(name, *args):
+    result = subprocess.run(
+        ["mutation", *args, *revision, "--format", "json"],
+        env=dict(os.environ, MUT_UPDATE="off", MUT_HISTORY="0"),
+        stdout=subprocess.PIPE, check=False,
+    )
+    (output / name).write_bytes(result.stdout)
+    result.check_returncode()
+    report = json.loads(result.stdout)
+    if report["completeness"] != "complete" or report["error"]:
+        raise SystemExit(f"Incomplete MutationHQ report. See {output / name}")
+    return report
+
+
+report = measure("report.json", "run")
+metrics = measure("metrics.json", "query", "metrics", "--judge")
 payload = report["payload"]
 quality = payload["quality"]
 score = quality["signal"]["value"]
@@ -26,10 +37,17 @@ if payload["before"] is not None:
 for item in quality["scores"]:
     suffix = " (partial)" if item["partial"] else ""
     lines.append(f"- {item['name']} {item['value'] / 100:.2f}{suffix}")
-lines.extend(["", "### Investigate first"])
-for item in quality["fix"]:
+excluded = sum(row["files"] for row in payload["skipped"] if row["reason"] == "excluded")
+lines.append(f"- Files excluded by configuration: {excluded}")
+# Mutation 0.0.7 reports file contributions as judged metrics, not quality.fix.
+costs = [row for row in metrics["payload"]["records"]
+         if row.get("level") == "file" and row.get("metric", "").endswith(".cost")]
+if costs:
+    lines.extend(["", "### Investigate first"])
+for item in costs:
     path = html.escape(item["path"]).replace("\n", " ").replace("`", "&#96;")
-    lines.append(f"- <code>{path}</code> — {item['score']} ({item['points']} points)")
+    metric = item["metric"].removeprefix("structure.").removesuffix(".cost")
+    lines.append(f"- <code>{path}</code> — {metric} ({item['value']} points)")
 lines.extend(["", "Run `mise exec -- mutation query outline src/lib.rs` for contributing files.", ""])
 summary = "\n".join(lines)
 print(summary)

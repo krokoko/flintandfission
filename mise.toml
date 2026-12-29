@@ -9,7 +9,7 @@ activate_aggressive = true
 backend = "github:mutationhq/cli"
 
 [tools]
-mutation = "0.0.6"
+mutation = "0.0.7"
 node = "24.22.3"
 "actionlint" = "1.7.12"
 "gitleaks" = "8.30.1"
