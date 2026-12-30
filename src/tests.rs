@@ -85,8 +85,8 @@ fn construction_needs_reachable_ground_and_payment() {
     g.nations[0].timber = 0;
     assert!(!g.start(0, 'b', &[1], SITE));
 }
-#[test]
-fn town_and_epoch_are_separate_paid_decisions() {
+
+fn town_ready_for_copper() -> (Game, u32) {
     let mut g = Game::new(0);
     g.set_truce(0, 1, true);
     g.set_difficulty(0);
@@ -114,6 +114,10 @@ fn town_and_epoch_are_separate_paid_decisions() {
         .id;
     assert!(g.invest(0, center, 'n'));
     seconds(&mut g, 12);
+    (g, center)
+}
+
+fn advance_to_copper(mut g: Game) -> Game {
     let before = g.nations[0].timber;
     g.nations[0].food = 79;
     assert!(!g.order('e'));
@@ -131,6 +135,12 @@ fn town_and_epoch_are_separate_paid_decisions() {
     assert_eq!(g.era(), "Prehistoric Age");
     g.step();
     assert_eq!(g.era(), "Copper Age");
+    g
+}
+#[test]
+fn town_and_epoch_are_separate_paid_decisions() {
+    let (town, center) = town_ready_for_copper();
+    let mut g = advance_to_copper(town);
     for k in ['m', 't'] {
         assert!(g.order(k));
         seconds(&mut g, 20);

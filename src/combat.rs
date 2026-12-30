@@ -642,6 +642,111 @@ impl Game {
         count
     }
 
+    fn move_vehicle(
+        u: &mut Squad,
+        n: &Nation,
+        map: &map::Battlefield,
+        paths: &navigation::Paths,
+        stations: &[aviation::Station],
+        speed: f32,
+        grid: &Targets,
+    ) {
+        let mut speed = speed;
+        if vehicles::air(u.kind) {
+            if u.kind == medicine::FLIGHT && n.program.level('#') > 1 {
+                speed *= 1.5;
+            }
+            if u.fly(map, stations, speed)
+                && u.kind == medicine::FLIGHT
+                && medicine::landing(map, paths, u.walk.pos)
+            {
+                u.kind = 'M';
+                u.service.flight = None;
+                let max = 5 + n.age as i32;
+                u.hp = ((u.hp * max) / u.max_hp).max(1);
+                u.max_hp = max;
+                u.service.orders = Default::default();
+            }
+        } else if u.service.orders.mode != Some('h')
+            && (u.service.orders.mode != Some('f')
+                || grid.aim(u.side, u.walk.pos, u.kind).is_none())
+        {
+            u.walk.advance(speed);
+        }
+    }
+
+    fn march_speed(
+        u: &Squad,
+        n: &Nation,
+        sites: &[Site],
+        map: &map::Battlefield,
+        front: Option<weather::Front>,
+        event: Option<outlook::Outlook>,
+    ) -> (f32, bool) {
+        let base = if let Some(t) = epochs::troop(u.kind) {
+            t.speed
+        } else if u.kind == 'd' {
+            n.academy.scout_speed(sites)
+        } else if u.kind == 'B' {
+            4.1
+        } else if u.kind == 'L' {
+            8.4
+        } else if u.kind == 'M' {
+            5.2
+        } else if u.kind == 'R' {
+            2.6
+        } else if u.kind == 'S' {
+            4.8
+        } else {
+            5.591
+        };
+        let mut factor = n.research.span_speed(sites, u.side, u.walk.pos);
+        let near_gate = factor > 1.;
+        if u.walk.pos.deck().is_some_and(|l| l >= 2) && n.research.adopted(Finding::Spans) {
+            factor = 1.5
+        }
+        if factor > 1.
+            && sites.iter().any(|b| {
+                n.academy.installed(b.id)
+                    && b.operating()
+                    && b.pos.distance(u.walk.pos) <= research::SPAN_RADIUS
+            })
+        {
+            factor = 1.75
+        }
+        factor *= weather::Front::movement(front, u.walk.pos)
+            * outlook::Outlook::pace(event, u.side, u.walk.pos);
+        if epochs::heavy(u.kind) && map.marsh(u.walk.pos) {
+            factor *= 0.5;
+        }
+        (base * factor, near_gate)
+    }
+    // Return true when the guard is already in reach and must stand still.
+
+    fn guard_post(
+        u: &mut Squad,
+        post: Point,
+        grid: &Targets,
+        paths: &navigation::Paths,
+        map: &map::Battlefield,
+    ) -> bool {
+        let before = u.walk.pos;
+        if before.distance(post) <= tactics::GUARD_RADIUS
+            && let Some(t) = grid.intruder(u)
+        {
+            u.walk.route.clear();
+            if before.distance(t.pos) <= reach(u.kind) {
+                return true;
+            }
+            t.approach(&mut u.walk, paths, map);
+        } else if u.walk.route.back() != Some(&post) {
+            u.walk.route.clear();
+        }
+        if u.walk.route.is_empty() && before != post {
+            u.walk.plan(post, None, paths);
+        }
+        false
+    }
     pub(super) fn march(&mut self) {
         let front = self.forecast(0);
         let event = self.outlook();
@@ -678,30 +783,17 @@ impl Game {
                 u.service.orders = Default::default();
             }
             if vehicles::vehicle(u.kind) {
-                let mut speed = epochs::troop(u.kind).unwrap().speed
+                let speed = epochs::troop(u.kind).unwrap().speed
                     * weather::Front::movement(front, u.walk.pos);
-                if vehicles::air(u.kind) {
-                    let n = &self.nations[u.side];
-                    if u.kind == medicine::FLIGHT && n.program.level('#') > 1 {
-                        speed *= 1.5;
-                    }
-                    if u.fly(&self.map, &stations, speed)
-                        && u.kind == medicine::FLIGHT
-                        && medicine::landing(&self.map, &paths[u.side], u.walk.pos)
-                    {
-                        u.kind = 'M';
-                        u.service.flight = None;
-                        let max = 5 + n.age as i32;
-                        u.hp = ((u.hp * max) / u.max_hp).max(1);
-                        u.max_hp = max;
-                        u.service.orders = Default::default();
-                    }
-                } else if u.service.orders.mode != Some('h')
-                    && (u.service.orders.mode != Some('f')
-                        || grid.aim(u.side, u.walk.pos, u.kind).is_none())
-                {
-                    u.walk.advance(speed);
-                }
+                Self::move_vehicle(
+                    u,
+                    &self.nations[u.side],
+                    &self.map,
+                    &paths[u.side],
+                    &stations,
+                    speed,
+                    &grid,
+                );
                 continue;
             }
             u.resume_orders(&paths[u.side], &self.map);
@@ -714,42 +806,7 @@ impl Game {
                 continue;
             }
             let n = &self.nations[u.side];
-            let base = if let Some(t) = epochs::troop(u.kind) {
-                t.speed
-            } else if u.kind == 'd' {
-                n.academy.scout_speed(&self.sites)
-            } else if u.kind == 'B' {
-                4.1
-            } else if u.kind == 'L' {
-                8.4
-            } else if u.kind == 'M' {
-                5.2
-            } else if u.kind == 'R' {
-                2.6
-            } else if u.kind == 'S' {
-                4.8
-            } else {
-                5.591
-            };
-            let mut factor = n.research.span_speed(&self.sites, u.side, u.walk.pos);
-            let near_gate = factor > 1.;
-            if u.walk.pos.deck().is_some_and(|l| l >= 2) && n.research.adopted(Finding::Spans) {
-                factor = 1.5
-            }
-            if factor > 1.
-                && self.sites.iter().any(|b| {
-                    n.academy.installed(b.id)
-                        && b.operating()
-                        && b.pos.distance(u.walk.pos) <= research::SPAN_RADIUS
-                })
-            {
-                factor = 1.75
-            }
-            factor *= weather::Front::movement(front, u.walk.pos)
-                * outlook::Outlook::pace(event, u.side, u.walk.pos);
-            if epochs::heavy(u.kind) && self.map.marsh(u.walk.pos) {
-                factor *= 0.5;
-            }
+            let (speed, near_gate) = Self::march_speed(u, n, &self.sites, &self.map, front, event);
             let before = u.walk.pos;
             let draining = u
                 .walk
@@ -760,21 +817,9 @@ impl Game {
             if guarding
                 && !draining
                 && let Some(post) = u.service.orders.patrol
+                && Self::guard_post(u, post, &grid, &paths[u.side], &self.map)
             {
-                if before.distance(post) <= tactics::GUARD_RADIUS
-                    && let Some(t) = grid.intruder(u)
-                {
-                    u.walk.route.clear();
-                    if before.distance(t.pos) <= reach(u.kind) {
-                        continue;
-                    }
-                    t.approach(&mut u.walk, &paths[u.side], &self.map);
-                } else if u.walk.route.back() != Some(&post) {
-                    u.walk.route.clear();
-                }
-                if u.walk.route.is_empty() && before != post {
-                    u.walk.plan(post, None, &paths[u.side]);
-                }
+                continue;
             }
             if !draining
                 && !guarding
@@ -788,7 +833,7 @@ impl Game {
                         && let Some(target) = grid.aim(u.side, pos, u.kind)
                         && target.priority == 2
                     {
-                        frontages.space(u, target, base * factor, &paths[u.side], &self.map);
+                        frontages.space(u, target, speed, &paths[u.side], &self.map);
                     }
                     continue;
                 }
@@ -815,7 +860,7 @@ impl Game {
                         .min_by_key(|t| (t.priority, pos.distance(t.pos) as u32, t.id))
                     {
                         target.approach(&mut u.walk, &paths[u.side], &self.map);
-                        self.crossings.travel(&mut u.walk, base * factor);
+                        self.crossings.travel(&mut u.walk, speed);
                         if near_gate && before != u.walk.pos {
                             self.nations[u.side].academy.demonstrate();
                         }
@@ -843,7 +888,7 @@ impl Game {
             if !traffic.admit(u, &paths[u.side]) {
                 continue;
             }
-            self.crossings.travel(&mut u.walk, base * factor);
+            self.crossings.travel(&mut u.walk, speed);
             if near_gate && before != u.walk.pos {
                 self.nations[u.side].academy.demonstrate();
             }

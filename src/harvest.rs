@@ -442,6 +442,84 @@ impl Game {
             }
         }
     }
+
+    fn deposit_bonus(
+        nation: &Nation,
+        sites: &[Site],
+        map: &map::Battlefield,
+        side: usize,
+        j: usize,
+        hunt: &Hunt,
+    ) -> (u32, bool) {
+        let mut demonstration = false;
+        let pos = map.deposits[j];
+        let resource = map.resource(j);
+        let mut bonus = engineering::load_bonus(sites, side, resource, pos);
+        if nation.ledger.flint && (resource == Resource::Timber || map.herd(j)) {
+            bonus += 4;
+        }
+        if hunt.party {
+            bonus += 4;
+        }
+        if map.herd(j)
+            && sites
+                .iter()
+                .any(|b| b.side == side && b.kind == 'b' && b.operating())
+        {
+            bonus += 8;
+        }
+        if resource == Resource::Stone {
+            bonus += nation.academy.stone_bonus(sites);
+        }
+        if resource == Resource::Ore
+            && nation.research.adopted(Finding::Hydraulics)
+            && sites.iter().any(|b| {
+                b.side == side
+                    && b.kind == 'w'
+                    && b.operating()
+                    && b.pos.distance(pos) <= engineering::EXTRACTOR_RADIUS
+            })
+        {
+            demonstration = true;
+            let installed = sites.iter().any(|b| {
+                nation.academy.installed(b.id)
+                    && b.operating()
+                    && b.pos.distance(pos) <= engineering::EXTRACTOR_RADIUS
+            });
+            bonus = bonus.max(if installed { 24 } else { 16 });
+        }
+        bonus += nation.program.gathering_bonus(resource, map.herd(j));
+        (bonus, demonstration)
+    }
+
+    fn farm_yield(
+        nation: &Nation,
+        b: &Site,
+        map: &map::Battlefield,
+        time: u32,
+        water_impaired: bool,
+    ) -> (u32, bool, bool) {
+        let mut impaired = b.kind == 'F' && water_impaired;
+        let demonstration = nation.research.adopted(Finding::Irrigation);
+        let mut bonus = if !demonstration {
+            0
+        } else if nation.academy.installed(b.id) {
+            16
+        } else {
+            8
+        };
+        if let Some(r) = map.region(b.pos) {
+            match r.kind {
+                regions::Biome::Floodplain => {
+                    bonus = bonus.max(8);
+                    impaired |= time % 120 >= 100 && !demonstration;
+                }
+                regions::Biome::Tundra => impaired |= time % 120 >= 80,
+                _ => {}
+            }
+        }
+        (bonus, demonstration, impaired)
+    }
     pub(super) fn harvest(&mut self) {
         self.reclaim();
         let berries = self.berry_change();
@@ -481,51 +559,20 @@ impl Game {
                     continue;
                 }
                 let mut impaired = false;
-                let mut demonstration = false;
+                let demonstration;
                 let (pos, left, resource, bonus) = match w.job {
                     Job::Gather(j) => {
                         let pos = self.map.deposits[j];
                         let resource = self.map.resource(j);
-                        let mut bonus = engineering::load_bonus(&self.sites, w.side, resource, pos);
-                        if self.nations[w.side].ledger.flint
-                            && (resource == Resource::Timber || self.map.herd(j))
-                        {
-                            bonus += 4;
-                        }
-                        if hunt.party {
-                            bonus += 4;
-                        }
-                        if self.map.herd(j)
-                            && self
-                                .sites
-                                .iter()
-                                .any(|b| b.side == w.side && b.kind == 'b' && b.operating())
-                        {
-                            bonus += 8;
-                        }
-                        if resource == Resource::Stone {
-                            bonus += self.nations[w.side].academy.stone_bonus(&self.sites);
-                        }
-                        if resource == Resource::Ore
-                            && self.nations[w.side].research.adopted(Finding::Hydraulics)
-                            && self.sites.iter().any(|b| {
-                                b.side == w.side
-                                    && b.kind == 'w'
-                                    && b.operating()
-                                    && b.pos.distance(pos) <= engineering::EXTRACTOR_RADIUS
-                            })
-                        {
-                            demonstration = true;
-                            let installed = self.sites.iter().any(|b| {
-                                self.nations[w.side].academy.installed(b.id)
-                                    && b.operating()
-                                    && b.pos.distance(pos) <= engineering::EXTRACTOR_RADIUS
-                            });
-                            bonus = bonus.max(if installed { 24 } else { 16 });
-                        }
-                        bonus += self.nations[w.side]
-                            .program
-                            .gathering_bonus(resource, self.map.herd(j));
+                        let bonus;
+                        (bonus, demonstration) = Self::deposit_bonus(
+                            &self.nations[w.side],
+                            &self.sites,
+                            &self.map,
+                            w.side,
+                            j,
+                            &hunt,
+                        );
                         (pos, &mut self.stock[j], resource, bonus)
                     }
                     Job::Farm(id) => {
@@ -535,28 +582,14 @@ impl Game {
                         if !b.operating() {
                             continue;
                         }
-                        impaired = b.kind == 'F' && self.water.impaired();
-                        let bonus = if self.nations[w.side].research.adopted(Finding::Irrigation) {
-                            demonstration = true;
-                            if self.nations[w.side].academy.installed(id) {
-                                16
-                            } else {
-                                8
-                            }
-                        } else {
-                            0
-                        };
-                        let mut bonus = bonus;
-                        if let Some(r) = self.map.region(b.pos) {
-                            match r.kind {
-                                regions::Biome::Floodplain => {
-                                    bonus = bonus.max(8);
-                                    impaired |= self.time % 120 >= 100 && !demonstration;
-                                }
-                                regions::Biome::Tundra => impaired |= self.time % 120 >= 80,
-                                _ => {}
-                            }
-                        }
+                        let bonus;
+                        (bonus, demonstration, impaired) = Self::farm_yield(
+                            &self.nations[w.side],
+                            b,
+                            &self.map,
+                            self.time,
+                            self.water.impaired(),
+                        );
                         (b.pos, &mut b.yield_left, Resource::Food, bonus)
                     }
                     _ => continue,

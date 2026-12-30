@@ -65,8 +65,7 @@ fn workshop_exit_test() {
     assert_eq!(g.population(0).0, 6);
 }
 
-#[test]
-fn retrofits_preserve_identity_orders_damage_and_rally() {
+fn damaged_yard_with_recruit() -> (Game, u32, Point) {
     let mut g = Game::new(3);
     assert!(g.order('b'));
     advance(&mut g, 9);
@@ -78,6 +77,11 @@ fn retrofits_preserve_identity_orders_damage_and_rally() {
     advance(&mut g, 1);
     g.sites.iter_mut().find(|b| b.id == id).unwrap().damage = 20;
     assert!(g.yard_active(site(&g, 'b')));
+    (g, id, target)
+}
+#[test]
+fn retrofits_preserve_identity_orders_damage_and_rally() {
+    let (mut g, id, target) = damaged_yard_with_recruit();
     let ticket = site(&g, 'b').queue[0].order;
     let wood = g.nations[0].timber;
     assert!(!g.retrofit(1, id));

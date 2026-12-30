@@ -1,6 +1,23 @@
 //! Both the terminal and the rival use the same citizen and production orders as the browser.
 use super::*;
 use strategy::{Doctrine, Priority};
+// Decisions shared across one command. Read balances and queues live because
+// each phase may have spent resources before the next one runs.
+#[derive(Clone, Copy)]
+struct CampaignPlan<'a> {
+    side: usize,
+    doctrine: Doctrine,
+    priority: Priority,
+    threat: Option<Point>,
+    saving: bool,
+    sight: Option<&'a scouting::Sight>,
+    workers: usize,
+}
+
+fn forestry_reserve() -> i32 {
+    cost('X', 0).0 + 2 * cost('c', 0).0
+}
+
 const PLOTS: [Point; 10] = [
     Point(390., 330.),
     Point(270., 185.),
@@ -498,6 +515,58 @@ impl Game {
             .then(|| self.restore_supply(side, sight.as_ref()))
             .flatten();
         let saving = priority == Priority::Advance && self.nations[side].age >= 2;
+
+        let plan = CampaignPlan {
+            side,
+            doctrine,
+            priority,
+            threat,
+            saving,
+            sight: sight.as_ref(),
+            workers: ids.len(),
+        };
+        self.invest_in_production(&plan, center);
+        let regroup = self.regrouping(side);
+        if threat.is_none() && self.time.is_multiple_of(2) {
+            self.withdraw_exposed(side, sight.as_ref());
+        }
+
+        self.recruit_citizens(&plan, center);
+        let need_house = self.needs_house(side, saving);
+        let renew_farm = self.manage_construction(&plan, relief, need_house, tower_plot);
+        self.maintain_village(side, saving, relief);
+        if self.time.is_multiple_of(10) && !self.nations[side].ledger.flint {
+            self.craft_flint(side, sight.as_ref());
+        }
+        if self.time >= 150
+            && self.time.is_multiple_of(10)
+            && self.nations[side].age >= 2
+            && !saving
+        {
+            self.invest_surplus(side, doctrine, ids.len(), sight.as_ref());
+        }
+
+        self.assign_gatherers(&plan, &ids, renew_farm);
+        if !saving && self.time > 35 && !self.act(side, 'u', center) {
+            self.act(side, 'e', center);
+        }
+
+        self.dispatch_forces(&plan);
+        if !matches!(priority, Priority::Advance | Priority::Recover)
+            && (!regroup || threat.is_some())
+        {
+            self.recruit_army(&plan);
+        }
+    }
+
+    fn invest_in_production(&mut self, plan: &CampaignPlan, center: u32) {
+        let CampaignPlan {
+            side,
+            saving,
+            priority,
+            sight,
+            ..
+        } = *plan;
         // Pay before discretionary purchases. Deliveries arrive between commands.
         if saving && self.time > 35 {
             self.act(side, 'e', center);
@@ -518,7 +587,7 @@ impl Game {
                 Priority::Advance | Priority::Recover | Priority::Defend
             )
             && self.nations[side].age >= 2
-            && self.local_shortage(side, Resource::Timber, sight.as_ref(), 300)
+            && self.local_shortage(side, Resource::Timber, sight, 300)
             && let Some(id) = self
                 .sites
                 .iter()
@@ -534,10 +603,19 @@ impl Game {
         {
             self.retrofit(side, id);
         }
-        let regroup = self.regrouping(side);
-        if threat.is_none() && self.time.is_multiple_of(2) {
-            self.withdraw_exposed(side, sight.as_ref());
-        }
+    }
+
+    fn recruit_citizens(&mut self, plan: &CampaignPlan, center: u32) {
+        let CampaignPlan {
+            side,
+            priority,
+            threat,
+            saving,
+            workers,
+            doctrine,
+            sight,
+            ..
+        } = *plan;
         // Expand income only after establishing a defended food supply.
         let grow = !matches!(priority, Priority::Advance | Priority::Mobilize)
             && self.time >= 145
@@ -545,11 +623,11 @@ impl Game {
             && self.has(side, 't')
             && self.nations[side].food >= 75
             && self.nations[side].advancement == 0;
-        let reserve_food = cost('X', 0).0 + 2 * cost('c', 0).0;
+        let reserve_food = forestry_reserve();
         let workforce = if self.nations[side].age >= 8
             && !saving
             && threat.is_none()
-            && ids.len() >= 4
+            && workers >= 4
             && self.nations[side].food >= reserve_food
         {
             // In Standard's final age, keep the Vanguard's queue free for troops.
@@ -559,7 +637,7 @@ impl Game {
             } else {
                 10
             }
-        } else if (4..13).contains(&self.nations[side].age) && threat.is_none() && ids.len() >= 4 {
+        } else if (4..13).contains(&self.nations[side].age) && threat.is_none() && workers >= 4 {
             // Keep the Vanguard's short saving window, but sustain its replacement army.
             8
         } else if grow {
@@ -568,10 +646,10 @@ impl Game {
             5
         };
         if self.emergency(side) {
-            if let Some(source) = self.relief_center(side, sight.as_ref()) {
+            if let Some(source) = self.relief_center(side, sight) {
                 self.act(side, 'c', source);
             }
-        } else if ids.len() < workforce
+        } else if workers < workforce
             && self
                 .sites
                 .iter()
@@ -579,6 +657,9 @@ impl Game {
         {
             self.act(side, 'c', center);
         }
+    }
+
+    fn needs_house(&mut self, side: usize, saving: bool) -> bool {
         let (used, cap) = self.population(side);
         let reserve = match self.nations[side].age {
             10.. => 8,
@@ -606,6 +687,24 @@ impl Game {
                     })
                     .map(|b| b.id)
                     .is_some_and(|id| self.retrofit(side, id)));
+        crowded && !saving && !expanding
+    }
+
+    fn manage_construction(
+        &mut self,
+        plan: &CampaignPlan,
+        relief: Option<u32>,
+        need_house: bool,
+        tower_plot: Option<Point>,
+    ) -> bool {
+        let CampaignPlan {
+            side,
+            priority,
+            sight,
+            doctrine,
+            workers,
+            ..
+        } = *plan;
         let available: Vec<_> = self
             .workers
             .iter()
@@ -622,14 +721,13 @@ impl Game {
         let builders = &available[..available.len().saturating_sub(1).min(2)];
         let n = &self.nations[side];
         let build_reserve =
-            n.age >= 2 && n.age < self.rules.ceiling() && n.timber >= 100 && ids.len() >= 4;
+            n.age >= 2 && n.age < self.rules.ceiling() && n.timber >= 100 && workers >= 4;
         let food_goal = if build_reserve {
             payments::epoch_price(n.age).0
         } else {
             120
         };
-        let need_food =
-            self.local_shortage(side, Resource::Food, sight.as_ref(), 300) && n.food < food_goal;
+        let need_food = self.local_shortage(side, Resource::Food, sight, 300) && n.food < food_goal;
         let fields = self
             .sites
             .iter()
@@ -637,145 +735,10 @@ impl Game {
         let renew_farm = need_food
             && (fields.clone().map(|b| b.yield_left).sum::<u32>() <= harvest::LOAD * 3
                 || build_reserve && fields.count() < 2);
-        // A second stand supports late armies after nearby forests run low.
-        // Keep two Citizens' worth of food for replacing lost workers.
-        let expand_forestry = n.age >= 8
-            && threat.is_none()
-            && n.food >= reserve_food
-            && self
-                .sites
-                .iter()
-                .filter(|b| b.kind == 'X' && b.side == side)
-                .count()
-                == 1;
-        let need_wood = n.age >= 2
-            && (expand_forestry || !self.has(side, 'X'))
-            && n.timber < if expand_forestry { 200 } else { 100 }
-            && self.local_shortage(side, Resource::Timber, sight.as_ref(), 200);
+
+        let need_wood = self.needs_forestry(plan);
         if !self.sites.iter().any(|b| b.side == side && !b.ready()) {
-            let next = if renew_farm && self.nations[side].timber >= cost('f', 0).1 {
-                Some('f')
-            } else if need_wood && self.nations[side].food >= cost('X', 0).0 {
-                Some('X')
-            } else if !self.has(side, 'b') {
-                Some('b')
-            } else if !self.has(side, 'h') || (crowded && !saving && !expanding) {
-                Some('h')
-            } else if (self.rules.empire || doctrine == Doctrine::Warden || threat.is_some())
-                && n.age >= epochs::era('t')
-                && !self.has(side, 't')
-                && self.nations[side].timber >= cost('t', 0).1
-                && self.time >= 35
-            {
-                Some('t')
-            } else if priority == Priority::Develop
-                && self.nations[side].age > 0
-                && let Some(k) = self.milestone_building(side)
-            {
-                Some(k)
-            } else if priority == Priority::Advance {
-                None
-            } else if n.age >= epochs::era('m') && self.time > 50 && !self.has(side, 'm') {
-                Some('m')
-            } else if !self.has(side, 'w')
-                && n.timber >= 60
-                && (self.time > 95
-                    || (n.age == 0
-                        && n.food >= payments::epoch_price(0).0 + research::COST.0
-                        && n.timber
-                            >= payments::epoch_price(0).1 + cost('w', 0).1 + research::COST.1))
-            {
-                // An abundant opening can fund tools and a study before
-                // advancing. Waiting until Copper can exhaust the food reserve.
-                Some('w')
-            } else if self.nations[side].age >= 2
-                && !self.has(side, 'X')
-                && self.nations[side].food >= 55
-            {
-                Some('X')
-            } else if self.nations[side].age >= 3
-                && let Some(hall) = epochs::WORKS.get(self.nations[side].age - 3)
-                && !self.has(side, hall.key)
-                && self.nations[side].timber >= cost(hall.key, 0).1
-            {
-                Some(hall.key)
-            } else if self.nations[side].age >= 2
-                && !self.has(side, 'D')
-                && self.nations[side].balance(Resource::Timber) >= 60
-            {
-                Some('D')
-            } else if (self.time >= 80 || self.nations[side].age > 0)
-                && !self.has(side, 'Z')
-                && !self.nations[side].program.ready(self.nations[side].age)
-                && self.nations[side].timber >= 40
-            {
-                Some('Z')
-            } else if self.nations[side].age >= 10
-                && !self.has(side, ']')
-                && self.nations[side].timber >= 95
-                && self.nations[side].food >= 40
-            {
-                Some(']')
-            } else if self.nations[side].age >= 7
-                && !self.has(side, '[')
-                && self.time.is_multiple_of(20)
-                && self.nations[side].timber >= 100
-                && (self.map.river.is_some() || !self.map.sea.is_empty())
-            {
-                Some('[')
-            } else if self.time >= 100
-                && self.nations[side].food >= 120
-                && self.nations[side].timber >= 130
-                && !self.has(side, 'Y')
-            {
-                Some('Y')
-            } else if self.nations[side].age >= 2
-                && self.time >= 90
-                && self.nations[side].timber >= 170
-                && !self.has(side, 'I')
-                && !matches!(self.rules.objective, rules::Objective::Race(_))
-            {
-                Some('I')
-            } else if self.nations[side].age >= 2
-                && self.has(side, 'I')
-                && !self.has(side, education::SCHOOL)
-                && self.nations[side].timber >= 225
-                && !matches!(self.rules.objective, rules::Objective::Race(_))
-            {
-                Some(education::SCHOOL)
-            } else if self.nations[side].age >= 12
-                && self.has(side, education::SCHOOL)
-                && !self.has(side, 'V')
-                && self.nations[side].timber >= 225
-            {
-                Some('V')
-            } else if self.time >= 150
-                && n.age >= 2
-                && n.timber >= 140
-                && ids.len() >= 6
-                && !self.has(side, 'y')
-                && (n.ledger.coin >= 20 || n.food < 40)
-                && threat.is_none()
-            {
-                Some('y')
-            } else if n.age >= epochs::era('t') && self.time > 70 && !self.has(side, 't') {
-                Some('t')
-            } else if self.nations[side].age == 13
-                && self.nations[side].timber >= 360
-                && self.nations[side].food >= 280
-                && !self.has(side, rift::GATE)
-                && self.has(side, 't')
-            {
-                Some(rift::GATE)
-            } else if !self.has(side, 'f')
-                && self.nations[side].research.adopted(Finding::Irrigation)
-            {
-                Some('f')
-            } else if self.nations[side].research.adopted(Finding::Spans) && !self.has(side, '3') {
-                Some('3')
-            } else {
-                None
-            };
+            let next = self.next_building(plan, renew_farm, need_wood, need_house);
             if next.is_none()
                 && !matches!(
                     priority,
@@ -783,9 +746,9 @@ impl Game {
                 )
                 && (doctrine.expansion_due(self.time)
                     || priority == Priority::Consolidate && self.time.is_multiple_of(20))
-                && !self.forward_post(side, sight.as_ref())
+                && !self.forward_post(side, sight)
             {
-                self.expand(side, builders, sight.as_ref());
+                self.expand(side, builders, sight);
             }
             if let Some(k) = next {
                 // A full population or an invalid plot must not starve the last worker.
@@ -819,18 +782,193 @@ impl Game {
             };
             self.workers_to(side, crew, b.pos);
         }
-        self.staff_farm(side, ids.len() == 1, build_reserve && need_food);
-        self.maintain_village(side, saving, relief);
-        if self.time.is_multiple_of(10) && !self.nations[side].ledger.flint {
-            self.craft_flint(side, sight.as_ref());
-        }
-        if self.time >= 150
-            && self.time.is_multiple_of(10)
-            && self.nations[side].age >= 2
-            && !saving
+        self.staff_farm(side, workers == 1, build_reserve && need_food);
+        renew_farm
+    }
+
+    fn needs_forestry(&self, plan: &CampaignPlan) -> bool {
+        let CampaignPlan {
+            side,
+            threat,
+            sight,
+            ..
+        } = *plan;
+        let n = &self.nations[side];
+        // A second stand supports late armies after nearby forests run low.
+        // Keep two Citizens' worth of food for replacing lost workers.
+        let expand_forestry = n.age >= 8
+            && threat.is_none()
+            && n.food >= forestry_reserve()
+            && self
+                .sites
+                .iter()
+                .filter(|b| b.kind == 'X' && b.side == side)
+                .count()
+                == 1;
+        n.age >= 2
+            && (expand_forestry || !self.has(side, 'X'))
+            && n.timber < if expand_forestry { 200 } else { 100 }
+            && self.local_shortage(side, Resource::Timber, sight, 200)
+    }
+
+    fn next_building(
+        &self,
+        plan: &CampaignPlan,
+        renew_farm: bool,
+        need_wood: bool,
+        need_house: bool,
+    ) -> Option<char> {
+        let CampaignPlan {
+            side,
+            doctrine,
+            priority,
+            threat,
+            ..
+        } = *plan;
+        let n = &self.nations[side];
+        if renew_farm && self.nations[side].timber >= cost('f', 0).1 {
+            Some('f')
+        } else if need_wood && self.nations[side].food >= cost('X', 0).0 {
+            Some('X')
+        } else if !self.has(side, 'b') {
+            Some('b')
+        } else if !self.has(side, 'h') || need_house {
+            Some('h')
+        } else if (self.rules.empire || doctrine == Doctrine::Warden || threat.is_some())
+            && n.age >= epochs::era('t')
+            && !self.has(side, 't')
+            && self.nations[side].timber >= cost('t', 0).1
+            && self.time >= 35
         {
-            self.invest_surplus(side, doctrine, ids.len(), sight.as_ref());
+            Some('t')
+        } else if priority == Priority::Develop
+            && self.nations[side].age > 0
+            && let Some(k) = self.milestone_building(side)
+        {
+            Some(k)
+        } else if priority == Priority::Advance {
+            None
+        } else {
+            self.development_building(plan)
         }
+    }
+
+    fn development_building(&self, plan: &CampaignPlan) -> Option<char> {
+        let CampaignPlan {
+            side,
+            workers,
+            threat,
+            ..
+        } = *plan;
+        let n = &self.nations[side];
+        if n.age >= epochs::era('m') && self.time > 50 && !self.has(side, 'm') {
+            Some('m')
+        } else if !self.has(side, 'w')
+            && n.timber >= 60
+            && (self.time > 95
+                || (n.age == 0
+                    && n.food >= payments::epoch_price(0).0 + research::COST.0
+                    && n.timber >= payments::epoch_price(0).1 + cost('w', 0).1 + research::COST.1))
+        {
+            // An abundant opening can fund tools and a study before
+            // advancing. Waiting until Copper can exhaust the food reserve.
+            Some('w')
+        } else if self.nations[side].age >= 2
+            && !self.has(side, 'X')
+            && self.nations[side].food >= 55
+        {
+            Some('X')
+        } else if self.nations[side].age >= 3
+            && let Some(hall) = epochs::WORKS.get(self.nations[side].age - 3)
+            && !self.has(side, hall.key)
+            && self.nations[side].timber >= cost(hall.key, 0).1
+        {
+            Some(hall.key)
+        } else if self.nations[side].age >= 2
+            && !self.has(side, 'D')
+            && self.nations[side].balance(Resource::Timber) >= 60
+        {
+            Some('D')
+        } else if (self.time >= 80 || self.nations[side].age > 0)
+            && !self.has(side, 'Z')
+            && !self.nations[side].program.ready(self.nations[side].age)
+            && self.nations[side].timber >= 40
+        {
+            Some('Z')
+        } else if self.nations[side].age >= 10
+            && !self.has(side, ']')
+            && self.nations[side].timber >= 95
+            && self.nations[side].food >= 40
+        {
+            Some(']')
+        } else if self.nations[side].age >= 7
+            && !self.has(side, '[')
+            && self.time.is_multiple_of(20)
+            && self.nations[side].timber >= 100
+            && (self.map.river.is_some() || !self.map.sea.is_empty())
+        {
+            Some('[')
+        } else if self.time >= 100
+            && self.nations[side].food >= 120
+            && self.nations[side].timber >= 130
+            && !self.has(side, 'Y')
+        {
+            Some('Y')
+        } else if self.nations[side].age >= 2
+            && self.time >= 90
+            && self.nations[side].timber >= 170
+            && !self.has(side, 'I')
+            && !matches!(self.rules.objective, rules::Objective::Race(_))
+        {
+            Some('I')
+        } else if self.nations[side].age >= 2
+            && self.has(side, 'I')
+            && !self.has(side, education::SCHOOL)
+            && self.nations[side].timber >= 225
+            && !matches!(self.rules.objective, rules::Objective::Race(_))
+        {
+            Some(education::SCHOOL)
+        } else if self.nations[side].age >= 12
+            && self.has(side, education::SCHOOL)
+            && !self.has(side, 'V')
+            && self.nations[side].timber >= 225
+        {
+            Some('V')
+        } else if self.time >= 150
+            && n.age >= 2
+            && n.timber >= 140
+            && workers >= 6
+            && !self.has(side, 'y')
+            && (n.ledger.coin >= 20 || n.food < 40)
+            && threat.is_none()
+        {
+            Some('y')
+        } else if n.age >= epochs::era('t') && self.time > 70 && !self.has(side, 't') {
+            Some('t')
+        } else if self.nations[side].age == 13
+            && self.nations[side].timber >= 360
+            && self.nations[side].food >= 280
+            && !self.has(side, rift::GATE)
+            && self.has(side, 't')
+        {
+            Some(rift::GATE)
+        } else if !self.has(side, 'f') && self.nations[side].research.adopted(Finding::Irrigation) {
+            Some('f')
+        } else if self.nations[side].research.adopted(Finding::Spans) && !self.has(side, '3') {
+            Some('3')
+        } else {
+            None
+        }
+    }
+
+    fn assign_gatherers(&mut self, plan: &CampaignPlan, ids: &[u32], renew_farm: bool) {
+        let CampaignPlan {
+            side,
+            priority,
+            workers,
+            sight,
+            ..
+        } = *plan;
         for (i, id) in ids.iter().enumerate() {
             if let Some(worker) = self.workers.iter().find(|w| w.id == *id && w.idle()) {
                 let n = &self.nations[side];
@@ -906,24 +1044,18 @@ impl Game {
                     // a distant deposit. The resident may be outside town
                     // when a farm or outpost falls.
                     .filter(|&i| {
-                        !(ids.len() == 1
+                        !(workers == 1
                             && self.map.deposits[i].distance(pos) > campaign::HOME
                             && self.recovery_shortfall(side)
                             && (start + 2..start + 4).all(|j| {
-                                sight.as_ref().is_none_or(|v| v.sees(self.map.deposits[j]))
-                                    && !known(j)
+                                sight.is_none_or(|v| v.sees(self.map.deposits[j])) && !known(j)
                             }))
                     })
                 {
                     let dest = self.map.deposits[i];
-                    self.worker_order(
-                        side,
-                        &[*id],
-                        dest,
-                        sight.as_ref().is_none_or(|v| v.sees(dest)),
-                    );
+                    self.worker_order(side, &[*id], dest, sight.is_none_or(|v| v.sees(dest)));
                 } else if (priority == Priority::Recover && self.needs_recovery(side)
-                    || ids.len() == 1 && self.recovery_shortfall(side))
+                    || workers == 1 && self.recovery_shortfall(side))
                     && let Some(w) = self.workers.iter().find(|w| w.id == *id)
                     && let Some((_, trip)) = harvest::nearest_center(
                         w,
@@ -944,10 +1076,16 @@ impl Game {
                 }
             }
         }
+    }
 
-        if !saving && self.time > 35 && !self.act(side, 'u', center) {
-            self.act(side, 'e', center);
-        }
+    fn dispatch_forces(&mut self, plan: &CampaignPlan) {
+        let CampaignPlan {
+            side,
+            saving,
+            threat,
+            sight,
+            ..
+        } = *plan;
         // The rival issues wave orders on its own clock, separately from recruitment.
         let rival = self.rival(side);
         if let Some(point) = threat {
@@ -956,7 +1094,7 @@ impl Game {
             }
         } else if rival.wave_due(self.time) {
             let obstacles = self.paths(side);
-            self.naval_orders(side, sight.as_ref());
+            self.naval_orders(side, sight);
             if let Some(target) = self.raid_target(side) {
                 let assault = self.assault(side, target);
                 let waiting = if self.long_campaign(side, target) && !self.regrouping(side) {
@@ -970,7 +1108,7 @@ impl Game {
                     .unwrap_or_default();
                 let diversion = assault
                     .as_ref()
-                    .and_then(|_| self.diversion(side, target, &reserve, sight.as_ref()));
+                    .and_then(|_| self.diversion(side, target, &reserve, sight));
                 for u in &mut self.units {
                     if reserve.contains(&u.id) {
                         continue;
@@ -1021,18 +1159,21 @@ impl Game {
                 }
             }
         }
-        if matches!(priority, Priority::Advance | Priority::Recover)
-            || (regroup && threat.is_none())
-        {
-            return;
-        }
+    }
+
+    fn recruit_army(&mut self, plan: &CampaignPlan) {
+        let CampaignPlan {
+            side,
+            threat,
+            sight,
+            ..
+        } = *plan;
+        let rival = self.rival(side);
         let period = rival.recruit_period();
         if !rival.recruitment_due(self.time) {
             return;
         }
-        if self.nations[side].age >= 2
-            && self.counter_recruit(side, sight.as_ref(), threat.is_some())
-        {
+        if self.nations[side].age >= 2 && self.counter_recruit(side, sight, threat.is_some()) {
             return;
         }
         let n = &self.nations[side];
@@ -1104,7 +1245,7 @@ impl Game {
             if threat.is_some_and(|p| self.ranged_support(side, p)) && self.act(side, 'r', id) {
                 return;
             }
-            let pressure = self.lane_pressure(side, sight.as_ref());
+            let pressure = self.lane_pressure(side, sight);
             self.seed = self.seed.wrapping_mul(6364136223846793005).wrapping_add(1);
             let south = if pressure[0] == pressure[1] || rival.difficulty == 0 {
                 self.seed >> 63 == 1

@@ -25,17 +25,7 @@ fn run(g: &mut Game, n: u32) {
     }
 }
 
-#[test]
-fn research_applies_to_deployed_and_future_units_only_for_the_owner() {
-    let (mut g, b, id) = setup();
-    assert!(g.act(0, 'n', b));
-    run(&mut g, 40);
-    assert_eq!(g.nations[0].record.finished_queues, 1);
-    let base = combat::attack('n');
-    assert!(!g.invest(1, id, 'n'));
-    assert!(!g.invest(0, b, 'n'));
-    assert!(!g.invest(0, id, 'S'));
-    assert!(!g.invest(0, id, 'c'));
+fn fully_research_clubmen(mut g: Game, b: u32, id: u32) -> Game {
     for level in 1..MAX {
         if level >= 2 {
             assert!(!g.invest(0, id, 'n'));
@@ -55,6 +45,20 @@ fn research_applies_to_deployed_and_future_units_only_for_the_owner() {
         assert_eq!(g.nations[0].program.level('n'), level + 1);
     }
     assert!(!g.invest(0, id, 'n'));
+    g
+}
+#[test]
+fn research_applies_to_deployed_and_future_units_only_for_the_owner() {
+    let (mut g, b, id) = setup();
+    assert!(g.act(0, 'n', b));
+    run(&mut g, 40);
+    assert_eq!(g.nations[0].record.finished_queues, 1);
+    let base = combat::attack('n');
+    assert!(!g.invest(1, id, 'n'));
+    assert!(!g.invest(0, b, 'n'));
+    assert!(!g.invest(0, id, 'S'));
+    assert!(!g.invest(0, id, 'c'));
+    g = fully_research_clubmen(g, b, id);
     assert!(g.act(0, 'n', b));
     run(&mut g, 20);
     let troops: Vec<_> = g

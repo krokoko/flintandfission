@@ -182,6 +182,30 @@ fn delivered_ore_opens_a_third_path_without_sharing_the_ai_rng() {
     assert_eq!(g.workers[0].cargo.as_ref().unwrap().amount, 32);
     assert_eq!(restore(&g).study_status(), g.study_status());
 }
+
+fn check_farm_load(game: &mut Game) {
+    game.nations[0].timber = 140;
+    assert!(game.site_command("build f 270 185"));
+    for _ in 0..8 {
+        game.tick();
+    }
+    let worker = game.workers[0].id;
+    assert_eq!(game.issue(&[worker], Point(270., 185.)), 1);
+    for _ in 0..80 {
+        game.step();
+        if game.workers[0].cargo.is_some() {
+            break;
+        }
+    }
+    assert_eq!(
+        game.workers[0].cargo.as_ref().unwrap().amount,
+        if game.nations[0].research.adopted(Finding::Irrigation) {
+            24
+        } else {
+            16
+        }
+    );
+}
 #[test]
 fn same_start_can_support_a_food_network_or_a_fast_gate() {
     let mut g = workshop();
@@ -192,27 +216,7 @@ fn same_start_can_support_a_food_network_or_a_fast_gate() {
     assert!(g.study(0, if food_first { '1' } else { '2' }, 0));
     assert!(routes.study(0, if food_first { '2' } else { '1' }, 0));
     for game in [&mut g, &mut routes] {
-        game.nations[0].timber = 140;
-        assert!(game.site_command("build f 270 185"));
-        for _ in 0..8 {
-            game.tick();
-        }
-        let worker = game.workers[0].id;
-        assert_eq!(game.issue(&[worker], Point(270., 185.)), 1);
-        for _ in 0..80 {
-            game.step();
-            if game.workers[0].cargo.is_some() {
-                break;
-            }
-        }
-        assert_eq!(
-            game.workers[0].cargo.as_ref().unwrap().amount,
-            if game.nations[0].research.adopted(Finding::Irrigation) {
-                24
-            } else {
-                16
-            }
-        );
+        check_farm_load(game);
         assert!(game.site_command("build 2 270 480"));
         for _ in 0..12 {
             game.tick();
