@@ -10,11 +10,14 @@ Complete the first build below. Use `mise run setup:browser` if the Playwright b
 |---|---|
 | `mise run build:cloud` | Builds just the public site in `target/cloud/`. This directory is replaced on each build. |
 | `mise run preview:cloud` | Serves the site at [localhost](http://127.0.0.1:8787/) until you press Ctrl+C. |
+| `mise run check:scheduled` | Runs the complexity, waiver and external link checks. Lychee finds public Markdown links and curl checks them over HTTP or HTTPS. |
 | `mise run check:phone` | Tests selection, orders, panning, pinch zoom and rotation in Chromium touch emulation. |
 | `mise run check:cloud` | Tests a broken download, retry, audio decoding, the manual, a skirmish and save recovery over local HTTP. |
 | `mise run check:cloudflare` | Runs the browser check and a pinned Wrangler dry run. No login or public upload is needed. |
 | `mise run deploy:alpha` | Runs those checks and publishes the result. Use only when ready to make the game public. |
 | `mise run verify:alpha` | Tests an existing release in a fresh Chromium profile without publishing or touching your browser saves. |
+
+If a publisher blocks automated requests, open the page and check that it still supports the citation. Add only that exact URL to `scripts/restricted-links.txt` after verification. It still gets checked on every run. Only HTTP 403 and 429 become warnings for listed pages. A missing page still fails.
 
 Set `ALPHA_URL` to the HTTPS origin printed by Wrangler. Set `ALPHA_REVISION` to the expected eight-character commit ID to reject an outdated or modified build. For example, after deploying the current checkout, run
 

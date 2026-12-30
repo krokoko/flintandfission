@@ -40,7 +40,7 @@ Keep the wolf’s winter coat distinct from the scout’s harness. Compare the s
 
 ## What the review changed
 
-The [80 Level interview](https://80.lv/articles/how-isometric-environments-are-made) describes detailed modeling, reusable pieces, material development and a separate lighting pass. Apply that division of work to a scene we can rearrange. A finished background would lock in shadows and objects that Flint & Fission needs to remove, build, obscure or relight during play.
+The 80 Level interview with Paul Fish describes detailed modeling, reusable pieces, material development and a separate lighting pass. Apply that division of work to a scene we can rearrange. A finished background would lock in shadows and objects that Flint & Fission needs to remove, build, obscure or relight during play.
 
 | Earlier assumption | Revised decision |
 | --- | --- |
@@ -198,7 +198,7 @@ stay consistent between zoom levels. Rawhide straps hold the logs together.
 
 ### References and material sources
 
-- [Paul Fish on isometric environments](https://80.lv/articles/how-isometric-environments-are-made)
+- Paul Fish, *How Isometric Environments Are Made?*, 80 Level
   informed the review at two camera distances. At field scale, check the
   shoulder color, load and tool silhouette. At close range, check how the
   sling crosses the hood and how the hem moves over the working knee.
@@ -238,7 +238,7 @@ remain conspicuously geometric.
 Watch the worker from the side in `target/art/citizen.html`. The axe rises
 on the shoulder side. The hips start the downswing, the upper glove slides
 down the handle and the head settles briefly at the block. The
-[Forest Service splitting sequence](https://www.fs.usda.gov/t-d/pubs/pdfpubs/pdf18232812P/Part11b_UsingAnAx.pdf#page=28)
+Forest Service splitting sequence (*Using an Ax*, part 11b, page 28)
 informed the staging. The 0.9 second cycle follows the game clock. The
 positions are authored poses, with a two-link solve for knees and elbows.
 

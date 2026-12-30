@@ -17,7 +17,7 @@ The Ogg and MP3 banks contain alternate encodings of the same edited recordings.
 
 ## Software
 
-The [Rust dependency notices](THIRD_PARTY_LICENSES.txt) include the MIT terms selected for the locked crates and the additional Unicode notice for unicode-ident. The [Rust standard library](https://doc.rust-lang.org/std/) is distributed under MIT or Apache-2.0 with component-specific exceptions. See the [standard library notices](https://doc.rust-lang.org/COPYRIGHT-library.html) for details.
+The [Rust dependency notices](THIRD_PARTY_LICENSES.txt) include the MIT terms selected for the locked crates and the additional Unicode notice for unicode-ident. The [Rust standard library](https://doc.rust-lang.org/std/) is distributed under MIT or Apache-2.0 with component-specific exceptions. See the [Rust 1.100.0 copyright notice](https://github.com/rust-lang/rust/blob/1.100.0/COPYRIGHT) for details.
 
 The browser tests use [Playwright and Playwright Core](https://github.com/microsoft/playwright/blob/main/LICENSE) under Apache-2.0, [Bombadil](https://github.com/antithesishq/bombadil) under MIT and the optional macOS dependency [fsevents](https://github.com/fsevents/fsevents/blob/master/LICENSE) under MIT. These tools are installed separately. Versions are pinned in [package-lock.json](package-lock.json).
 

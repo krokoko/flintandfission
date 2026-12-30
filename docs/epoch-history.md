@@ -42,7 +42,7 @@ Renaissance covers the spread of [printmaking](https://www.metmuseum.org/ru/toah
 
 ## Modern and speculative chapters
 
-Motor covers mechanized armies and fixed-wing aviation. Atomic starts with the [1945 nuclear threshold](https://www.energy.gov/nrr/nrr-manhattan-project) and introduces helicopter transport and medical evacuation, drawing on [Korean War deployments](https://achh.army.mil/history/book-medicalevacuation-neelhelievacinkorea/). Information includes digital networks such as the [Web at CERN](https://home.cern/science/computing/the-birth-of-the-web). Its robots, railgun and directed-energy defenses are extrapolations. Orbital is explicitly fictional and includes shields, programmable matter and the Rift Gate.
+Motor covers mechanized armies and fixed-wing aviation. Atomic starts with the [1945 nuclear threshold](https://www.energy.gov/nrr/nrr-manhattan-project) and introduces helicopter transport and medical evacuation, drawing on [Korean War deployments](https://transportation.army.mil/history/studies/helicopter.html). Information includes digital networks such as the [Web at CERN](https://home.cern/science/computing/the-birth-of-the-web). Its robots, railgun and directed-energy defenses are extrapolations. Orbital is explicitly fictional and includes shields, programmable matter and the Rift Gate.
 
 ## Gameplay interpretation
 

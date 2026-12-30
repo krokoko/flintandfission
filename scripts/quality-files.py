@@ -1,5 +1,6 @@
 """Run checks against Git's first-party file inventory, including new untracked files."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import shutil
@@ -15,6 +16,46 @@ def git(*args, env=None):
 def batches(args, paths):
     for start in range(0, len(paths), 100):
         subprocess.run([*args, *paths[start:start + 100]], check=True)
+
+
+def http_status(url):
+    # Keep certificate checks enabled and use the system curl trust store.
+    result = subprocess.run([
+        "curl", "--disable", "--globoff", "--silent", "--show-error", "--location",
+        "--proto", "=https,http", "--max-redirs", "8", "--max-time", "20",
+        "--retry", "1", "--retry-max-time", "30", "--output", os.devnull,
+        "--write-out", "%{http_code}", "--", url,
+    ], capture_output=True, text=True)
+    if result.returncode:
+        return result.stderr.strip() or f"curl exited {result.returncode}"
+    return int(result.stdout)
+
+
+def check_links(docs):
+    urls = set()
+    for start in range(0, len(docs), 100):
+        output = subprocess.check_output([
+            "lychee", "--dump", "--exclude-all-private", "--scheme", "https",
+            "--scheme", "http", "--", *docs[start:start + 100],
+        ], text=True)
+        urls.update(output.splitlines())
+    # These exact pages were checked manually. Keep probing them for removals.
+    reviewed = set(Path(__file__).with_name("restricted-links.txt").read_text().splitlines())
+    failed = restricted = 0
+    ordered = sorted(urls)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for url, status in zip(ordered, pool.map(http_status, ordered)):
+            if status in range(200, 300):
+                continue
+            if status in (403, 429) and url in reviewed:
+                print(f"WARNING: automated access restricted ({status}), verify manually: {url}")
+                restricted += 1
+            else:
+                print(f"FAILED: {url} ({status})", file=sys.stderr)
+                failed += 1
+    print(f"{len(urls)} external links, {restricted} restricted, {failed} failed")
+    if failed:
+        sys.exit(1)
 
 
 def run(mode, temp):
@@ -63,7 +104,7 @@ def run(mode, temp):
     paths = [p for p in paths if p.is_file() and not p.is_symlink()]
     docs = [p for p in paths if p.suffix.lower() == ".md"]
     if mode == "links":
-        batches(["lychee", "--no-progress", "--exclude-all-private", "--scheme", "https", "--scheme", "http", "--"], docs)
+        check_links(docs)
         return
     shells = [p for p in paths if p.suffix in {".sh", ".bash", ".ksh", ".bats"}]
     batches(["rumdl", "check", "--no-cache", "--"], docs)
@@ -84,7 +125,7 @@ if __name__ == "__main__":
     except subprocess.CalledProcessError as error:
         print(f"QUALITY {mode}: {error}. Inspect the native tool output and rerun the same task.", file=sys.stderr)
         if mode == "links":
-            sys.exit(1 if error.cmd[0] == "lychee" and error.returncode == 2 else 2)
+            sys.exit(2)
         sys.exit(1)
     except (ValueError, OSError) as error:
         print(f"QUALITY {mode}: {error}. Fix the file reported above and rerun the same task.", file=sys.stderr)
