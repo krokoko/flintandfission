@@ -568,14 +568,15 @@ function update() {
   }
   const goal = g.info.rules?.objective ?? "Conquest";
   const empire = g.info.rules?.empire;
-  $("goal").hidden = goal === "Conquest" && !empire;
-  $("goal").textContent =
+  const practice = g.hp.length === 1;
+  $("goal").hidden = !practice && goal === "Conquest" && !empire;
+  $("goal").textContent = practice ? "Practice" :
     goal === "Timed"
       ? time(Math.max(0, 1200 - g.time)) + " left"
       : goal.Race
         ? "Race · " + atlas.ages[goal.Race].name
         : empire ? "Empire Building" : "";
-  $("goal").title = $("clock").title = objectiveText(goal) + limitText(g.info.rules?.final_age) + styleText(empire);
+  $("goal").title = $("clock").title = (practice ? practiceText(empire) : objectiveText(goal) + styleText(empire)) + limitText(g.info.rules?.final_age);
   const stranded = g.units.filter((u) => u.flight?.status === "No fuel base");
   $("fuelWarning").hidden = !stranded.length || !!g.result;
   if (stranded.length)
@@ -644,6 +645,7 @@ function update() {
   guide();
   $("overlay").hidden = !g.result;
   $("surrender").hidden = !paused || !!g.result;
+  if (!$("surrender").hidden) $("surrender").textContent = practice ? "End practice…" : "Surrender…";
   if (g.result && $("dialog").dataset.outcome !== g.result) showScore(g, goal);
   $("dialog").dataset.outcome = g.result;
 }
@@ -1170,6 +1172,7 @@ function scene(t) {
       const labelY = y + (l ? -88 : 91);
       if (inSight(mid, labelY))
         label(mid, labelY, l ? "SOUTH FORD" : "NORTH FORD", l === focus ? "#ffde77" : "#99835a");
+      if (!state.camps[l]) continue;
       const [x, homeY] = state.camps[l];
 
       if (state.hp[l] && inSight(...state.camps[l]))

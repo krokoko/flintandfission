@@ -496,6 +496,7 @@ const riverMusic = (() => {
     if (inMenu || !state) return "menu";
     if (state.result === "Victory") return "victory";
     if (state.result === "Draw") return "draw";
+    if (state.result === "Surrendered" && state.hp?.length === 1) return "menu";
     if (state.result) return "defeat"; // Includes a voluntary surrender.
     if (ctx.currentTime < fightUntil) return "battle";
     if (ctx.currentTime < workUntil) return "build";

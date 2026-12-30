@@ -1,4 +1,7 @@
 // The simulation releases other nations' ledgers only after play has stopped.
+function resultLabel(g) {
+  return g.hp.length === 1 && g.result === "Surrendered" ? "Practice ended" : g.result;
+}
 function showScore(g, goal) {
   const { sides, ages, since } = JSON.parse(output(sim, sim.report()));
   const timeline = [];
@@ -22,15 +25,15 @@ function showScore(g, goal) {
     .join("");
   timeline.sort((a, b) => a.t - b.t);
   const dialog = $("dialog");
-  dialog.innerHTML = `<small>Skirmish · ${time(g.time)}${since ? " · Records from " + time(since) : ""}</small>
- <h2>${g.result}</h2><p>${objectiveText(goal) + limitText(g.info.rules?.final_age) + styleText(g.info.rules?.empire)}</p>
+  dialog.innerHTML = `<small>${g.hp.length === 1 ? "Practice" : "Skirmish"} · ${time(g.time)}${since ? " · Records from " + time(since) : ""}</small>
+ <h2>${resultLabel(g)}</h2><p>${(g.hp.length === 1 ? practiceText(g.info.rules?.empire) : objectiveText(goal) + styleText(g.info.rules?.empire)) + limitText(g.info.rules?.final_age)}</p>
  <div class="reportBody">
  <h3>Battle losses</h3>
  <table><thead><tr><th>Nation</th><th>Final epoch</th><th>Discoveries</th><th>Citizens</th><th>Units</th><th>Buildings</th></tr></thead><tbody>${rows}</tbody></table>
  <h3><label>Resource flows <select id="ledgerSide">${sides.map((_, i) => `<option value="${i}">${factionLabel(i)}</option>`).join("")}</select></label></h3>
  <table><thead><tr><th>Stores</th><th>Food</th><th>Timber</th><th>Stone</th><th>Ore</th><th>Coin</th></tr></thead><tbody id="flows"></tbody></table>
  <h3>Turning points</h3>
- <ol>${timeline.map(({ t, i, event }) => `<li><time>${time(t)}</time> ${factionLabel(i)} · ${event}</li>`).join("")}<li><time>${time(g.time)}</time> ${g.result}</li></ol></div>
+ <ol>${timeline.map(({ t, i, event }) => `<li><time>${time(t)}</time> ${factionLabel(i)} · ${event}</li>`).join("")}<li><time>${time(g.time)}</time> ${resultLabel(g)}</li></ol></div>
  <div class="resultActions"><button class="primary">Retry</button><button>New skirmish</button>
  <button id="shareResult" aria-expanded="false" aria-controls="sharePanel">Share</button></div>
  <section id="sharePanel" hidden>
@@ -64,7 +67,9 @@ $("surrender").onclick = () => {
   if (
     paused &&
     !state.result &&
-    confirm("Surrender and end this skirmish? The autosave will be removed. Named saves will remain.") &&
+    confirm(state.hp.length === 1
+      ? translated("End practice? The autosave will be removed. Named saves will remain.")
+      : "Surrender and end this skirmish? The autosave will be removed. Named saves will remain.") &&
     sim.surrender()
   ) {
     clearCheat();
@@ -77,7 +82,7 @@ $("surrender").onclick = () => {
 function prepareResultShare(g,player) {
   const panel = $("sharePanel"), button = $("shareResult"), preview = $("resultText");
   const status = $("shareStatus"), system = $("systemShare");
-  const text = [ "Flint & Fission", g.result, player.age, time(g.time),
+  const text = [ "Flint & Fission", resultLabel(g), player.age, time(g.time),
     ...(player.godmode ? ["Godmode"] : []) ].map(translated).join(" · ");
   preview.value = text;
   $("blueskyResult").href = "https://bsky.app/intent/compose?text=" + encodeURIComponent(text);

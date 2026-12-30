@@ -39,6 +39,8 @@ header .repoLink span { color: inherit; font: inherit; }
 <footer class="wrap">Flint &amp; Fission · Offline edition. Pictures use the in-game renderer. Camera distance varies by subject. All times are game time.</footer>
 <dialog id="inspect" aria-labelledby="title"></dialog>
 <template id="guide">
+<section><h2>Practice on your own</h2>
+<p>Choose <b>New game → Opponents → 0 — Practice</b> on any map. Pick a starting epoch to try its buildings and units. Choose Clear skies to learn the economy without weather events, or leave dynamic weather on. There are no enemy attacks, victory targets or time limits. After your first order, open the menu to save and resume later. To finish, pause and choose <b>End practice</b>. This removes the autosave but keeps your named saves.</p></section>
 <section><h2>How to win</h2>
 <p>Your founding Settlement is the one building you cannot afford to lose. It remains the target when you upgrade it to a Town Center or Capitol. Building a second Settlement gives workers another place to deliver supplies, but it cannot replace the original.</p>
 <ul><li><b>Conquest.</b> Destroy the other factions’ founding settlements. In a team game only enemy settlements count.</li>
@@ -468,7 +470,8 @@ function hydrate(){
 const intro=(h,p)=>'<div class="intro"><div><h1>'+h+'</h1><p>'+p+'</p></div></div>';
 const period=i=>'<div><b class="eyebrow">Epoch '+String(i+1).padStart(2,"0")+'</b><h3>'+ageName(i)+'</h3><small>'+epoch[i].period+'</small></div>';
 function overview(){
-  book.innerHTML=intro("Welcome to Flint & Fission","Flint & Fission is a single-player, real-time strategy game. You lead the blue settlement against up to three computer rivals. Send Citizens to gather food and timber, train an army and decide when to invest in the next epoch. You can start with a prehistoric camp and reach the Orbital Age over fourteen epochs.")+
+  book.innerHTML=intro("Welcome to Flint & Fission","Flint & Fission is a single-player, real-time strategy game. Lead the blue settlement on your own or face up to three computer rivals. Send Citizens to gather food and timber, train an army and decide when to invest in the next epoch. You can start with a prehistoric camp and reach the Orbital Age over fourteen epochs.")+
+    '<p><b>To practice,</b> select New game and set Opponents to 0 — Practice. Explore any map and develop your settlement at your own pace.</p>'+
     '<p><b>In Conquest,</b> destroy every rival’s founding settlement while protecting your own. On Twin Fords, a handful of troops at a river crossing can buy your workers time to bring in the next load of timber.</p>'+
     '<h2>Compare designs across epochs</h2><p>Choose a unit or building in each column. Read down to follow its history. Fully upgraded shows the last standard upgrade available in each epoch. It excludes specialized variants and leaves units unchanged. A dash means it’s unavailable. Open a picture for stats, upgrades and notes.</p>'+
     '<div class="tools line"><label>Building upgrades <select id="stage"><option>Base building</option><option>Fully upgraded</option></select></label><button data-go="How to play" class="push solid">Learn to play</button></div><div id="results"></div>';

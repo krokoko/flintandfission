@@ -30,8 +30,9 @@ function setupBattle() {
 function describeMap() {
   const size = Number($("mapSize").value);
   $("terrainOptions").hidden = !size;
-  $("opponents").disabled = !size;
-  if (!size) $("opponents").value = "1";
+  const opponents = $("opponents");
+  for (const option of opponents.options) option.disabled = !size && +option.value > 1;
+  if (!size && +opponents.value > 1) opponents.value = "1";
   $("summary").textContent =
     [
       "2,880 × 1,320 · Classic river and crossings",
@@ -40,7 +41,9 @@ function describeMap() {
       "10,080 × 4,620 · Random frontier",
     ][size] +
     (size && +$("ocean").value ? " · +" + [0, 420, 720][+$("ocean").value] + " coast" : "") +
-    ($("teamMode").value === "fixed"
+    (practiceSelected()
+      ? " · Practice"
+      : $("teamMode").value === "fixed"
       ? " · Fixed teams"
       : +$("opponents").value > 1
         ? " · Free-for-all · Rivals fight each other too"

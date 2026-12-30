@@ -235,7 +235,7 @@ impl Game {
             terrain
         };
         let size = size.min(3);
-        let sides = if size == 0 { 2 } else { rivals.clamp(1, 3) + 1 };
+        let sides = 1 + rivals.min(if size == 0 { 1 } else { 3 });
         let balanced_starts = balance && size >= 2 && sides >= 3;
         let mut map =
             map::Battlefield::create(Some(seed as u32), size, sides, terrain, balanced_starts);
@@ -357,6 +357,9 @@ impl Game {
     pub fn result(&self) -> Option<&'static str> {
         if self.surrendered {
             return Some("Surrendered");
+        }
+        if self.nations.len() == 1 {
+            return (self.nations[0].keep <= 0).then_some("Defeat");
         }
         #[cfg(any(test, feature = "balance"))]
         if self.observation != trials::Observation::Player

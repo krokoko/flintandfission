@@ -107,7 +107,7 @@ function upgrade(item) {
   )
     throw Error("Bad legacy checkpoint");
   const trial = new WebAssembly.Instance(engine).exports;
-  trial.restart(record.seed, prior?.difficulty ?? 0);
+  trial.restart(record.seed, prior?.difficulty ?? 0, 1, 0); // Legacy saves were always duels.
   const g = JSON.parse(output(trial, trial.save()));
   g.time = old.time;
   g.phase = prior?.phase ?? 0;

@@ -58,7 +58,8 @@ impl Rules {
         self.teams.get(side).copied().unwrap_or(side as u8)
     }
     pub(super) fn valid(&self, sides: usize) -> bool {
-        (self.rivals.is_empty() || self.rivals.len() + 1 == sides)
+        (sides != 1 || matches!(self.objective, Objective::Conquest))
+            && (self.rivals.is_empty() || self.rivals.len() + 1 == sides)
             && self
                 .rivals
                 .iter()

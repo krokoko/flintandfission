@@ -964,7 +964,7 @@
         <button class="primary" id="new" disabled>New game</button>
         <button id="manual">Game manual</button>
         <button id="options">Settings</button>
-        <p id="status">Single player · Against the computer</p>
+        <p id="status">Practice alone or face up to 3 rivals</p>
         <div id="displayOptions">
           <label><span>Language</span><select id="language" translate="no">
             <option value="en" lang="en">English</option>
@@ -981,7 +981,7 @@
       </div>
       <form id="confirm" hidden aria-label="New skirmish">
         <h3>New skirmish</h3>
-        <label>Opponents<select id="opponents"><option value="1">1 computer</option><option value="2">2 computers</option><option value="3">3 computers</option></select></label>
+        <label>Opponents<select id="opponents"><option value="0">0 — Practice</option><option value="1" selected>1 computer</option><option value="2">2 computers</option><option value="3">3 computers</option></select></label>
         <label>Map size<select id="mapSize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="0">Twin Fords · Classic</option></select></label>
         <label>Weather<select id="matchWeather"><option value="dynamic">Dynamic fronts</option><option value="clear">Clear skies</option></select></label>
         <label>Map visibility<select id="visibility"><option value="explore">Unexplored · Scout to reveal</option><option value="full">Fully revealed</option></select></label>

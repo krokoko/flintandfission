@@ -33,6 +33,56 @@ function auditResearchTabs() {
   });
 }
 
+async function checkPractice(page) {
+  await page.click("#new");
+  assert.equal(await page.inputValue("#opponents"), "1");
+  await page.selectOption("#objective", "Timed");
+  await page.selectOption("#teamMode", "fixed");
+  await page.selectOption("#opponents", "0");
+  for (const id of ["objective", "teamMode", "matchLevel", "rivalOptions"])
+    assert.ok(await page.isHidden("#" + id), id);
+  await page.selectOption("#mapSize", "0");
+  assert.equal(await page.inputValue("#opponents"), "0");
+  assert.ok(await page.isEnabled("#replace"));
+  await page.evaluate(() => applyScenario(scenarioCode()));
+  await page.click("#replace");
+  await page.waitForFunction(() => !inMenu);
+  assert.equal(await page.textContent("#goal"), "Practice");
+  await page.keyboard.press("p");
+  assert.deepEqual(await page.evaluate(() => {
+    for (let i = 0; i < 10; i++) sim.command(0);
+    read();
+    return [state.hp.length, state.result, state.workers.length, saveMatch()];
+  }), [1, "", 5, true]);
+  await page.reload();
+  await page.click("#resume");
+  await page.waitForFunction(() => !inMenu);
+  assert.equal(await page.evaluate(() => state.hp.length), 1);
+  if (!(await page.evaluate(() => paused))) await page.keyboard.press("p");
+  assert.equal(await page.textContent("#surrender"), "End practice…");
+  page.once("dialog", dialog => dialog.accept());
+  await page.click("#surrender");
+  assert.equal(await page.textContent("#dialog h2"), "Practice ended");
+  assert.match(await page.inputValue("#resultText"), /Practice ended/);
+  await page.click("#dialog .resultActions .primary");
+  assert.deepEqual(await page.evaluate(() => [state.hp.length, state.result]), [1, ""]);
+  await page.click("#menu");
+  await page.click("#new");
+  await page.selectOption("#mapSize", "2");
+  await page.selectOption("#opponents", "0");
+  await page.selectOption("#startingAge", "13");
+  await page.click("#replace");
+  await page.waitForFunction(() => !inMenu);
+  assert.deepEqual(await page.evaluate(() => [state.hp.length, state.age, state.result]), [1, "Orbital Age", ""]);
+  await page.click("#menu");
+  await page.click("#new");
+  await page.selectOption("#opponents", "1");
+  assert.ok(await page.isVisible("#objective"));
+  await page.click("#replace");
+  await page.waitForFunction(() => !inMenu);
+  assert.equal(await page.evaluate(() => state.hp.length), 2);
+}
+
 async function check() {
   const browser = await chromium.launch(
     process.env.CHROME_SHELL
@@ -705,6 +755,7 @@ async function check() {
     await page.reload();
     await page.click("#resume");
     assert.equal(await page.evaluate(() => state.time), 9);
+    assert.equal(await page.evaluate(() => state.hp.length), 2);
     assert.ok(await page.evaluate(() => saveMatch("Old battle")));
     await page.evaluate(() => {
       for (let i = 0; i < 300 && !state.result; i++) {
@@ -725,6 +776,7 @@ async function check() {
     await page.click("#loadGame");
     await page.locator(".slot").filter({ hasText: "Old battle" }).getByText("Load").click();
     assert.equal(await page.evaluate(() => state.time), 9);
+    assert.equal(await page.evaluate(() => state.hp.length), 2);
     // The preceding release saved this game with a pending 25-second choice.
     const imported = await page.evaluate((item) => {
       if (!restore(item)) return false;
@@ -2768,7 +2820,12 @@ async function check() {
     });
     assert.deepEqual(recovery, [["locked", "locked"], ["ready", "repair"], ["ready", "ready"]]);
     assert.deepEqual(errors, []);
-    console.log("Graphical skirmish passed");
+    // Reuse the offline tab. Single-process Chromium only supports one context.
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await checkPractice(page);
+    assert.deepEqual(errors, []);
+    console.log("Graphical skirmish and solo practice passed");
   } finally {
     await browser.close();
   }

@@ -496,3 +496,21 @@ fn saved_layout_version_preserves_terrain_and_starting_resources() {
     bad["balanced_starts"] = true.into();
     assert!(Game::load_json(&serde_json::to_vec(&bad).unwrap()).is_none());
 }
+
+#[test]
+fn practice_runs_without_a_rival_and_resumes_on_every_map() {
+    for size in 0..=3 {
+        let mut game = Game::skirmish(42, 0, size);
+        assert_eq!(game.nations.len(), 1);
+        assert_eq!(game.workers.len(), 5);
+        assert_eq!(game.result(), None);
+        assert_eq!(game.sites.len(), 1);
+        advance(&mut game, if size == 0 { 1201 } else { 60 });
+        let mut resumed = Game::load_json(game.save_json().as_bytes()).unwrap();
+        advance(&mut resumed, 1);
+        assert_eq!(resumed.result(), None);
+        assert_eq!(resumed.nations.len(), 1);
+        resumed.surrendered = true;
+        assert_eq!(resumed.result(), Some("Surrendered"));
+    }
+}

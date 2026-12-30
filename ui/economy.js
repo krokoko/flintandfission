@@ -86,6 +86,7 @@ function passagePanel(g) {
     ledger.title += " · Safe passage with " + label;
   } else delete ledger.dataset.pact;
   const options = $("passageOptions");
+  options.closest("details").hidden = g.hp.length === 1;
   const key = [rival,p?.used,p?.broken,g.info.truceMask,...g.hp.map(h=>h>0)].join("/");
   if (options.dataset.key === key) return;
   options.dataset.key = key;

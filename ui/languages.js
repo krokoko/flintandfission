@@ -17,9 +17,13 @@ New game|Nueva partida|新游戏|नया खेल|لعبة جديدة|Nouvell
 Resume game|Continuar partida|继续游戏|खेल जारी रखें|استئناف اللعبة|Reprendre la partie
 Load game|Cargar partida|加载游戏|खेल लोड करें|تحميل اللعبة|Charger une partie
 Settings|Ajustes|设置|सेटिंग्स|الإعدادات|Paramètres
-Single player · Against the computer|Un jugador · Contra la computadora|单人游戏 · 对战电脑|एक खिलाड़ी · कंप्यूटर के विरुद्ध|لاعب واحد · ضد الحاسوب|Solo · Contre l’ordinateur
+Practice alone or face up to 3 rivals|Practica a solas o enfréntate a hasta 3 rivales|独自练习或挑战最多 3 名对手|अकेले अभ्यास करें या 3 प्रतिद्वंद्वियों तक का सामना करें|تدرّب بمفردك أو واجه حتى 3 خصوم|Entraînez-vous seul ou affrontez jusqu’à 3 adversaires
 New skirmish|Nueva escaramuza|新遭遇战|नई लड़ाई|مناوشة جديدة|Nouvelle escarmouche
 Opponents|Oponentes|对手|प्रतिद्वंद्वी|الخصوم|Adversaires
+0 — Practice|0 — Práctica|0 — 练习|0 — अभ्यास|0 — تدريب|0 — Entraînement
+Practice|Práctica|练习|अभ्यास|تدريب|Entraînement
+Build and explore without opponents or a time limit.|Construye y explora sin rivales ni límite de tiempo.|自由建设和探索，没有对手或时间限制。|बिना विरोधी या समय सीमा के निर्माण और खोज करें।|ابنِ واستكشف بلا خصوم أو حد زمني.|Construisez et explorez sans adversaires ni limite de temps.
+Empire Building doubles harvested food and timber on delivery.|Construir un imperio duplica la comida y la madera al entregarlas.|帝国建设模式下，交付的食物和木材翻倍。|साम्राज्य निर्माण में भोजन और लकड़ी जमा करने पर दोगुनी मिलती है।|في بناء الإمبراطورية يتضاعف الطعام والخشب عند تسليمهما.|En mode Bâtisseur d’empire, les livraisons de nourriture et de bois sont doublées.
 1 computer|1 rival|1 个电脑对手|1 कंप्यूटर|خصم واحد|1 ordinateur
 2 computers|2 rivales|2 个电脑对手|2 कंप्यूटर|خصمان|2 ordinateurs
 3 computers|3 rivales|3 个电脑对手|3 कंप्यूटर|3 خصوم|3 ordinateurs
@@ -161,6 +165,9 @@ Medical|Medicina|医疗|चिकित्सा|الطب|Médecine
 Units|Unidades|单位|इकाइयाँ|الوحدات|Unités
 Buildings|Edificios|建筑|इमारतें|المباني|Bâtiments
 Close|Cerrar|关闭|बंद करें|إغلاق|Fermer
+End practice…|Finalizar práctica…|结束练习…|अभ्यास समाप्त करें…|إنهاء التدريب…|Terminer l’entraînement…
+Practice ended|Práctica finalizada|练习已结束|अभ्यास समाप्त|انتهى التدريب|Entraînement terminé
+End practice? The autosave will be removed. Named saves will remain.|¿Finalizar la práctica? Se eliminará el guardado automático. Se conservarán las partidas con nombre.|结束练习？自动存档将被删除，命名存档会保留。|अभ्यास समाप्त करें? स्वतः सहेजा गया खेल हट जाएगा। नाम से सहेजे गए खेल बने रहेंगे।|إنهاء التدريب؟ سيُحذف الحفظ التلقائي وستبقى الملفات المحفوظة باسم.|Terminer l’entraînement ? La sauvegarde automatique sera supprimée. Les sauvegardes nommées seront conservées.
 Surrender…|Rendirse…|投降…|हार मानें…|استسلام…|Se rendre…
 Share|Compartir|分享|साझा करें|مشاركة|Partager
 Copy result|Copiar resultado|复制结果|नतीजा कॉपी करें|نسخ النتيجة|Copier le résultat

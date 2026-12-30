@@ -13,6 +13,7 @@ const fs=require("node:fs");
     await p.goto(pathToFileURL(book).href);
     await require("./test-repository-link.cjs")(p);
     assert.match(await p.innerText("main"),/single-player, real-time strategy game/);
+    assert.match(await p.innerText("main"),/Opponents to 0 — Practice/);
     const audit=await p.evaluate(async()=>{
       if(new Set(catalog.map(x=>x.id)).size!==catalog.length) throw Error("Duplicate entry");
       if(items.size!==art.length||catalog.length!==art.length)throw Error("Missing views");

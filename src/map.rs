@@ -180,7 +180,7 @@ fn draw_camps(sample: &mut impl FnMut(u32) -> Point, width: u32, sides: usize) -
         camps = (0..sides)
             .map(|i| {
                 Point(
-                    1440. + 365. + i as f32 * (width - 730) as f32 / (sides - 1) as f32,
+                    1440. + 365. + i as f32 * (width - 730) as f32 / (sides - 1).max(1) as f32,
                     sample(365).1,
                 )
             })
@@ -222,7 +222,9 @@ impl Battlefield {
         balanced: bool,
     ) -> Self {
         if size == 0 {
-            return Self::generate(seed);
+            let mut map = Self::generate(seed);
+            map.camps.truncate(sides);
+            return map;
         }
         let (width, height, count) = match size {
             1 => (2880, 1320, 12),

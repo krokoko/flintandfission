@@ -11,11 +11,11 @@ impl Game {
         g.record_since.get_or_insert(g.time);
         let sides = g.nations.len();
         if g.time >= u32::MAX / 2
-            || !(2..=4).contains(&sides)
+            || !(1..=4).contains(&sides)
             || g.size > 3
             || (g.balanced_starts && (g.size < 2 || sides < 3 || !g.distributed_starts))
             || !g.terrain.valid(g.size)
-            || (g.size == 0 && sides != 2)
+            || (g.size == 0 && sides > 2)
             || (g.size != 0 && g.map_seed.is_none())
         {
             return None;

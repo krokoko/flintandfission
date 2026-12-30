@@ -63,8 +63,14 @@ function teamList() {
     ...Array.from({ length: +$("opponents").value }, (_, i) => +$("rival" + (i + 1) + "Team").value),
   ];
 }
+function practiceSelected() {
+  return $("opponents").value === "0";
+}
 function describeRules() {
-  const fixed = $("teamMode").value === "fixed";
+  const practice = practiceSelected();
+  for (const id of ["teamMode", "matchLevel", "objective"]) $(id).closest("label").hidden = practice;
+  $("rivalOptions").hidden = practice;
+  const fixed = !practice && $("teamMode").value === "fixed";
   const invalid = fixed && teamList().every((team) => team === 0);
   if (invalid) $("rivalOptions").open = true;
   for (let i = 1; i <= 3; i++) $("rival" + i + "Team").parentElement.hidden = !fixed;
@@ -77,11 +83,18 @@ function describeRules() {
   if (+end.value < opening) end.value = opening;
   race.disabled = opening === +end.value;
   if (race.disabled && $("objective").value === "Race") $("objective").value = "Conquest";
-  $("goalHint").textContent = invalid
+  $("goalHint").textContent = practice
+    ? practiceText($("matchStyle").value === "empire") + limitText(+end.value)
+    : invalid
     ? "Assign at least one opponent to another team."
     : (fixed ? "Azure · Team 1. " : "") + objectiveText(matchObjective()) + limitText(+end.value) + styleText($("matchStyle").value === "empire");
 }
+function practiceText(empire) {
+  return "Build and explore without opponents or a time limit." +
+    (empire ? " Empire Building doubles harvested food and timber on delivery." : "");
+}
 function matchObjective() {
+  if (practiceSelected()) return "Conquest";
   return $("objective").value === "Race" ? { Race: +$("startingAge").value + 1 } : $("objective").value;
 }
 function objectiveText(goal) {
@@ -101,7 +114,7 @@ function limitText(end) {
 }
 function chosenRules() {
   return {
-    ...($("teamMode").value === "fixed" ? { teams: teamList() } : {}),
+    ...(!practiceSelected() && $("teamMode").value === "fixed" ? { teams: teamList() } : {}),
     objective: matchObjective(),
     ...($("matchStyle").value === "empire" ? { empire: true } : {}),
     ...(+$("finalAge").value < atlas.ages.length - 1 ? { final_age: +$("finalAge").value } : {}),
@@ -126,6 +139,10 @@ function scenarioCode() {
   if (!$("mapSeed").value) $("mapSeed").value = crypto.getRandomValues(new Uint32Array(1))[0];
   if ($("replace").disabled || !$("mapSeed").checkValidity()) throw Error("Check the seed and teams.");
   const setup = Object.fromEntries(scenarioFields().map(f=>[f.id,f.type==="checkbox" ? f.checked : f.value]));
+  if (practiceSelected()) {
+    setup.teamMode = "solo";
+    setup.objective = "Conquest";
+  }
   return JSON.stringify({flintAndFission:1, seed:+$("mapSeed").value, forces:"5 citizens, 1 settlement per side", setup});
 }
 function applyScenario(text) {
@@ -138,7 +155,8 @@ function applyScenario(text) {
       !setup || Object.keys(setup).length!==fields.length ||
       fields.some(f=>f.type==="checkbox" ? typeof setup[f.id]!=="boolean" :
         !Array.from(f.options).some(o=>o.value===setup[f.id])) ||
-      (+setup.mapSize===0 && +setup.opponents!==1) ||
+      (+setup.mapSize===0 && +setup.opponents>1) ||
+      (!+setup.opponents && setup.objective!=="Conquest") ||
       (+setup.islands && !+setup.ocean) ||
       +setup.startingAge > +setup.finalAge ||
       (setup.objective==="Race" && setup.startingAge===setup.finalAge) ||
