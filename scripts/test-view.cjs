@@ -1712,7 +1712,8 @@ async function check() {
     assert.notEqual((await snapshot()).units.find(u=>u.id===veteran).stance,"g");
     assert.ok(Math.hypot(sentry.post[0]-480,sentry.post[1]-330)<3);
     await key("t");
-    await clickWorld(480, 330, "right");
+    // The guard may still be at the post. Patrol requires at least 10 units of distance.
+    await clickWorld(470, 360, "right");
     assert.equal((await snapshot()).units.find((u) => u.id === veteran).stance, "t");
     await key("f");
     // Observe each real context-menu order before a simulation tick can
