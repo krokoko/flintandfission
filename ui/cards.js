@@ -457,6 +457,7 @@ function describeCard({ header, row, add }, u, key, name, seconds) {
       row(
         "Last hit · " + time(at),
         ({
+          "☠": "Ruin guard",
           n: "Clubman",
           r: "Rock Thrower",
           S: "Guard",

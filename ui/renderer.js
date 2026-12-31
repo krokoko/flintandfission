@@ -209,7 +209,7 @@ float fracture(vec2 q){
 vec4 eventGround(vec2 p){
  vec2 local=p-hazard.xy, margins=hazard.zw-abs(local);
  float kind=eventClock.x, age=eventClock.y;
- if(kind==3. ? margins.x < -120. : kind==2. ? margins.y < -100. : min(margins.x,margins.y)<0.) discard;
+ if(kind==3. ? margins.x < -120. : kind==2. ? (margins.y < -100. || margins.x < -14.) : min(margins.x,margins.y)<0.) discard;
  float t=rainTime<0.?0.:age;
  vec2 plane=p*vec2(1.,1.61);
  vec3 grain=texture2D(variation,plane/187.).rgb;
@@ -248,6 +248,7 @@ vec4 eventGround(vec2 p){
  if(kind==2.){
    float meander=17.*sin(p.x*.015)+9.*sin(p.x*.051);
    float edge=hazard.w-abs(local.y+meander)+38.*(noise(q*.013)-.5)+17.*(grain.g-.5);
+   edge=min(edge,margins.x);
    vec2 flow=vec2(q.x-t*12.,q.y);
    float eddy=noise(flow*vec2(.022,.13));
    float chop=noise(flow*vec2(.067,.48)+eddy+vec2(t*1.3,0.));
@@ -1896,6 +1897,8 @@ void main(){
     contacts = batch(),
     pools = batch(),
     dynamic = batch();
+  const gateway = batch();
+  let gatewayKey;
   // Only the visibility-filtered view can create or extend a bridge.
   // Work advances in ticks. Keep the finished mesh through closing traffic.
   const pontoonBase = batch(true), ropes = batch(true);
@@ -2132,6 +2135,17 @@ void main(){
       bannerCloth(mesh, 0, -24, 30, pigment(teams[lastProject.side]), t);
     }
     buildings(mesh, shade, onScreen, t);
+    const gates=visibleRuins(state.info).filter(r=>!restoredFortress(r) && onScreen({x:r.pos[0],y:r.pos[1]}));
+    const showGate=gates.length>0;
+    if(showGate) {
+      const key=terrainSeed+gates.map(r=>"/"+r.pos+"/"+r.kind+"/"+!!r.claimed).join("");
+      if(gatewayKey!==key){
+        const all=new Mesh();
+        for(const gate of gates) for(const v of ruinMesh(gate).vertices) all.vertices.push(v);
+        gateway.upload(all);
+        gatewayKey=key;
+      }
+    }
     const tick = state.time * 10 + state.phase;
     if (sample !== state || simulation !== sim) {
       const lastTick = sample ? sample.time * 10 + sample.phase : -2;
@@ -2281,6 +2295,10 @@ void main(){
         contact(u,13,true);
       }
     }
+    for (const w of state.info.wardens || []) if(onScreen(w)){
+      animateWarden(mesh,w);
+      contact(w,w.beast==="Colossus"?22:14,true);
+    }
     dynamic.upload(mesh, true);
     if (stream?.count) {
       gl.bindBuffer(gl.ARRAY_BUFFER, bodies);
@@ -2293,6 +2311,7 @@ void main(){
         contact(b,(plan[2]*.72+11)*size,false,(plan[3]*.72+11)*size,-.53);
       }else contact(b,"123t".includes(b.kind)?31:60);
     }
+    for(const ruin of gates) contact({x:ruin.pos[0], y:ruin.pos[1]}, 59, false, 39, -.39);
     for (const n of visibleNodes) contact(n, 20 + 6 * harvestStage(n.remaining, n.max));
     for (const [x, y] of state.groves) contact({ x, y }, 62);
     if(scale>=.85) drawTravelMarks(shade,impressions,steps,tick+(active()?elapsed*10:0),onScreen,wind>=0 && !quietFire());
@@ -2368,6 +2387,7 @@ void main(){
     if (spanKey) ropes.draw(2);
     wild.draw(2);
     deposits.draw(2);
+    if (showGate) gateway.draw(2);
     drawBuildings(2);
     dynamic.draw(2);
     if (stream?.count) castBodies(wind, null, shadowAxis);
@@ -2385,6 +2405,7 @@ void main(){
     if (spanKey) ropes.draw(1);
     wild.draw(1);
     deposits.draw(1);
+    if (showGate) gateway.draw(1);
     if (!far) verges.draw(1);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D,detailMap);

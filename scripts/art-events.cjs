@@ -4,6 +4,187 @@ const fs = require("node:fs/promises");
 const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright");
 
+function checkRuin() {
+  const original = state, hardware = renderer;
+  const ruin = state.info.ruins[0];
+  if (!ruin || !hardware) throw Error("Expected a revealed ruin and WebGL");
+  const [x,y] = ruin.pos;
+  const crop = document.createElement("canvas");
+  crop.width = crop.height = 288;
+  const brush = crop.getContext("2d");
+  zoom = 9;
+  cx = x;
+  cy = y-16;
+  camera();
+  const frame = site => {
+    state = {...original, info:{...original.info, weather:null, ruins:site?[site]:[], wardens:[]}};
+    scene(0);
+    brush.drawImage(world, (x-cx)*-scale+144-innerWidth/2, (y-cy)*-scale+192-(innerHeight-74)/2);
+    return brush.getImageData(0,0,crop.width,crop.height).data;
+  };
+  // Ignore tiny rounding differences in the GPU's terrain and shadow cache.
+  const changed = (a,b) => {
+    let count = 0;
+    for (let i=0; i<a.length; i+=4) {
+      const delta = Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]);
+      if (delta > 40) count++;
+    }
+    return count;
+  };
+  try {
+    for (const mode of [hardware, null]) {
+      renderer = mode;
+      const absent = frame(undefined);
+      const previous = [];
+      for (const kind of ["Treasury","Fortress","Library","Settlement","Sanctuary"]) {
+        const site = {...ruin, kind, claimed:null};
+        const unopened = frame(site);
+        const empty = frame({...site, claimed:[0, 0]});
+        if (changed(empty,unopened)<250 || changed(unopened,absent)<5000) throw Error("Missing artwork for "+kind);
+        if (previous.some(other => changed(unopened,other)<3500)) throw Error("Reused silhouette for "+kind);
+        if (kind==="Fortress" && changed(empty,absent)>20) throw Error("Fortress overlaps restored Tower");
+        if (changed(empty,frame({...site, claimed:[1, 0]}))>20) throw Error("Rival claim looks different for "+kind);
+        if (changed(unopened,frame(site))>20) throw Error("Unstable ruin geometry for "+kind);
+        previous.push(unopened);
+      }
+    }
+  } finally {
+    renderer = hardware;
+    state = original;
+    reset(true);
+  }
+}
+
+// Start a practice match so no rival can intercept the scout. A click on the
+// crown must lead to the steps of each monument.
+function checkRuinApproach([seed, kind]) {
+  $("opponents").value = "0";
+  $("mapSeed").value = String(seed);
+  $("startingAge").value = "0";
+  reset();
+  if (!sim.act("d".charCodeAt(0),state.sites[0].id)) throw Error("Scout training failed");
+  for (let i=0; i<4; i++) sim.command(0);
+  read();
+  const [x,y] = state.info.ruins[0].pos;
+  const guarded=state.info.ruins[2];
+  if(!guarded.guard || !state.info.wardens.some(w=>w.beast===guarded.guard))
+    throw Error("Missing guarded approach for "+seed);
+  const w = state.info.wardens[0];
+  const mesh = new Mesh();
+  animateWarden(mesh,w,true);
+  if (mesh.vertices.length<6000 || !mesh.vertices.every(Number.isFinite))
+    throw Error("Invalid guardian mesh "+w.beast);
+  const original=state,hardware=renderer;
+  const [gx,gy]=guarded.pos;
+  zoom=7;cx=gx;cy=gy+23;camera();
+  const sample=units=>{
+    state={...original,info:{...original.info,wardens:units,weather:null}};
+    scene(0);
+    const brush=world.getContext("2d");
+    return brush.getImageData((innerWidth/2-165)*world.width/innerWidth,
+      ((innerHeight-74)/2-130)*world.height/innerHeight,330,260).data;
+  };
+  try {
+    for(const mode of [hardware,null]){
+      renderer=mode;
+      const sceneWithout=sample([]), idle=sample(original.info.wardens);
+      const attack=sample(original.info.wardens.map(a=>({...a,charge:8,moving:true,heading:1.25})));
+      for(const other of [sceneWithout,attack]){
+        let delta=0;
+        for(let i=0;i<idle.length;i+=4)
+          if(Math.abs(idle[i]-other[i])+Math.abs(idle[i+1]-other[i+1])+Math.abs(idle[i+2]-other[i+2])>40)delta++;
+        if(delta<500) throw Error("Missing guardian pose "+[kind,!!mode,delta]);
+      }
+    }
+  } finally { renderer=hardware;state=original; }
+  const scout = state.units.find(u => u.kind === "d");
+  selectSquads([scout.id]);
+  send(...guarded.pos);
+  if (!notice.includes("Clear the guards first")) throw Error("Missing guard warning");
+  send(x, y-51-.79*relief(x,y));
+  for (let i=0; i<95; i++) sim.command(0);
+  read();
+  const dog = state.units.find(u => u.id === scout.id);
+  if (!dog || dog.y < y+22 || Math.hypot(dog.x-x,dog.y-y)>56)
+    throw Error("Scout failed to stop at the steps");
+  const trial = stage({version:saveVersion, game:output(sim, sim.save())});
+  trial.command(0);
+  const saved = snapshotOf(trial);
+  if (saved.info.ruins[0]?.kind !== kind || saved.info.ruins[0]?.claimed?.[0] !== 0 ||
+      saved.stocks[4] !== (kind==="Treasury" ? 24 : 0) ||
+      (kind==="Fortress" && !saved.sites.some(b => b.kind==="t" && b.hp<b.max)) ||
+      (kind==="Settlement" && saved.workers.length!==7) ||
+      (kind==="Library" && researchSeconds(120)!==10))
+    throw Error("Incorrect reward after reload for "+kind+" on seed "+seed);
+}
+
+function checkRuinSettings() {
+  if(!languageRows.every(r=>r.length===7 && r.every(Boolean))) throw Error("Incomplete localization");
+  $("visibility").value="full";
+  $("mapSize").value="0";
+  $("mapSeed").value="4";
+  for(const [i,count] of [0,2,3,5].entries()){
+    $("ruinDensity").value=String(i);
+    const code=scenarioCode();
+    $("ruinDensity").value="0";
+    applyScenario(code);
+    reset();
+    if(state.info.ruins.length!==count)throw Error("Wrong ruin density "+i);
+    const before=JSON.stringify(state.info.ruins);
+    $("ruinDensity").value="0";
+    reset(true);
+    if(JSON.stringify(state.info.ruins)!==before)throw Error("Retry layout changed");
+  }
+  const old=JSON.parse(scenarioCode());delete old.setup.ruinDensity;
+  applyScenario(JSON.stringify(old));
+  if($("ruinDensity").value!=="2")throw Error("Missing scenario fallback");
+  $("visibility").value="explore";
+  reset();
+  if(state.info.ruins.length || state.info.wardens.length)throw Error("Unscouted ruins or guards");
+}
+
+function checkGuardBattle(){
+  $("mapSeed").value="6";
+  $("opponents").value="0";
+  $("startingAge").value="0";
+  $("ruinDensity").value="2";
+  $("visibility").value="full";
+  reset();
+  if(!sim.act(100,state.sites[0].id)) throw Error("Train scout");
+  for(let i=0;i<5;i++) sim.command(0);
+  const game=JSON.parse(output(sim,sim.save()));
+  const {pos:[x,y],id}=game.frontier.sites[2].guards[0];
+  // Start within reach to exercise the order, attack, clearing and collection.
+  const squad=[];
+  for(let i=0;i<6;i++){
+    const member=structuredClone(game.units[0]);
+    member.kind="n";
+    member.hp=member.max_hp=6;
+    member.id=game.next_id++;
+    member.walk.pos=[x+i,y+16];
+    game.units.push(member);
+    squad.push(member.id);
+  }
+  sim=stage({version:saveVersion,game:JSON.stringify(game)});
+  read(true);
+  selectSquads(squad);
+  // The upper part of the giant is a valid target too.
+  send(x,y-.79*walkingHeight(x,y)-39);
+  if(!JSON.parse(output(sim,sim.save())).units.some(u=>u.service?.orders?.follow===id)) throw Error("Focus fire failed "+notice);
+  zoom=6;cx=x;cy=y;camera();
+  for(let i=0;i<6;i++){
+    sim.command(0);read();scene(0);
+    const copy=stage({version:saveVersion,game:output(sim,sim.save())});
+    if(JSON.stringify(snapshotOf(copy))!==JSON.stringify(snapshotOf(sim)))throw Error("Guard save mismatch");
+  }
+  if(state.info.wardens.length || state.info.ruins[2].guard || state.info.ruins[2].claimed)
+    throw Error("Guard encounter did not clear");
+  selectSquads([game.units[0].id]);send(...state.info.ruins[2].pos);
+  for(let i=0;i<95;i++) sim.command(0);
+  read();
+  if(state.info.ruins[2].claimed?.[0]!==0)throw Error("Claim failed");
+}
+
 function checkVisibility() {
   reset(true);
   started = false;
@@ -151,6 +332,7 @@ function checkMotion() {
       const ground = (event, phase) => {
         sample(event, "reduced", phase);
         state = {...state, sites:[], workers:[], units:[], resources:[]};
+        state.info.wardens = []; // Isolate the terrain from all animated actors.
         state.info.outlook.remaining = 20;
         return renderer.render(0).toDataURL();
       };
@@ -232,6 +414,7 @@ async function run() {
     await page.fill("#mapSeed", "34");
     await page.click("#replace");
     await page.waitForFunction(() => !inMenu);
+    await page.evaluate(checkRuin);
     assert.ok(await page.evaluate(checkVisibility));
     await page.evaluate(checkMotion);
     const trials = [];
@@ -241,6 +424,10 @@ async function run() {
       assert.notEqual(trial.frames[1].image, trial.frames.at(-1).image);
       trials.push(trial);
     }
+    for (const entry of [[1,"Settlement"],[2,"Sanctuary"],[3,"Treasury"],[4,"Fortress"],[6,"Library"]])
+      await page.evaluate(checkRuinApproach,entry);
+    await page.evaluate(checkGuardBattle);
+    await page.evaluate(checkRuinSettings);
     const file = "target/art/events.html";
     await fs.mkdir("target/art", { recursive: true });
     const template = await fs.readFile("art/events.html","utf8");

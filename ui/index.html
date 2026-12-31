@@ -595,7 +595,6 @@
     #record small {color:#e9bf7d}
     #journal {border-color:#dab472;background:#102832f2;color:#ffe3ac;font-size:13px;padding:7px 14px}
     .account{position:absolute;top:70px;background:#102831f7;padding:15px 18px;border:1px solid #c19c62;z-index:2;box-shadow:0 6px 18px #0005}
-    #gridReport{white-space:pre-line;color:#b6e5d4;line-height:1.55;border-top:1px solid #60746a;padding-top:6px}
     #ledger{left:2vw;max-width:min(490px,86vw);max-height:65vh;overflow:auto}#trading{right:2vw;max-width:285px}
     .account table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
     .account td,.account th{padding:7px;border-bottom:1px solid #415354}
@@ -840,6 +839,7 @@
       </dl>
       <p id="gridStatus"></p>
       <p id="powerSources"></p>
+      <small>Teal lines carry power · Red rings need a link</small>
     </aside>
     <aside id="studyPanel" hidden aria-label="Discovery journal">
       <button id="studyClose" aria-label="Close research">×</button>
@@ -961,7 +961,7 @@
         <div id="passageOptions"></div>
       </details>
       <small>Deliveries · last 60 seconds</small>
-      <table><thead><tr><th>Supply</th><th>Stock</th><th>In transit</th><th>Per min</th></tr></thead><tbody id="accounts"></tbody></table><p id="foodYear"></p><p id="reserved"></p><p id="gridReport" hidden></p>
+      <table><thead><tr><th>Supply</th><th>Stock</th><th>In transit</th><th>Per min</th></tr></thead><tbody id="accounts"></tbody></table><p id="foodYear"></p><p id="reserved"></p>
     </aside>
     <aside id="trading" class="account" hidden>
       <small>Market · coin exchange</small>
@@ -1056,6 +1056,7 @@
             <option value="hi" lang="hi">हिन्दी</option>
             <option value="ar" lang="ar">العربية</option>
             <option value="fr" lang="fr">Français</option>
+            <option value="ja" lang="ja">日本語</option>
           </select></label>
           <button id="homeSound" data-sound></button>
           <button id="homeScreen" data-screen>⛶</button>
@@ -1066,6 +1067,7 @@
         <h3>New skirmish</h3>
         <label>Opponents<select id="opponents"><option value="0">0 — Practice</option><option value="1" selected>1 computer</option><option value="2">2 computers</option><option value="3">3 computers</option></select></label>
         <label>Map size<select id="mapSize"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="0">Twin Fords · Classic</option></select></label>
+        <label>Ruin density<select id="ruinDensity"><option value="0">None</option><option value="1">Sparse</option><option value="2" selected>Standard</option><option value="3">Abundant</option></select></label>
         <label>Weather<select id="matchWeather"><option value="dynamic">Dynamic fronts</option><option value="clear">Clear skies</option></select></label>
         <label>Map visibility<select id="visibility"><option value="explore">Unexplored · Scout to reveal</option><option value="full">Fully revealed</option></select></label>
         <label>Founding tradition<select id="tradition" aria-describedby="traditionHint"><option value="">Shared rules</option></select></label>
@@ -1190,6 +1192,9 @@
     /* weather */
     /* outlook */
     /* geometry */
+    /* ruin */
+    /* warden-models */
+    /* wardens */
     /* power */
     /* architecture */
     /* early-architecture */

@@ -39,6 +39,12 @@ impl Game {
                     })
             }
         }
+        if let Some(mut frontier) = g.frontier.take() {
+            if !frontier.restore(&g) {
+                return None;
+            }
+            g.frontier = Some(frontier);
+        }
         if !g.restore_herds() {
             return None;
         }
@@ -88,6 +94,11 @@ impl Game {
             return None;
         }
         let mut ids = std::collections::HashSet::new();
+        for guard in g.ruins().iter().flat_map(|s| &s.guards) {
+            if !ids.insert(guard.id) {
+                return None;
+            }
+        }
         for r in &g.rift.raiders {
             if !ids.insert(r.id) {
                 return None;
@@ -157,6 +168,18 @@ impl Game {
                     && (0..i32::MAX / 2).contains(&n.timber)
             })
             && g.sites.iter().all(|b| {
+                // A recovered Tower can predate Copper. Construction and
+                // upgrades still require the usual epoch everywhere.
+                let recovered = b.kind == 't'
+                    && b.ready()
+                    && b.level == 0
+                    && !b.works.upgraded
+                    && b.works.remaining == 0
+                    && g.ruins().iter().any(|r| {
+                        r.restored()
+                            && r.ruin == b.pos
+                            && r.claimed.is_some_and(|(owner, _)| owner == b.side)
+                    });
                 valid(b.side, b.id)
                     && (!b.fortified || b.kind == 't')
                     && b.works.remaining <= engineering::RETROFIT
@@ -199,6 +222,8 @@ impl Game {
                                         + usize::from(b.works.upgraded && b.works.remaining > 0),
                                 )
                                 .is_some_and(|h| h.age <= g.nations[b.side].age)
+                    } else if recovered {
+                        true
                     } else if b.kind == 't' {
                         (b.level == 0 || b.works.upgraded)
                             && ordnance::TIERS
@@ -230,7 +255,7 @@ impl Game {
                             && job.order > 0
                             && job.remaining <= duration(job.kind)
                     })
-                    && g.nations[b.side].age >= epochs::era(b.kind)
+                    && (recovered || g.nations[b.side].age >= epochs::era(b.kind))
                     && b.queue
                         .iter()
                         .all(|j| g.nations[b.side].age >= epochs::era(j.kind))
@@ -325,7 +350,10 @@ impl Game {
                         && (u.service.orders.mode != Some('a') || epochs::can_focus(u.kind))
                         && u.service.wound.is_none_or(|(at, k, hp)| {
                             at <= g.time
-                                && (epochs::fighter(k) || "tk731@".contains(k) || k == power::LASER)
+                                && (epochs::fighter(k)
+                                    || "tk731@".contains(k)
+                                    || k == power::LASER
+                                    || k == frontier::WARDEN)
                                 && (1..=56).contains(&hp)
                         })
                         && u.service.deeds.len() <= 8

@@ -1,4 +1,14 @@
 // The journal never stops the clock. Orders and committed findings belong to Rust.
+// The Library awards an extra step on phases 5 and 0. Count the
+// partial cycle first so a final double step never displays zero early.
+function researchSeconds(steps) {
+  const ruin = visibleRuins(state.info).find(s=>s.kind==="Library" && s.claimed?.[0]===0);
+  if (!ruin) return steps / 10;
+  const first = 5 - state.phase % 5;
+  if (steps <= first) return steps / 10;
+  const rest = steps - first - 1;
+  return (first + Math.floor(rest / 6) * 5 + Math.min(5,rest % 6)) / 10;
+}
 const findings = {
   Irrigation: [
     "Controlled irrigation",
@@ -89,7 +99,7 @@ function readStudy() {
     label = "Hall · " + Math.floor(100 * (1 - hall.remaining / r.academy.total)) + "%";
   else if (hall.blueprint && !hall.installation) label = "Retrofit ready";
   if (state.info.program?.project)
-    label = "Research · " + Math.ceil(state.info.program.project.remaining / 10) + "s";
+    label = "Research · " + Math.ceil(researchSeconds(state.info.program.project.remaining)) + "s";
   $("studyLabel").textContent = label.startsWith("Research") ? label : "Research · " + label;
   $("studyButton").classList.toggle("attention", status === "Ready" || (running && !r.worker));
   $("deskProgress").hidden = !running;
@@ -145,7 +155,7 @@ function drawStudy() {
     " timber · " +
     evidence.ore +
     " ore";
-  $("studyCost").textContent = (open ? "" : "Paid · ") + spend + " · " + r.total / 10 + "s";
+  $("studyCost").textContent = (open ? "" : "Paid · ") + spend + " · " + researchSeconds(r.total) + "s";
   $("studyReason").textContent =
     evidence.ore >= 16
       ? "Ore deliveries qualified hydraulic tools. Food and timber influence which other finding survives."
@@ -157,7 +167,7 @@ function drawStudy() {
   $("studyNote").textContent = open
     ? "Uses one worker and pauses training here. Cancellation refunds unfinished work and locks the same findings."
     : working
-      ? "Training paused · " + (r.remaining / 10).toFixed(1) + "s left"
+      ? "Training paused · " + researchSeconds(r.remaining).toFixed(1) + "s left"
       : "";
   $("studyMeter").hidden = !working;
   $("studyMeter").max = r.total;
@@ -288,8 +298,8 @@ function drawHall(r, disabled) {
   $("hallProgress").value = h.total - a.remaining;
   $("hallCost").textContent = available
     ? (active
-        ? "Paid · " + (a.remaining / 10).toFixed(1) + "s left"
-        : h.price[0] + " food · " + h.price[1] + " timber · " + h.total / 10 + "s") +
+        ? "Paid · " + researchSeconds(a.remaining).toFixed(1) + "s left"
+        : h.price[0] + " food · " + h.price[1] + " timber · " + researchSeconds(h.total) + "s") +
       " · Pauses Temple training. The Workshop stays independent."
     : "";
   button("h", !a.hall, "Add Hall · " + h.build + " timber", !h.temple || state.timber < h.build);

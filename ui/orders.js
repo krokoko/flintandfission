@@ -263,10 +263,10 @@ function send(x, y, queue = false) {
   }
   if (!queue && !aiming && group.some(id => state.units.some(v => v.id === id && !v.side && v.attack > 0))) {
     let enemy, best = 25;
-    for (const v of people()) {
+    for (const v of [...people(),...(state.info.wardens||[])]) {
       if (!v.side || v.inside || state.info.rules?.teams?.[v.side] === 0 || (state.info.truceMask & (1 << v.side)) || !inSight(v.x, v.y)) continue;
       const feet = v.y - (renderer ? .79 * walkingHeight(v.x, v.y) : 0);
-      const distance = Math.hypot(x - v.x, y - feet + 12);
+      const distance = v.beast ? wardenDistance(v, x, y) : Math.hypot(x - v.x, y - feet + 12);
       if (distance < best) {
         enemy = v;
         best = distance;
@@ -302,6 +302,12 @@ function send(x, y, queue = false) {
     x = pile.x;
     y = pile.y;
   }
+  const defender = u.kind === "d" && state.info.wardens?.find(w => wardenDistance(w, x, y) < 25);
+  if (defender) return hint(wardenNames[defender.beast]+" · Clear the guards first");
+  const ruin = visibleRuins(state.info).find(r=>!r.claimed && overRuin(r,x,y));
+  if (ruin?.guard && u.kind==="d") return hint(wardenNames[ruin.guard]+" · Clear the guards first");
+  const scouting = u.kind === "d" && ruin;
+  if (scouting) [x,y] = ruin.pos;
   const entrance = entranceAt(x, y);
   if (entrance) [x, y] = entrance.pos;
   if(u.kind==="·"){
@@ -334,7 +340,13 @@ function send(x, y, queue = false) {
   const interact = ownSite || inSight(x, y);
   const attackers = interact && building?.side && u.kind !== "c"
     ? new Map(state.units.filter(v => group.includes(v.id)).map(v => [v.id, v.order])) : null;
-  const count = interact ? sim.issue(x, y) : sim.explore(x, y);
+  // Stop a lone scout in front of the chest. On obstructed approaches the
+  // original target is still reachable. A move here must not start a siege.
+  const atSteps = scouting && group.length === 1 && sim.explore(x+14, y+33);
+  const count = atSteps || (interact ? sim.issue(x, y) : sim.explore(x, y));
+  if (!count && state.info.seasonalFord && state.info.outlook?.event === "Flood"
+      && state.info.outlook.phase === "Active" && sim.closed_ford(x, y))
+    return hint("North ford closed · Choose the south ford");
   if (!count) {
     hint(
       u.kind === "c"

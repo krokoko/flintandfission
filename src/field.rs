@@ -2,7 +2,7 @@
 use super::map::FORDS;
 use super::{
     Game,
-    navigation::{Block, Paths, blocks},
+    navigation::{Paths, blocks},
 };
 use crate::{combat, epochs, medicine, vehicles};
 use std::collections::VecDeque;
@@ -255,30 +255,19 @@ impl Game {
     }
     pub(super) fn paths(&self, side: usize) -> Paths {
         let mut result = blocks(
-            self.map.river,
+            &self.map,
             &self
                 .sites
                 .iter()
                 .filter(|b| {
-                    !KEEPS.contains(&b.pos) && !(b.kind == '3' && b.side == side && b.ready())
+                    !(self.map.river.is_some() && self.map.camps.contains(&b.pos))
+                        && !(b.kind == '3' && b.side == side && b.ready())
                 })
                 .map(|b| b.pos)
                 .collect::<Vec<_>>(),
         );
-        result.blocks.extend_from_slice(&self.map.sea);
-        result
-            .blocks
-            .extend(self.map.mountains.iter().copied().map(Block::lake));
-        result
-            .blocks
-            .extend(self.map.lakes.iter().copied().map(Block::lake));
-        result
-            .blocks
-            .extend(self.map.groves.iter().copied().map(Block::grove));
-        result
-            .blocks
-            .extend(self.map.regions.iter().filter_map(|r| r.cliff()));
         result.span = self.open_span();
+        result.north_closed = self.north_closed();
         result
     }
     fn clicked_deck(&self, p: Point) -> Option<usize> {
@@ -299,6 +288,9 @@ impl Game {
             return 0;
         }
         if let Some(lane) = self.clicked_deck(p) {
+            if lane == 0 && self.north_closed() {
+                return 0;
+            }
             let paths = self.paths(s);
             let mut moved = 0;
             for w in &mut self.workers {
@@ -422,7 +414,7 @@ impl Game {
             .min_by(|a, b| a.pos.distance(p).total_cmp(&b.pos.distance(p)))
             .map(|b| b.pos);
         let p = building.unwrap_or(p);
-        let camp = self.map.river.map(|r| r.camps[1]);
+        let camp = self.map.river.and_then(|_| self.map.camps.get(1).copied());
         let attack = interact
             && (building.is_some()
                 || camp.is_some_and(|c| {
@@ -493,9 +485,22 @@ impl Game {
                 site.works.rally = None;
             }
         }
+        self.replan_routes(&paths, |_| true);
+    }
+
+    pub(super) fn divert_north_approaches(&mut self) {
+        let paths: Vec<_> = (0..self.nations.len()).map(|s| self.paths(s)).collect();
+        let midpoint = bridge(0)[1];
+        self.replan_routes(&paths, |walk| {
+            walk.pos.land() && walk.route.contains(&midpoint)
+        });
+    }
+
+    fn replan_routes(&mut self, paths: &[Paths], affected: impl Fn(&Walker) -> bool) {
         for unit in &mut self.units {
             if !vehicles::vehicle(unit.kind)
                 && let Some(&target) = unit.walk.route.back()
+                && affected(&unit.walk)
             {
                 let chosen = unit
                     .walk
@@ -519,6 +524,7 @@ impl Game {
         }
         for worker in &mut self.workers {
             if let Some(&target) = worker.walk.route.back()
+                && affected(&worker.walk)
                 && worker
                     .walk
                     .plan(target, None, &paths[worker.side])
@@ -590,6 +596,9 @@ impl Game {
             return true;
         }
         let deck = self.clicked_deck(p);
+        if deck == Some(0) && obstacles.north_closed {
+            return false;
+        }
         if !self.map.land(p) && (self.size != 0 || deck.is_none()) {
             return false;
         }
@@ -606,7 +615,10 @@ impl Game {
             unit.service.orders = Default::default();
             return true;
         }
-        let siege = interact && self.map.river.is_some() && p.distance(KEEPS[1]) < 92.;
+        let siege = interact
+            && self.map.river.is_some()
+            && self.map.camps.len() > 1
+            && p.distance(KEEPS[1]) < 92.;
         let target = if let Some(lane) = deck {
             // Clicking a bridge sends the squad to the opposite bridgehead.
             let destination = match unit.walk.pos.bank() {

@@ -3,6 +3,33 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 
+// Exercise the vacant rival camp in practice, without advancing the live match.
+function auditRuin() {
+  const trial = new WebAssembly.Instance(engine).exports;
+  trial.restart(320, 0, 0, 0);
+  trial.enable_scouting();
+  const before = snapshotOf(trial);
+  const fog = new Exploration(before.bounds);
+  const hidden = fog.observe(before).info.ruin === undefined;
+  const pos = JSON.parse(output(trial, trial.save())).frontier.ruin;
+  if (!trial.act("d".charCodeAt(0), before.sites[0].id)) throw Error("Scout training failed");
+  for (let i = 0; i < 4; i++) trial.command(0);
+  const scout = snapshotOf(trial).units.find(u => u.kind === "d");
+  function visit(x, y, seconds) {
+    input(trial, JSON.stringify([scout.id]));
+    if (!trial.issue(x, y)) throw Error("Scout could not reach destination");
+    for (let i = 0; i < seconds; i++) trial.command(0);
+    return snapshotOf(trial);
+  }
+  const sighting = fog.observe(visit(pos[0], pos[1] - 95, 52));
+  const away = fog.observe(visit(470, 170, 45));
+  const restored = new Exploration(before.bounds, fog.save());
+  const report = restored.reports.get("ruin")?.name;
+  const claimed = restored.observe(visit(...pos, 45));
+  return [hidden, sighting.info.ruin?.coin, !away.info.ruin, report,
+    claimed.info.ruin?.claimed?.[0], claimed.stocks[4], restored.reports.has("ruin")];
+}
+
 // Use isolated simulations so inspecting later catalogs cannot advance the match.
 function auditResearchTabs() {
   const game = JSON.parse(output(sim, sim.save()));
@@ -217,15 +244,25 @@ async function check() {
     await page.setViewportSize({width:1280,height:720});
     assert.ok(await page.isVisible("#buildLabel"));
     assert.match(await page.innerText("#buildLabel"), /^Version [^ ]+ · Build [0-9]+ · .+/);
-    assert.ok(await page.evaluate(() => languageRows.every((row) => row.length === 6 && row.every(Boolean))));
+    assert.ok(await page.evaluate(() => languageRows.every((row) => row.length === 7 && row.every(Boolean))));
     for (const [code, label] of [
       ["es", "Nueva partida"],
       ["zh", "新游戏"],
       ["hi", "नया खेल"],
       ["fr", "Nouvelle partie"],
+      ["ja", "新しいゲーム"],
       ["ar", "لعبة جديدة"],
     ]) {
       await page.selectOption("#language", code);
+      if (code === "ja") {
+        assert.equal(await page.textContent("#matchWeather option:first-child"), "天候が変化");
+        assert.match(await page.textContent("#matchWeatherHelp"), /気象イベント/);
+        assert.deepEqual(await page.evaluate(() => [
+          translated("Energy production +1/s · Demand 0.5/s"),
+          translated("Fission Reactor · 1 energy/s"),
+          translated("Flood · in 40s"),
+        ]), ["発電状況 +1/秒 · 電力需要 0.5/秒", "核分裂炉 · 1 電力/秒", "洪水 · あと40秒で発生"]);
+      }
       assert.equal(await page.innerText("#new"), label);
       assert.equal(await page.evaluate(() => document.documentElement.dir), code === "ar" ? "rtl" : "ltr");
       await page.click("#new");
@@ -885,12 +922,13 @@ async function check() {
       return [
         state.age,
         state.time,
+        JSON.parse(output(sim,sim.save())).frontier == null,
         $("overlay").hidden,
         saveMatch(),
         slots().find((s) => s.id === session.id)?.record.version,
       ];
     }, require("./legacy-v2.json"));
-    assert.deepEqual(imported, ["Prehistoric Age", 26, true, true, 34]);
+    assert.deepEqual(imported, ["Prehistoric Age", 26, true, true, true, 35]);
     await page.evaluate(() => {
       $("visibility").value = "full";
       $("mapSize").value = "0";
@@ -1276,6 +1314,10 @@ async function check() {
     assert.match(await tip.innerText(), /Cooperative.*5.*pollution/s);
     await page.hover("#info-0");
     assert.match(await tip.innerText(), /Foundry.*6s → 3s.*pollution/s);
+    // Advance the retrofit only through ticks() while inspecting its queued Engineer.
+    await page.evaluate(() => {
+      window.addEventListener("click", () => { started = false; }, { once: true });
+    });
     await page.click("#order-0");
     assert.ok(await tip.isHidden());
     await ticks(3);
@@ -1292,6 +1334,7 @@ async function check() {
     );
     await ticks(6);
     assert.equal((await workshop()).name, "Foundry");
+    await page.evaluate(() => { started = true; });
     assert.ok(await page.isHidden("#orders progress"));
     assert.equal(await page.evaluate(() => selected), labId);
     await ticks(3);
@@ -1971,6 +2014,8 @@ async function check() {
     await page.click("#new");
     await page.selectOption("#visibility", "explore");
     await page.selectOption("#mapSize", "0");
+    // The northern house plot and the walk to the ford must be unguarded.
+    await page.fill("#mapSeed", "43");
     await page.click("#replace");
     // A returning Citizen can start construction from memory, even after restoring the grid.
     const construction = await page.evaluate(() => {
@@ -2271,6 +2316,8 @@ async function check() {
     await page.selectOption("#mapSize", "0");
     await page.selectOption("#visibility", "full");
     await page.selectOption("#startingAge", "10");
+    // Seed 150 puts a treasury inside this dock's footprint.
+    await page.fill("#mapSeed", "42");
     await page.click("#replace");
     await page.click("#fit");
     for (const [building, tab, x, y, first, second] of [
@@ -2399,6 +2446,9 @@ async function check() {
     await page.selectOption("#visibility", "explore");
     await page.fill("#mapSeed", "3");
     await page.click("#replace");
+    assert.deepEqual(await page.evaluate(auditRuin), [
+      true, 24, true, "Abandoned Treasury · Send a Canine Scout · 24 coins", 0, 24, false,
+    ]);
     const firstFront = (await snapshot()).info.weather;
     await ticks(61);
     const current = (await snapshot()).info.weather;
@@ -2481,6 +2531,7 @@ async function check() {
     await ticks(1);
     await page.waitForSelector("#outlook");
     assert.match(await page.innerText("#eventTitle"), /Flood.*40s/);
+    assert.match(await page.innerText("#eventDetail"), /North ford closes for 30s/);
     const beforePreparation = (await snapshot()).timber;
     await page.click("#locateEvent");
     await page.click("#prepareEvent");
@@ -2505,8 +2556,10 @@ async function check() {
         scene(0);
       }, second);
     await eventBoundary(130);
+    assert.equal(await page.evaluate(() => sim.closed_ford(720, 80)), 1);
     assert.equal((await snapshot()).info.outlook.phase, "Active");
     await eventBoundary(160);
+    assert.equal(await page.evaluate(() => sim.closed_ford(720, 80)), 0);
     assert.equal((await snapshot()).info.outlook.phase, "Recovery");
     await eventBoundary(180);
     assert.equal((await snapshot()).info.outlook, null);
@@ -2712,11 +2765,13 @@ async function check() {
     assert.equal(await page.textContent("#ledgerButton"), "Economy");
     await page.click("#powerButton");
     assert.equal(await page.innerText("#powerRate"), "1/s");
+    assert.match(await page.innerText("#powerStorage"), /[0-9]+ \/ [0-9]+/);
     assert.match(await page.innerText("#powerSources"), /Fission.*1 energy\/s/i);
     await page.click("#studyButton");
     assert.ok(await page.isHidden("#powerPanel"));
     await page.click("#ledgerButton");
-    assert.match(await page.innerText("#gridReport"), /[1-9]\d* stored · \+1 per second/);
+    assert.equal(await page.locator("#ledger #gridReport").count(), 0);
+    assert.ok(await page.isHidden("#powerPanel"));
     await page.click("#ledgerButton");
     await page.click("#eraButton");
     await page.locator("#periods button").nth(10).click();

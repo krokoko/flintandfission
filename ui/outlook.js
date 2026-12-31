@@ -62,6 +62,12 @@ function showOutlook(e) {
   else if (!warning && ready) details = benefit + " · Prepared";
   if (ready && (warning || (["Forest", "Meteorite"].includes(e.event) && !recovering)))
     details += " · " + (warning ? "Prepared: " : "Received: ") + benefit;
+  if (state.info.seasonalFord && e.event === "Flood") {
+    details = recovering ? "North ford reopened" :
+      (warning ? "North ford closes for 30s. Move out of the blue zone or cross south."
+        : "North ford closed. Cross south or wait for the water to recede.") +
+      (ready ? " · Planks prevent slowdown" : " · Ground speed −35%");
+  }
   for (const [id, text] of [
     ["eventTitle", title + " · " + stage + e.remaining + "s" + (warning ? "" : " left")],
     ["eventDetail", details],
@@ -296,4 +302,51 @@ function eventSurface(e) {
     }
   }
   c.restore();
+}
+
+function drawFrontier(ctx, miniature) {
+  const {seasonalFord, outlook} = state.info;
+  const k = miniature ? mini.width / W : scale;
+  ctx.save();
+  if (seasonalFord && outlook?.event === "Flood" && outlook.phase !== "Recovery") {
+    const active = outlook.phase === "Active";
+    const [x, y] = atlas.river.decks[0][1];
+    const size = (miniature ? 4 : 10) / k;
+    ctx.strokeStyle = active ? "#ff795d" : "#ffdb70";
+    ctx.lineWidth = (miniature ? 2 : 4) / k;
+    ctx.beginPath();
+    ctx.moveTo(x-size,y-size);
+    ctx.lineTo(x+size,y+size);
+    ctx.moveTo(x-size,y+size);
+    ctx.lineTo(x+size,y-size);
+    ctx.stroke();
+    if (!miniature && scale > .38)
+      label(x, y-30/k, active ? "Ford closed" : "Flood warning", ctx.strokeStyle);
+  }
+  for (const ruin of visibleRuins(state.info)) {
+    if(restoredFortress(ruin)) continue;
+    ctx.save();
+    const [x,y] = ruin.pos;
+    const gold = ruin.claimed ? "#b1b1a1" : ruin.guard ? "#ff8765" : "#ffdc77";
+    if (miniature) {
+      ctx.translate(x,y);
+      ctx.rotate(Math.PI/4);
+      ctx.fillStyle = gold;
+      ctx.fillRect(-3/k,-3/k,6/k,6/k);
+      ctx.strokeStyle = "#282219";
+      ctx.lineWidth = 1/k;
+      ctx.strokeRect(-3/k,-3/k,6/k,6/k);
+    } else {
+      ctx.translate(x,y);
+      if (!renderer && Math.abs(cx-x)*scale<innerWidth/2+80*scale && Math.abs(cy-y)*scale<innerHeight/2+80*scale) paintRuin(ctx, ruin);
+      if ((hover && overRuin(ruin, ...pointer)) ||
+          (scale > .65 && selected && inspect()?.kind === "d" && Math.hypot(x-inspect().x,y-inspect().y)<250)) {
+        const height = renderer ? .79*relief(x,y) : 0;
+        label(0, -62-height-43/k, ruinDetails(ruin)[0]+(ruin.guard?" · Guarded":""), gold);
+        label(0, -62-height-14/k, ruinCaption(ruin), gold);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
 }

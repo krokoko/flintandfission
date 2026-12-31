@@ -255,9 +255,111 @@ impl Game {
             if !self.units[i].walk.route.is_empty() {
                 continue;
             }
+            if let Some(pos) = self
+                .ruins()
+                .iter()
+                .filter(|s| s.clear() && sight.sees(s.ruin))
+                .map(|s| s.ruin)
+                .filter(|p| self.units[i].walk.pos.distance(*p) <= 160.)
+                .min_by_key(|p| self.units[i].walk.pos.distance(*p) as u32)
+                && let Some(lane) = {
+                    let paths = self.paths(side);
+                    self.units[i].walk.plan(pos, None, &paths)
+                }
+            {
+                self.units[i].lane = lane;
+                self.units[i].walk.order = self.orders.issue();
+                continue;
+            }
             self.dispatch_scout(side, i);
         }
         Some(sight)
+    }
+
+    // Spend at most three idle fighters on a local expedition. Orders to
+    // defend the town take priority. Use the same visibility as the scout.
+    pub(super) fn contest_ruin(&mut self, side: usize, sight: Option<&Sight>) {
+        if !matches!(self.frontier, Some(frontier::Frontier::Fields { .. })) {
+            return;
+        }
+        let seen = |p| sight.is_none_or(|s| s.sees(p));
+        let candidates = self
+            .units
+            .iter()
+            .enumerate()
+            .filter(|(_, u)| u.kind == 'd' && u.side == side)
+            .flat_map(|(i, u)| {
+                self.ruins()
+                    .iter()
+                    .filter(|s| s.claimed.is_none() && seen(s.ruin))
+                    .filter(|s| s.clear() || s.guards.iter().any(|w| w.hp > 0 && seen(w.pos)))
+                    .map(move |s| (i, s, u.walk.pos.distance(s.ruin)))
+            })
+            .filter(|(_, _, d)| sight.is_none() || *d < 390.);
+        let Some((mut index, site, distance)) = candidates.clone().min_by_key(|c| c.2 as u32)
+        else {
+            return;
+        };
+        let paths = self.paths(side);
+        let pos = site.ruin;
+        let mut dest = pos;
+        if let Some(guard) = site.guards.iter().find(|w| w.hp > 0 && seen(w.pos)) {
+            let open = candidates
+                .filter(|(_, s, _)| s.clear())
+                .min_by_key(|c| c.2 as u32)
+                .map(|(i, s, _)| (i, s.ruin));
+            let (target, goal) = (guard.id, guard.pos);
+            let mut escort: Vec<_> = self
+                .units
+                .iter()
+                .enumerate()
+                .filter(|(_, u)| {
+                    u.side == side
+                        && epochs::can_focus(u.kind)
+                        && !vehicles::vehicle(u.kind)
+                        && u.walk.route.is_empty()
+                        && u.service.orders.mode.is_none()
+                        && u.walk.pos.distance(pos) < 650.
+                        && self.drilling(u.id).is_none()
+                })
+                .map(|(i, u)| (u.walk.pos.distance(pos) as u32, i))
+                .collect();
+            // A single expedition is enough. Repeated decisions must not
+            // drain the defending army while the first group is en route.
+            let assigned = self
+                .units
+                .iter()
+                .any(|u| u.side == side && u.service.orders.follow == Some(target));
+            dest = self.map.camps[side];
+            if !assigned && escort.len() >= 3 {
+                escort.sort_unstable();
+                for &(_, i) in escort.iter().take(3) {
+                    let unit = &mut self.units[i];
+                    if let Some(lane) = unit.walk.plan(goal, None, &paths) {
+                        unit.lane = lane;
+                        unit.walk.order = self.orders.issue();
+                        unit.service.orders = tactics::Orders {
+                            mode: Some('a'),
+                            follow: Some(target),
+                            ..Default::default()
+                        };
+                    }
+                }
+            } else if let Some((scout, prize)) = open {
+                index = scout;
+                dest = prize;
+            }
+            if dest == self.map.camps[side] && distance > 195. {
+                return;
+            }
+        }
+        let unit = &mut self.units[index];
+        if unit.walk.route.back() != Some(&dest)
+            && let Some(lane) = unit.walk.plan(dest, None, &paths)
+        {
+            unit.lane = lane;
+            unit.walk.order = self.orders.issue();
+        }
     }
 
     fn dispatch_scout(&mut self, side: usize, index: usize) {

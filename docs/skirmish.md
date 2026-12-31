@@ -24,7 +24,7 @@ Select **Fullscreen** on the landing page or **⛶** next to Menu during play.
 Press Escape to leave fullscreen. If the browser blocks it, use its own fullscreen command.
 
 The landing page language selector offers English, Spanish, Mandarin Chinese
-(Simplified), Hindi, Modern Standard Arabic and French. The game uses your
+(Simplified), Hindi, Modern Standard Arabic, French and Japanese. The game uses your
 browser’s preferred supported language until you choose one. Preferences stay
 in the browser. Menus, controls and common battle labels work offline.
 Untranslated descriptions and events fall back to English.
@@ -261,7 +261,7 @@ Build 55 keep regional events disabled.
 | Event | Free response and recovery | Prepared effect |
 | --- | --- | --- |
 | Drought | Food loads halve. Switch jobs until berry patches regain up to 75 food. | Water stores prevent the drought penalty. |
-| Flood | Detour around the blue belt until water recedes. | Planks prevent the 35% ground slowdown. |
+| Flood | On Twin Fords, evacuate the blue zone during the 40-second warning. The north ford closes for 30 seconds. Routes divert south. Dry maps skip this event. | Planks prevent the 35% ground slowdown. |
 | Shifting ice | Follow the moving belt east after it passes. | Cleats prevent the 35% ground slowdown. |
 | Forest recovery | Keep old plots open. Timber patches regain up to 100 wood. | Planting adds 24 timber to stores. |
 | Meteorite | Evacuate the 180-unit ring. Impact destroys units, buildings and deposits in the ring once. Return immediately afterward. | Recover 24 ore. The crew cannot shield the area. |
@@ -558,6 +558,26 @@ Outside migration and winter, approaching hunters can startle deer within
 hunters catch up and returns when they leave. Keep the hunting order active.
 Citizens follow moving deer automatically, strike with a spear, dress the
 animal and carry the meat home.
+
+Choose **Ruin density** in New game. Standard places 3 ruins on Twin Fords,
+5 on Small, 8 on Medium and 12 on Large. Sparse halves the number and
+Abundant adds half again, rounding up. None removes both ruins and guards.
+
+Look for gold diamonds on the minimap. Red diamonds mark defended ruins.
+Right-click a guard with fighters to attack it. Once all guards fall,
+right-click the ruin with a Canine Scout. The first scout claims it once
+for its side, regardless of who cleared it. A grey diamond means it is spent.
+
+| Ruin | Possible defenders | Reward |
+| --- | --- | --- |
+| Abandoned Treasury | Bronze scorpion | 24 coins |
+| Ancient Library | Ash archivist | Research runs 20% faster for the rest of the match |
+| Forgotten Fortress | Two undead sentries | A working Tower at half health. Send workers to repair it. |
+| Sacred Sanctuary | Stone colossus | Four extra population slots, up to 12 |
+| Lost Settlement | Two grey wolves | Two citizens join at the ruin and count toward population |
+
+After the first library or third sanctuary, further claims of that type
+pay 24 coins instead. The guards stay near their posts, even in practice.
 
 The autumn migration covers up to 96 map units. Early in winter, wolves can
 drive an unprotected herd up to 36 units back toward its spring ground.

@@ -13,14 +13,15 @@ $("powerButton").onclick = () => togglePower($("powerPanel").hidden);
 $("powerClose").onclick = () => togglePower(false);
 
 function updatePower(g) {
-  const button = $("powerButton"), report = $("gridReport");
-  button.hidden = report.hidden = !g;
+  const button = $("powerButton");
+  button.hidden = !g;
   if (!g) {
     if (!$("powerPanel").hidden) togglePower(false);
     return;
   }
   $("energyStock").textContent = "⚡ " + powerUnits(g.stock);
   button.title = "Energy production +" + powerUnits(g.rate) + "/s · Demand " + powerUnits(g.demand) + "/s";
+  if ($("powerPanel").hidden) return;
   const deficit = g.demand - g.rate;
   const status =
     g.used < g.demand
@@ -30,13 +31,6 @@ function updatePower(g) {
         : g.stock >= g.capacity * 100
           ? "Storage full"
           : "Grid stable";
-  report.textContent = [
-    "Energy · " + powerUnits(g.stock) + " stored · +" + powerUnits(g.rate) + " per second",
-    "Capacity " + g.capacity + " · Demand " + powerUnits(g.demand) + "/s · Used " + powerUnits(g.used) + "/s",
-    (g.day ? "Day" : "Night") + " · In 30s +" + powerUnits(g.forecast) + "/s · " + status,
-    "Teal lines carry power · Red rings need a link",
-  ].join("\n");
-  if ($("powerPanel").hidden) return;
   $("powerRate").textContent = powerUnits(g.rate) + "/s";
   $("powerDemand").textContent = powerUnits(g.demand) + "/s";
   $("powerUsed").textContent = powerUnits(g.used) + "/s";
@@ -110,7 +104,7 @@ function drawPowerGrid() {
     !g ||
     placing === "¶" ||
     b?.kind === "¶" ||
-    ($("ledger").hidden && $("powerPanel").hidden && !atlas.electric[placing] && (!b?.site || b.side || !atlas.electric[b.kind]))
+    ($("powerPanel").hidden && !atlas.electric[placing] && (!b?.site || b.side || !atlas.electric[b.kind]))
   )
     return;
   const sites = new Map(

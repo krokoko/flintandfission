@@ -63,6 +63,7 @@ impl Block {
 pub(crate) struct Paths {
     pub blocks: Vec<Block>,
     pub span: Option<usize>,
+    pub north_closed: bool,
 }
 impl std::ops::Deref for Paths {
     type Target = [Block];
@@ -70,16 +71,26 @@ impl std::ops::Deref for Paths {
         &self.blocks
     }
 }
-pub(crate) fn blocks(river: Option<&crate::map::River>, plots: &[Point]) -> Paths {
+pub(crate) fn blocks(map: &crate::map::Battlefield, plots: &[Point]) -> Paths {
     let mut blocks = Vec::new();
-    if let Some(r) = river {
-        blocks.extend(r.camps.map(|p| Block(p, 74., 40.)));
+    if let Some(r) = map.river {
+        // Practice uses the same river geometry with just one settlement.
+        blocks.extend(map.camps.iter().map(|&p| Block(p, 74., 40.)));
         for (bank, offset) in r.banks.into_iter().zip([-28., 28.]) {
             blocks.push(Block(Point(bank + offset, r.center().1), 28., 72.));
         }
     }
     blocks.extend(plots.iter().map(|&p| Block::farm(p)));
-    Paths { blocks, span: None }
+    blocks.extend_from_slice(&map.sea);
+    blocks.extend(map.mountains.iter().copied().map(Block::lake));
+    blocks.extend(map.lakes.iter().copied().map(Block::lake));
+    blocks.extend(map.groves.iter().copied().map(Block::grove));
+    blocks.extend(map.regions.iter().filter_map(|r| r.cliff()));
+    Paths {
+        blocks,
+        span: None,
+        north_closed: false,
+    }
 }
 
 fn detour(from: Point, to: Point, blocks: &[Block]) -> Option<Vec<Point>> {
@@ -142,6 +153,9 @@ impl Walker {
         preferred: Option<usize>,
         blocks: &Paths,
     ) -> Option<usize> {
+        // A column committed to the deck can finish. New approaches,
+        // including commanders with a preferred lane, must use an open ford.
+        let preferred = preferred.filter(|&l| l != 0 || !blocks.north_closed);
         if preferred.is_some() || !self.pos.land() || self.pos.bank() == target.bank() {
             return self.plan_via(target, preferred, blocks);
         }
@@ -166,6 +180,7 @@ impl Walker {
         lanes
             .into_iter()
             .flatten()
+            .filter(|&lane| lane != 0 || !blocks.north_closed)
             .find_map(|lane| self.plan_via(target, Some(lane), blocks))
     }
 
@@ -197,7 +212,10 @@ mod tests {
     use super::*;
     #[test]
     fn route_avoids_farm_and_preserves_previous_target_on_failure() {
-        let obstacles = blocks(Some(&crate::map::FORDS), &[Point(400., 330.)]);
+        let obstacles = blocks(
+            &crate::map::Battlefield::generate(None),
+            &[Point(400., 330.)],
+        );
         let mut w = Walker::new(Point(320., 330.));
         assert!(w.plan(Point(480., 330.), None, &obstacles).is_some());
         let path = w.route.clone();
@@ -216,12 +234,12 @@ mod tests {
         for side in [0, 2] {
             let mut w = Walker::new(Point(if side == 0 { 440. } else { 1000. }, bridge(0)[0].1));
             let target = Point(1440. - w.pos.0, w.pos.1);
-            let blocked = blocks(Some(&crate::map::FORDS), &[bridge(0)[side]]);
+            let blocked = blocks(&crate::map::Battlefield::generate(None), &[bridge(0)[side]]);
             assert_eq!(w.plan(target, Some(0), &blocked), None);
             assert_eq!(w.plan(target, None, &blocked), Some(1));
             let saved = w.route.clone();
             let mut both = blocks(
-                Some(&crate::map::FORDS),
+                &crate::map::Battlefield::generate(None),
                 &[bridge(0)[side], bridge(1)[side]],
             );
             assert_eq!(w.plan(target, None, &both), None);

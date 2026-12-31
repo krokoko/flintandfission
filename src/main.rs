@@ -80,7 +80,9 @@ fn draw(game: &Game, paused: bool) {
 
 fn new_game() -> Game {
     let seed = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-    Game::new(seed.as_nanos() as u64)
+    let mut game = Game::new(seed.as_nanos() as u64);
+    game.set_ruin_density(2);
+    game
 }
 
 #[cfg(feature = "balance")]

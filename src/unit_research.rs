@@ -293,9 +293,11 @@ impl Game {
         true
     }
     pub(super) fn advance_programs(&mut self) {
-        for n in &mut self.nations {
+        for side in 0..self.nations.len() {
+            let progress = self.study_progress(side);
+            let n = &mut self.nations[side];
             if let Some(p) = &mut n.program.project {
-                p.remaining -= 1;
+                p.remaining = p.remaining.saturating_sub(progress);
                 if p.remaining == 0 {
                     *n.program.levels.entry(p.kind).or_insert(1) += 1;
                     n.program.project = None;

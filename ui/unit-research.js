@@ -267,7 +267,7 @@ function drawLibrary() {
   if (p) {
     const topic = [...sheet.crafts, ...sheet.subsistence, sheet.energy, ...sheet.choices].find((t) => t.kind === p.kind);
     const refund = state.sites.find((b) => b.id === p.center)?.actions.find((a) => a.cancel);
-    $("projectText").textContent = topic.name + " · " + (p.remaining / 10).toFixed(1) + "s left";
+    $("projectText").textContent = topic.name + " · " + researchSeconds(p.remaining).toFixed(1) + "s left";
     $("projectBar").max = topic.steps;
     $("projectBar").value = topic.steps - p.remaining;
     $("stopStudy").disabled = paused || !!state.result || !refund;
@@ -371,7 +371,7 @@ function studyDetails() {
     ? ""
     : t.price
       ? t.price + " · Instant"
-      : t.cost[0] + " food · " + t.cost[1] + " timber · " + t.steps / 10 + "s";
+      : t.cost[0] + " food · " + t.cost[1] + " timber · " + researchSeconds(t.steps) + "s";
   const btn = $("fundStudy");
   const reason = tree && t.firstAge>state.ages[0] ? atlas.ages[t.firstAge].name : t.complete
     ? "Completed"

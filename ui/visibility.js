@@ -130,6 +130,16 @@ class Exploration {
         const id = "deposit-" + node.id;
         this.reports.set(id, { id, x, y, name, resource: true, time: g.time });
       }
+    // Remember the last observation, never a rival's subsequent claim in fog.
+    for (const ruin of visibleRuins(g.info)) {
+      const [x,y]=ruin.pos;
+      const id=g.info.ruins ? "ruin-"+x+"-"+y : "ruin";
+      if (ruin.claimed?.[0]===0 || restoredFortress(ruin)) this.reports.delete(id);
+      else if (this.visible(x,y)) {
+        const name=ruinDetails(ruin)[0]+" · "+ruinCaption(ruin);
+        this.reports.set(id,{id,x,y,name,time:g.time});
+      }
+    }
     const project = g.pontoon.project;
     const hiddenDeck = project?.side && !atlas.river.decks[project.lane].some(([x, y]) => this.visible(x, y));
     const contacts = (units) => units.filter(known).map((u) => (u.side ? { ...u, route: [] } : u));

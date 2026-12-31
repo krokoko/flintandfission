@@ -151,6 +151,7 @@ function applyScenario(text) {
   try { data=JSON.parse(text); } catch { throw Error("Paste a complete Flint & Fission scenario."); }
   if ((data?.flintAndFission ?? data?.riverbound) !== 1) throw Error("Unsupported Flint & Fission scenario version.");
   const {setup,seed,forces} = data, fields = scenarioFields();
+  if (setup && typeof setup==="object" && !("ruinDensity" in setup)) setup.ruinDensity="2";
   if (!Number.isInteger(seed) || seed<0 || seed>4294967295 || forces!=="5 citizens, 1 settlement per side" ||
       !setup || Object.keys(setup).length!==fields.length ||
       fields.some(f=>f.type==="checkbox" ? typeof setup[f.id]!=="boolean" :
@@ -188,8 +189,9 @@ $("useScenario").onclick = () => {
 // Keep help outside the scrolling form so even the last row has room.
 function setupSettingHelp() {
   const help = {
-    opponents: "Choose how many computer players to face. Pick 0 to practice without attacks, a time limit or a victory goal.",
+    opponents: "Choose how many computer players to face. Pick 0 to practice without rival towns, a time limit or a victory goal.",
     mapSize: "Larger maps take longer to cross. Twin Fords is a fixed river map with two crossings. Choose Small, Medium or Large to customize the terrain.",
+    ruinDensity: "Standard places 3 ruins on Twin Fords, 5 on Small, 8 on Medium and 12 on Large. Sparse halves that number. Abundant adds half again. Round up each time. Some ruins have guards, even in practice.",
     matchWeather: "With Dynamic fronts, fog can roll in and hide approaching troops. Choose Clear skies to turn off weather events.",
     visibility: "On an unexplored map, send scouts to see what lies beyond your town. Fully revealed lets you see the whole map from the start.",
     tradition: "Choose a tradition to give each side a specialty and unlock permanent choices in the Iron, Feudal and Steam ages. Choose Shared rules to play without specialties or milestones.",
@@ -217,6 +219,10 @@ function setupSettingHelp() {
     plateaus: "High ground lets troops see farther. Guard the ramps to block the way up.",
     caves: "Survey both entrances to open a shortcut through the cave.",
   };
+  for (const [id, message] of Object.entries(help)) {
+    japaneseLabels[message] = japaneseHelp[id];
+    if (languagePicker.value === "ja") dictionary.set(message, japaneseHelp[id]);
+  }
   let current, anchor, anchorTop;
   function hide() {
     if (current) current.hidden = true;

@@ -23,11 +23,20 @@ let sim,
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const active = () => started && !paused && !state.result;
 const time = (t) => String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
-function read() {
+function read(resuming = false) {
   const snapshot = snapshotOf(sim);
   const observed = vision ? vision.observe(snapshot) : snapshot;
   riverMusic.observe(state, observed, sim.finished_studies(), sim.finished_queues());
   observeBattle(state, observed);
+  if (!resuming && state && observed.mapSeed===state.mapSeed) {
+    const previous=visibleRuins(state.info);
+    const awards=visibleRuins(observed.info).filter(r=>r.claimed?.[0]===0 &&
+      !previous.some(s=>String(s.pos)===String(r.pos) && s.claimed));
+    const cleared=visibleRuins(observed.info).find(r=>!r.guard && !r.claimed &&
+      previous.some(s=>s.guard && String(s.pos)===String(r.pos)));
+    if(cleared) hint(ruinDetails(cleared)[0]+" · Guards defeated · Send a Canine Scout");
+    if(awards.length) hint(awards.map(r=>ruinDetails(r)[0]+" · "+ruinDetails(r)[2]).join(" / "));
+  }
   state = observed;
   [leftEdge, topEdge, W, H] = state.bounds;
   const rivals = state.hp.filter((hp, i) => hp > 0 && i && state.info.rules?.teams?.[i] !== 0).length;
@@ -1210,6 +1219,8 @@ function scene(t) {
     }
   showOutlook(state.info.outlook);
   drawEventZone(c, false);
+  drawFrontier(c, false);
+  drawWardens(c);
   drawPowerGrid();
   drawRange();
   economy(t);
@@ -1246,6 +1257,12 @@ function drawMinimap() {
     ctx.fillStyle = mineralColors[r.kind] || (r.wood ? "#633820" : "#ffd162");
     ctx.fillRect(x(r.x) - 1, y(r.y) - 1, 3, 3);
   }
+  // On large maps a diamond can fill an entire squad marker. Keep units on top.
+  ctx.save();
+  ctx.scale(sx,sy);
+  ctx.translate(-leftEdge,-topEdge);
+  drawFrontier(ctx,true);
+  ctx.restore();
   ctx.strokeStyle = "#111e28";
   ctx.lineWidth = 2;
   for (const b of state.sites) {

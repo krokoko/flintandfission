@@ -291,8 +291,9 @@ impl Game {
             if self.nations[side].academy.remaining == 0 || !self.attending(side) {
                 continue;
             }
+            let progress = self.study_progress(side);
             let a = &mut self.nations[side].academy;
-            a.remaining -= 1;
+            a.remaining = a.remaining.saturating_sub(progress);
             if a.remaining == 0 {
                 if a.trained {
                     a.blueprint = true

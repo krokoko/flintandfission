@@ -310,8 +310,9 @@ impl Game {
             if self.nations[side].research.stage != Stage::Working || !self.working(side) {
                 continue;
             }
+            let progress = self.study_progress(side);
             let r = &mut self.nations[side].research;
-            r.remaining -= 1;
+            r.remaining = r.remaining.saturating_sub(progress);
             if r.remaining == 0 {
                 r.stage = Stage::Ready;
                 self.release_desk(side);
@@ -341,7 +342,7 @@ impl Game {
         format!(
             "Spring flood · {:?} · {:.1}s · {:?} · refund {:?} · {:?} · Hall {:?}",
             r.stage,
-            r.remaining as f32 / 10.,
+            self.study_ticks(0, r.remaining) as f32 / 10.,
             r.evidence,
             r.refund(),
             r.reveal(),

@@ -80,6 +80,7 @@ pub(super) struct Strike(
 );
 
 pub(super) enum Source<'a> {
+    Warden(&'a frontier::Warden),
     Raider(&'a rift::Raider),
     Building(&'a Site),
     Unit(&'a Squad),
@@ -94,6 +95,18 @@ impl Source<'_> {
         building: bool,
     ) -> (Strike, Option<u32>, char) {
         let (id, k, pos, weapon, launch, credit) = match self {
+            Self::Warden(w) => (
+                w.id,
+                frontier::WARDEN,
+                w.pos,
+                if w.beast == frontier::Beast::Magus {
+                    Plasma
+                } else {
+                    Melee
+                },
+                27,
+                None,
+            ),
             Self::Raider(r) => (
                 r.id,
                 rift::GATE,

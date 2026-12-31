@@ -37,6 +37,7 @@ use engineering::Works;
 mod academy;
 mod facilities;
 mod field;
+mod frontier;
 mod proposal;
 mod relations;
 mod research;
@@ -168,6 +169,8 @@ pub struct Game {
     dynamic_weather: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     prepared: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    frontier: Option<frontier::Frontier>,
     #[serde(skip)]
     map: map::Battlefield,
     difficulty: u8,
@@ -269,6 +272,7 @@ impl Game {
             distributed_starts: size != 0,
             balanced_starts,
             dynamic_weather: false,
+            frontier: Some(frontier::Frontier::new(&map, seed as u32)),
             prepared: None,
             herd_steps: vec![0; (map.organic + 2) / 4],
             stock: (0..map.deposits.len())
@@ -415,6 +419,8 @@ impl Game {
         self.harvest();
         self.fish();
         self.march();
+        self.move_wardens();
+        self.visit_ruin();
         self.pursue_raiders();
         let start_phase = self.phase;
         self.phase = (self.phase + 1) % 10;

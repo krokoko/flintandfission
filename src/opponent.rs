@@ -505,6 +505,21 @@ impl Game {
         };
         let sight = self.scout(side, center);
         let threat = self.danger(side, sight.as_ref());
+        if threat.is_none() {
+            if sight.is_none()
+                && self.time.is_multiple_of(30)
+                && matches!(self.frontier, Some(frontier::Frontier::Fields { .. }))
+                && self.ruins().iter().any(|s| s.clear())
+                && !self.units.iter().any(|u| u.side == side && u.kind == 'd')
+                && self
+                    .sites
+                    .iter()
+                    .any(|b| b.id == center && b.queue.is_empty())
+            {
+                self.act(side, 'd', center);
+            }
+            self.contest_ruin(side, sight.as_ref());
+        }
         self.civic_orders(side, doctrine, threat.is_some());
         if threat.is_none() && self.time.is_multiple_of(2) {
             self.protect_outposts(side, sight.as_ref());

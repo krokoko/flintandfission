@@ -389,7 +389,8 @@ impl Game {
             .iter()
             .filter(|b| b.side == s && b.ready())
             .map(|b| b.housing(self))
-            .sum();
+            .sum::<usize>()
+            + self.sanctuary_housing(s);
         (used, limit)
     }
     pub(super) fn has(&self, s: usize, k: char) -> bool {
@@ -813,6 +814,13 @@ impl Game {
                 r.cliff().is_some_and(|b| b.overlaps_site(p))
                     || (r.kind == regions::Biome::Cave && r.pos.distance(p) < 48.)
             })
+            && self
+                .ruins()
+                .iter()
+                .all(|site| site.restored() || !footprint.overlaps_site(site.ruin))
+            && !self
+                .wardens()
+                .any(|w| footprint.contains(w.home) || footprint.contains(w.pos))
             && !self.map.sea.iter().any(|b| b.overlaps_site(p))
             && !self
                 .map

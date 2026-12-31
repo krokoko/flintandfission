@@ -230,6 +230,20 @@ impl Targets {
                 },
             )
         }
+        for w in g.wardens() {
+            grid.add(
+                4,
+                Target {
+                    armor: 0,
+                    id: w.id,
+                    pos: w.pos,
+                    kind: frontier::WARDEN,
+                    radius: 0.,
+                    priority: 0,
+                    building_range: 0.,
+                },
+            );
+        }
         for r in &g.rift.raiders {
             grid.add(
                 4,
@@ -377,8 +391,8 @@ impl Targets {
     fn mobile(&self, side: usize, id: u32) -> Option<Target> {
         let c = self.cells.values().flatten().find(|c| c.target.id == id)?;
         (c.target.priority < 2
-            && c.owner < 4
-            && hostile(&self.truces, side, c.owner)
+            && (c.owner == 4 && c.target.kind == frontier::WARDEN
+                || c.owner < 4 && hostile(&self.truces, side, c.owner))
             && self.sight.get(side).is_none_or(|s| s.sees(c.target.pos)))
         .then_some(c.target)
     }
@@ -903,6 +917,30 @@ impl Game {
     }
 
     fn attacks(&self, grid: &Targets, mut hit: impl FnMut(Source, Target, i32, Option<Point>)) {
+        for w in self.wardens() {
+            let (_, reach, damage, period, _) = w.beast.stats();
+            if w.charge < period * 10 - 2 {
+                continue;
+            }
+            let targets = || {
+                grid.nearby(4, w.pos).filter(|t| {
+                    t.priority < 2
+                        && !vehicles::air(t.kind)
+                        && !vehicles::ship(t.kind)
+                        && w.home.distance(t.pos) <= 120.
+                        && w.pos.distance(t.pos) <= reach
+                })
+            };
+            let Some(first) = targets().min_by_key(|t| (w.pos.distance(t.pos) as u32, t.id)) else {
+                continue;
+            };
+            hit(Source::Warden(w), first, damage, None);
+            if w.beast == frontier::Beast::Colossus {
+                for t in targets().filter(|t| t.id != first.id) {
+                    hit(Source::Warden(w), t, 2, None);
+                }
+            }
+        }
         for r in &self.rift.raiders {
             if let Some(t) = grid
                 .nearby(4, r.pos)
@@ -1097,6 +1135,18 @@ impl Game {
         self.meteorite_hits(&mut hits);
         self.resolve_orbits(&mut hits);
         let damage = |id: &u32| hits.get(id).copied().unwrap_or_default();
+        if let Some(f) = &mut self.frontier {
+            for w in f.sites_mut().iter_mut().flat_map(|s| &mut s.guards) {
+                w.hp = (w.hp - damage(&w.id)).max(0);
+                if self
+                    .strikes
+                    .iter()
+                    .any(|s| s.2.as_ref().is_some_and(|shot| shot.id == w.id))
+                {
+                    w.charge = 0;
+                }
+            }
+        }
         self.rift.raiders.retain_mut(|r| {
             r.hp -= damage(&r.id);
             r.hp > 0

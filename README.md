@@ -12,6 +12,8 @@ Choose your starting and final epochs, customize the map and face up to three co
 
 Choose a founding tradition in **New game** to unlock charters, landmarks and reforms. Open **Economy** beside **Research** to see your choices and civilization history.
 
+Look for ruins along the river. A gold diamond means your Canine Scout can claim the reward. A red diamond means you’ll need to clear the guards first. Choose **Ruin density** in **New game** to change how many appear.
+
 ## Run locally
 
 Install [mise](https://mise.jdx.dev/) and review [the prerequisites](docs/developer-guide.md#first-build). From the repository root, run the opening check.

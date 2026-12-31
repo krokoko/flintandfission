@@ -50,6 +50,19 @@ pub extern "C" fn restart(
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn ruin_density(value: u8) -> bool {
+    GAME.with_borrow_mut(|g| g.set_ruin_density(value))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn closed_ford(x: f32, y: f32) -> bool {
+    GAME.with_borrow(|g| {
+        g.north_closed()
+            && g.map
+                .river
+                .is_some_and(|r| r.clicked(Point(x, y), g.open_span()) == Some(0))
+    })
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn prepare_event() -> bool {
     GAME.with_borrow_mut(|g| g.prepare_event(0))
 }
@@ -1055,6 +1068,49 @@ fn visible_state(g: &Game, legacy_ice: bool, legacy: bool) -> String {
             .collect();
         if !visits.is_empty() {
             info["care"]["visits"] = json!(visits);
+        }
+    }
+    if let Some(f) = &g.frontier {
+        let sight = (!g.recon.is_empty()).then(|| g.sight(0));
+        let visible = |p| sight.as_ref().is_none_or(|s| s.sees(p));
+        let mut ruins = Vec::new();
+        for site in f
+            .sites()
+            .iter()
+            .filter(|s| visible(s.ruin) || matches!(s.claimed, Some((0, _))))
+        {
+            let mut ruin = json!({"pos":site.ruin.pixel(),"claimed":site.claimed});
+            if let Some(kind) = site.kind {
+                ruin["kind"] = json!(kind);
+            }
+            if matches!(site.kind, None | Some(frontier::Ruin::Treasury))
+                || site.coins.is_some()
+                || (site.claimed.is_none()
+                    && (site.kind == Some(frontier::Ruin::Library)
+                        && g.ruin_count(0, frontier::Ruin::Library) > 0
+                        || site.kind == Some(frontier::Ruin::Sanctuary)
+                            && g.sanctuary_housing(0) >= 12))
+            {
+                ruin["coin"] = json!(frontier::REWARD);
+            }
+            if let Some(w) = site.guards.iter().find(|w| w.hp > 0) {
+                ruin["guard"] = json!(w.beast);
+            }
+            ruins.push(ruin);
+        }
+        if let frontier::Frontier::Fields { density, .. } = f {
+            info["ruinDensity"] = json!(density);
+            info["ruins"] = json!(ruins);
+            info["wardens"]=json!(g.wardens().filter(|w|visible(w.pos)).map(|w|{
+                let [x,y]=w.pos.pixel();
+                let (max,reach,damage,period,_)=w.beast.stats();
+                json!({"id":w.id,"x":x,"y":y,"side":4,"beast":w.beast,"hp":w.hp,"max":max,"heading":w.facing,"moving":w.moving,"charge":w.charge,"reach":reach,"damage":damage,"period":period})
+            }).collect::<Vec<_>>());
+        } else if let Some(ruin) = ruins.pop() {
+            info["ruin"] = ruin;
+        }
+        if g.map.river.is_some() {
+            info["seasonalFord"] = json!(true);
         }
     }
     if g.prepared.is_some() {

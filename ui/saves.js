@@ -1,5 +1,5 @@
 // Every running battle writes its own key. A loaded save forks on first write.
-const saveVersion = 34;
+const saveVersion = 35;
 const supportedSave = (v) => Number.isInteger(v) && v >= 3 && v <= saveVersion;
 const storageKey = "riverbound.matches.v1",
   prefix = "riverbound.v2.";
@@ -40,6 +40,8 @@ function freshSimulation(retry) {
         ? 2
         : 0,
   );
+  const density = retry ? state.info.ruinDensity : +$("ruinDensity").value;
+  if (density != null && !sim.ruin_density(density)) throw Error("Invalid ruin density");
   readAtlas();
   const opening = retry ? session.opening : Number($("startingAge").value);
   if (opening && !sim.start_age(opening)) throw Error("Invalid opening epoch");
@@ -109,6 +111,8 @@ function upgrade(item) {
   const trial = new WebAssembly.Instance(engine).exports;
   trial.restart(record.seed, prior?.difficulty ?? 0, 1, 0); // Legacy saves were always duels.
   const g = JSON.parse(output(trial, trial.save()));
+  // The template was created with today's rules. Keep the original battlefield.
+  delete g.frontier;
   g.time = old.time;
   g.phase = prior?.phase ?? 0;
   g.nations[0].food = old.grain;
@@ -524,7 +528,7 @@ function restore(data) {
     notice = "";
     noticeUntil = activeMs = 0;
     resetCivicPanel();
-    read();
+    read(true);
     restoreWalls(view.walls);
     camera();
     enter(false);

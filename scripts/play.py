@@ -38,7 +38,7 @@ notices = "\n\n".join(Path(f).read_text() for f in ("LICENSE", "THIRD_PARTY_NOTI
 page = page.replace("<!-- license texts -->", escape(notices))
 page = page.replace("GITHUB_MARK", base64.b64encode(Path("site/github.svg").read_bytes()).decode())
 page = page.replace("/* theme */", Path("ui/theme.css").read_text())
-for name in ("languages", "display", "terrain", "weather", "outlook", "geometry", "power", "architecture", "early-architecture", "middle-architecture", "late-architecture", "yards", "actors", "heroes", "cavalry", "vehicles", "renderer", "visibility", "tactics", "orders", "projectiles", "rift", "logistics", "orbit", "cards", "economy", "advisor", "research", "skirmish", "menu", "saves", "atlas", "unit-research", "score", "soundscape", "music", "game"):
+for name in ("languages", "display", "terrain", "weather", "outlook", "geometry", "ruin", "warden-models", "wardens", "power", "architecture", "early-architecture", "middle-architecture", "late-architecture", "yards", "actors", "heroes", "cavalry", "vehicles", "renderer", "visibility", "tactics", "orders", "projectiles", "rift", "logistics", "orbit", "cards", "economy", "advisor", "research", "skirmish", "menu", "saves", "atlas", "unit-research", "score", "soundscape", "music", "game"):
     page = page.replace(f"/* {name} */", Path(f"ui/{name}.js").read_text())
 page = page.replace("/* field recordings */ null", Path("assets/soundscape.json").read_text())
 page = page.replace("/* instrument map */ null", Path("assets/instruments.json").read_text())

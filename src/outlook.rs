@@ -86,6 +86,13 @@ impl Outlook {
 }
 
 impl Game {
+    pub(super) fn north_closed(&self) -> bool {
+        self.frontier.is_some()
+            && self.map.river.is_some()
+            && self
+                .outlook()
+                .is_some_and(|e| e.active() && e.event == Flood)
+    }
     pub(super) fn drought(&self) -> bool {
         self.outlook()
             .is_some_and(|e| e.active() && e.event == Drought)
@@ -160,6 +167,10 @@ impl Game {
         let event = deck[cycle as usize % deck.len()];
         let [left, top, w, h] = self.map.bounds;
         let zone = match event {
+            Flood if self.frontier.is_some() => {
+                let north = self.map.river?.decks[0][1];
+                Some([north.0, north.1 + 35., 260., 115.])
+            }
             Flood => Some([left + w * 0.5, top + h * 0.5, w * 0.5, h * 0.18]),
             Ice => {
                 // The final active tick must reach the eastern boundary before thaw.
@@ -245,15 +256,21 @@ impl Game {
                     if e.event == Ice {
                         return true;
                     }
-                    // The flood spans the map width. A segment can cross it
-                    // even when neither endpoint falls inside the belt.
-                    let Some([_, y, _, h]) = e.zone else {
+                    // Test each segment against the flood rectangle on both
+                    // map axes and the normal to the segment.
+                    let Some([x, y, w, h]) = e.zone else {
                         return false;
                     };
-                    let mut previous = walk.pos.1;
-                    walk.route.iter().any(|p| {
-                        let crosses = previous.min(p.1) <= y + h && previous.max(p.1) >= y - h;
-                        previous = p.1;
+                    let mut previous = walk.pos;
+                    walk.route.iter().any(|&p| {
+                        let Point(a, b) = previous;
+                        let (dx, dy) = (p.0 - a, p.1 - b);
+                        let crosses = a.min(p.0) <= x + w
+                            && a.max(p.0) >= x - w
+                            && b.min(p.1) <= y + h
+                            && b.max(p.1) >= y - h
+                            && ((x - a) * dy - (y - b) * dx).abs() <= w * dy.abs() + h * dx.abs();
+                        previous = p;
                         crosses
                     })
                 };
@@ -285,6 +302,9 @@ impl Game {
                     self.prepare_event(s);
                 }
             }
+        }
+        if t == ONSET && self.north_closed() {
+            self.divert_north_approaches();
         }
         if t == ONSET && e.event == Meteorite {
             // Clear the entire zone before looking for alternate sources.
@@ -520,8 +540,14 @@ mod tests {
         g.advance_outlook();
         assert_eq!(g.prepared, Some(0));
         let w = g.workers.iter_mut().find(|w| w.side == 1).unwrap();
-        w.walk.pos = Point(1000., 0.);
-        w.walk.route.push_back(Point(1000., 640.));
+        w.walk.pos = Point(1100., 0.);
+        w.walk.route.push_back(Point(1100., 640.));
+        g.time += 5;
+        g.advance_outlook();
+        assert_eq!(g.prepared, Some(0));
+        let w = g.workers.iter_mut().find(|w| w.side == 1).unwrap();
+        w.walk.pos = Point(900., 0.);
+        w.walk.route[0] = Point(900., 640.);
         g.time += 5;
         g.advance_outlook();
         assert_eq!(g.prepared, Some(2));
