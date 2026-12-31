@@ -38,6 +38,21 @@ Select **New game** to configure one to three computer opponents. The default
 is a free-for-all. Rivals can raid each other and the last surviving faction wins. The defaults are one opponent, Medium and Normal difficulty on a
 fresh install. **Settings → Gameplay** changes the default difficulty.
 
+Choose a **Founding tradition** to develop a civilization. Shared rules leave
+these choices off. Look for ◆ on **Economy**. Adopt an Iron charter, add a
+Feudal landmark to the founding settlement and choose a Steam reform.
+If you start later, the decisions open in order. **Civilization history**
+records your choices. Retry keeps the founding tradition and clears the rest.
+
+- Twin Fords and coasts offer **Harbor guild** for 60% faster loaded workers.
+  Inland maps offer **Relay house** for 30% faster movement for all workers.
+- On either map choose **Masons’ yard** instead to double construction speed
+  with an active crew, or **Beacon tower** to add 2 armor to non-vehicle
+  fighters within 180 of home.
+- Press **Activate** to spend 12 timber for 25 seconds of the selected effect.
+  Wait 90 seconds between starts. Steam offers 45 seconds of activity,
+  a 55-second interval, or free activation. The change applies to future uses.
+
 Open **Customize rivals** to set each computer’s difficulty, raid pace and
 crest. Leave **Match default** selected to inherit the shared difficulty.
 Relaxed, Normal and Hard begin military recruitment at 56, 49 and 48
@@ -1057,7 +1072,7 @@ starts with empty routes. Saving preserves timers and mission outcomes.
 From Industrial onward select Citizens and open **Power** for generators or
 **Grid** for distribution, storage and powered buildings. Select a finished
 building and press **0** for the next paid upgrade. Engineers speed up work.
-Open **⚡** to inspect production, demand, reserves and the 30-second forecast.
+Select **Energy** in the top bar for output by generator, demand, reserves and the 30-second forecast. **Economy** stays beside **Research** in every epoch.
 
 - Start with a Coal Power Station. It consumes timber and pollutes the water.
   In Motor, put Water Turbines near rivers or Wind Turbines on high ground.
@@ -1066,7 +1081,7 @@ Open **⚡** to inspect production, demand, reserves and the 30-second forecast.
   Each cycle has 160 seconds of daylight and 80 of darkness.
 - In Atomic, build a University and a Research Center, then open **Research → Energy**. Nuclear Fission
   costs 30 food and 20 timber and takes 12 seconds. A Fission Reactor costs
-  100 food and 150 timber under Power or Industry. It produces 1/s, or 2/s
+  100 food and 150 timber under **Power**. It produces 1/s, or 2/s
   after upgrading, and shuts down below 25% health. In Orbital, spend 50
   energy to start Fusion. Upgrade to an Advanced Fusion Complex and keep
   100 energy in reserve to run an Antimatter Reactor.

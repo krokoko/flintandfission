@@ -196,6 +196,11 @@ const { pathToFileURL } = require("node:url");
       target,
     );
     await page.tap("#studyButton");
+    await page.tap("#ledgerButton");
+    assert.ok(await page.isHidden("#studyPanel"));
+    assert.ok(await page.isVisible("#ledger"));
+    await page.tap("#studyButton");
+    assert.ok(await page.isHidden("#ledger"));
     await page.tap("#studyClose");
     await page.setViewportSize({ width: 844, height: 390 });
     await page.tap("#pause");

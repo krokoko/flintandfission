@@ -139,7 +139,6 @@ impl Site {
             && w.walk.pos.distance(self.pos) < 85.
     }
 
-    #[cfg(any(test, target_arch = "wasm32"))]
     pub(super) fn work_crew(&self, g: &Game) -> (usize, bool) {
         let count = g.workers.iter().filter(|w| self.has_builder(w)).count();
         let repairing = self.side == 0
@@ -586,7 +585,12 @@ impl Game {
         assigned
     }
 
+    #[cfg(test)]
     pub(super) fn construct(&mut self) {
+        self.construct_at(self.phase);
+    }
+
+    pub(super) fn construct_at(&mut self, start_phase: u8) {
         let mut next = Vec::new();
         let mut opened = false;
         for b in &mut self.sites {
@@ -613,7 +617,14 @@ impl Game {
                 let speed = [0, 10, 18, 24, 28, 31][crew.min(5)]
                     + (crew.saturating_sub(5) as u32).min(9)
                     + engineers.min(3) * 4;
-                let total = b.works.fraction + self.nations[b.side].crew_speed(crew, speed);
+                let nation = &self.nations[b.side];
+                let rate =
+                    if nation.civic.active(self.time, start_phase) == Some(civic::Hall::Works) {
+                        2
+                    } else {
+                        1
+                    };
+                let total = b.works.fraction + rate * nation.crew_speed(crew, speed);
                 b.work = (b.work + total / 10).min(100);
                 b.works.fraction = total % 10;
             } else if b.works.remaining > 0 {

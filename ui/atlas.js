@@ -119,11 +119,12 @@ function readAtlas() {
   equipHeroes(atlas.heroes);
   const tradition = $("tradition");
   if (tradition.options.length === 1) {
+    atlas.charters.forEach(({name}, i) => $("charterPick").add(new Option(name, i)));
     atlas.heritages.forEach(([name], i) => tradition.add(new Option(name, i)));
     tradition.onchange = () => {
       $("traditionHint").textContent = tradition.value === ""
         ? "All sides start without a special ability."
-        : atlas.heritages[+tradition.value][1] + " Computer players choose by doctrine.";
+        : atlas.heritages[+tradition.value][1] + " Choose a charter in Iron, a landmark in Feudal and a reform in Steam through Economy. Computer players choose by doctrine.";
     };
     tradition.onchange();
   }

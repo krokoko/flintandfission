@@ -95,7 +95,7 @@ fn simulate(args: &[String]) -> Result<(), String> {
         Some((mode, rest))
             if matches!(
                 mode.as_str(),
-                "experiment" | "towers" | "seats" | "traditions"
+                "experiment" | "towers" | "seats" | "traditions" | "civilizations" | "rivals"
             ) =>
         {
             (mode.as_str(), rest)
@@ -117,6 +117,14 @@ fn simulate(args: &[String]) -> Result<(), String> {
         }
         eprintln!("{trial:?}");
         let origin = Instant::now();
+        if matches!(mode, "civilizations" | "rivals") {
+            trial.civilizations(
+                mode == "rivals",
+                || origin.elapsed().as_nanos(),
+                |row| println!("{row}"),
+            )?;
+            continue;
+        }
         if mode == "traditions" {
             for row in trial.traditions(|| origin.elapsed().as_nanos())? {
                 println!("{row}");

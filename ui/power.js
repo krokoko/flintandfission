@@ -1,14 +1,26 @@
 // Rust supplies the tier definitions, local forecast and live relay graph.
 const powerUnits = (hundredths) => String(hundredths / 100);
+function togglePower(open) {
+  $("powerPanel").hidden = !open;
+  $("powerButton").setAttribute("aria-expanded", String(open));
+  if (open) {
+    toggleStudy(false);
+    toggleLedger(false);
+    updatePower(state.info.energy);
+  }
+}
+$("powerButton").onclick = () => togglePower($("powerPanel").hidden);
+$("powerClose").onclick = () => togglePower(false);
+
 function updatePower(g) {
-  const button = $("ledgerButton"),
-    report = $("gridReport");
-  report.hidden = !g;
-  button.textContent = g ? "⚡ " + powerUnits(g.stock) : "Economy";
-  button.title = g
-    ? "Economy · Energy +" + powerUnits(g.rate) + "/s · Demand " + powerUnits(g.demand) + "/s"
-    : "Economy";
-  if (!g) return;
+  const button = $("powerButton"), report = $("gridReport");
+  button.hidden = report.hidden = !g;
+  if (!g) {
+    if (!$("powerPanel").hidden) togglePower(false);
+    return;
+  }
+  $("energyStock").textContent = "⚡ " + powerUnits(g.stock);
+  button.title = "Energy production +" + powerUnits(g.rate) + "/s · Demand " + powerUnits(g.demand) + "/s";
   const deficit = g.demand - g.rate;
   const status =
     g.used < g.demand
@@ -24,6 +36,19 @@ function updatePower(g) {
     (g.day ? "Day" : "Night") + " · In 30s +" + powerUnits(g.forecast) + "/s · " + status,
     "Teal lines carry power · Red rings need a link",
   ].join("\n");
+  if ($("powerPanel").hidden) return;
+  $("powerRate").textContent = powerUnits(g.rate) + "/s";
+  $("powerDemand").textContent = powerUnits(g.demand) + "/s";
+  $("powerUsed").textContent = powerUnits(g.used) + "/s";
+  $("powerStorage").textContent = powerUnits(g.stock) + " / " + g.capacity;
+  $("powerForecast").textContent = powerUnits(g.forecast) + "/s";
+  $("gridStatus").textContent = (g.day ? "Day" : "Night") + " · " + status;
+  const sources = [];
+  for (const site of state.sites) {
+    if (site.side || g.rates[site.id] === undefined) continue;
+    sources.push(site.name + " · " + powerUnits(g.rates[site.id]) + " energy/s");
+  }
+  $("powerSources").textContent = sources.join("\n") || "No generators yet.";
 }
 function powerBenefit(kind, level) {
   const tier = atlas.electric[kind]?.[level];
@@ -85,7 +110,7 @@ function drawPowerGrid() {
     !g ||
     placing === "¶" ||
     b?.kind === "¶" ||
-    ($("ledger").hidden && !atlas.electric[placing] && (!b?.site || b.side || !atlas.electric[b.kind]))
+    ($("ledger").hidden && $("powerPanel").hidden && !atlas.electric[placing] && (!b?.site || b.side || !atlas.electric[b.kind]))
   )
     return;
   const sites = new Map(

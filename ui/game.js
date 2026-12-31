@@ -63,11 +63,12 @@ function reset(retry = false) {
   focus = -1;
   palette = 0;
   selected = 0;
-  $("ledger").hidden = true;
+  toggleLedger(false);
+  togglePower(false);
   $("crewReport").textContent = "One order · Visible deposits within 340";
+  resetCivicPanel();
   $("crewLimit").value = "3";
   $("crewSupply").selectedIndex = 0;
-  $("ledgerButton").setAttribute("aria-expanded", "false");
   recordId = 0;
   group = [];
   placing = false;
@@ -77,7 +78,7 @@ function reset(retry = false) {
   read();
   homeCamera(true);
 }
-const catalogs = ["vhbtmflyIY", "w123457DZ¶", "FGPAX[", "CEHJKN", "OQTVW]@þ", "¡¢£¤þ¥¦", "§¨©ª«¬®µ"];
+const catalogs = ["vhbtmflyIY", "w123457DZ¶", "FGPAX[", "CEHJKN", "OQTVW]@", "¡¢£¤þ¥¦", "§¨©ª«¬®µ"];
 const catalogNames = ["Village", "Engineering", "River", "Guilds", "Industry", "Power", "Grid"];
 let palette = 0;
 function toggleCatalog() {
@@ -400,7 +401,7 @@ function commands() {
           : "Select");
     b.innerHTML =
       "<kbd>" +
-      ((!atlas.electric[key] && !"[]@þ".includes(key) && catalogs.slice(2).join("").includes(key)) ||
+      ((!atlas.electric[key] && !"[]@".includes(key) && catalogs.slice(2).join("").includes(key)) ||
       "DIYZ".includes(key)
         ? "⇧"
         : "") +
@@ -979,7 +980,7 @@ window.onkeyup = (e) => {
 };
 window.addEventListener("blur", stopCamera);
 window.onkeydown = (e) => {
-  if (e.target === $("groupName") || e.target === $("scenario")) return;
+  if ((e.target === $("groupName") && e.key !== "Escape") || e.target === $("scenario")) return;
   if (e.key === "Escape" && document.fullscreenElement) {
     e.preventDefault();
     toggleScreen();
@@ -987,7 +988,10 @@ window.onkeydown = (e) => {
   }
   if (e.target.matches?.("[data-screen],[data-sound]") && ["Enter", " "].includes(e.key)) return;
   if (!inMenu && state?.result) return;
-  if (e.target.closest?.("#studyPanel") && ["Tab", "Enter", " "].includes(e.key)) return;
+  // Keep the camera and unit hotkeys out of native choices and buttons.
+  if (e.target.closest?.("#ledger select, #ledger input") && e.key !== "Escape") return;
+  if (e.target.closest?.("#studyPanel, #ledger, #management, #powerPanel, #powerButton") &&
+      ["Tab", "Enter", " "].includes(e.key)) return;
   if ($("atlas").open || $("riftPanel").open || $("cargoPanel").open) return;
   if (!inMenu && cheatKey(e)) {
     e.preventDefault();
@@ -1008,6 +1012,15 @@ window.onkeydown = (e) => {
       if ($("home").hidden) panel("home");
       else if (!$("resume").hidden) resumeLatest();
     }
+    return;
+  }
+  if (e.key === "Escape" && !$("ledger").hidden) {
+    toggleLedger(false);
+    $("ledgerButton").focus();
+    return;
+  }
+  if (e.key === "Escape" && !$("powerPanel").hidden) {
+    togglePower(false);
     return;
   }
   if (e.key === "Escape" && !$("studyPanel").hidden) {

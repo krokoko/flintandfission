@@ -103,7 +103,10 @@ impl Game {
                 && self.sites.iter().any(|b| {
                     Some(b.id) == t.camp && b.operating() && w.walk.pos.distance(b.pos) <= RADIUS
                 });
-            let pace = weather::Front::movement(front, w.walk.pos)
+            let pace = self.nations[w.side]
+                .civic
+                .pace(self.time, self.phase, w.cargo.is_some())
+                * weather::Front::movement(front, w.walk.pos)
                 * outlook::Outlook::pace(event, w.side, w.walk.pos);
             self.crossings
                 .travel(&mut w.walk, pace * if bonus { 5. } else { 4. });

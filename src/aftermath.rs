@@ -104,7 +104,7 @@ impl Game {
             .map(|(side, n)| {
                 json!({
                     "doctrine":(side != 0).then(|| self.doctrine(side)),
-                    "record":n.record,"age":AGES[n.age],"godmode":n.godmode,
+                    "history":n.history(),"record":n.record,"age":AGES[n.age],"godmode":n.godmode,
                     "stock":economy::GOODS.map(|r|n.balance(r))
                 })
             })

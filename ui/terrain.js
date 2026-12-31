@@ -980,11 +980,11 @@ function hut(side) {
   edifice(mesh, { kind: "h", side }, 1);
   mesh.paint(c);
 }
-function structure(kind, side = 0, level = 0, t = 0, improved = false, id) {
+function structure(kind, side = 0, level = 0, t = 0, improved = false, id, hall) {
   const mesh = new Mesh(),
     age = state?.ages[side] || 0;
   mesh.box(0, 0, -2, 56, 45, 3, masonry[age]);
-  edifice(mesh, { kind, side, level, improved, id, work: 100 }, age, t);
+  edifice(mesh, { kind, side, level, improved, id, hall, work: 100 }, age, t);
   mesh.paint(c);
 }
 function figure(kind, side, phase, job = "", load, rank, heading) {

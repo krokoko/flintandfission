@@ -387,7 +387,7 @@ const details = {
   y: "Trade supplies for coin",
   f: "Assign citizens to harvest",
   h: "Room for 5 more people",
-  þ: "Requires Nuclear Fission. Generates +1 energy per game second while operating. View stored energy and output in Economy.",
+  þ: "Requires Nuclear Fission. Generates +1 energy per game second while operating. Select Energy in the top bar to see stored energy and output.",
   "@": "One per civilization. Send 1–6 nearby ground troops per world for 3–5 minutes. Hostile signals can breach even an idle gate. Protect it or lose every away team.",
   t: "Protects nearby ground",
   b: "Trains Clubmen and Rock Throwers",
@@ -674,7 +674,7 @@ function economy(t) {
             block(i * 14, 15 - Math.abs(i) * 6, 6, 9, "#cfc6a9", "#847c67", "#514c49");
         }
         if ("23".includes(kind)) drawFortification(b);
-        else structure(kind, side, b.level, t, b.improved, b.id);
+        else structure(kind, side, b.level, t, b.improved, b.id, b.hall);
         if (b.improved && b.marksmen) {
           for (const r of [14, 10, 6, 2]) oval(22, -14, r, r, r % 8 === 6 ? "#bc4332" : "#fff0bc");
         }

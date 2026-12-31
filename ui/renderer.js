@@ -1794,7 +1794,7 @@ void main(){
         continue;
       }
       const age = state.ages[b.side];
-      const key = [age, b.kind, b.x, b.y, b.side, b.level, b.improved, b.offline, b.producing, localMaterial(b.x,b.y)].join("/");
+      const key = [age, b.kind, b.hall, b.x, b.y, b.side, b.level, b.improved, b.offline, b.producing, localMaterial(b.x,b.y)].join("/");
       let entry = retained.get(b.id);
       if (entry?.key !== key) {
         const model = new Mesh(), yard = new Mesh(), flags = [];

@@ -1,5 +1,5 @@
 // Every running battle writes its own key. A loaded save forks on first write.
-const saveVersion = 32;
+const saveVersion = 34;
 const supportedSave = (v) => Number.isInteger(v) && v >= 3 && v <= saveVersion;
 const storageKey = "riverbound.matches.v1",
   prefix = "riverbound.v2.";
@@ -354,6 +354,8 @@ function restore(data) {
           }
         }
       }
+      if (data.record.version < 34) delete snapshot.info.civic;
+      if (data.record.version < 33) delete snapshot.info.charter;
       if (data.record.version < 32) snapshot.build = snapshot.build.filter((a) => a.key !== "¶");
       if (data.record.version < 31) snapshot.build = snapshot.build.filter((a) => a.key !== "µ");
       if (data.record.version < 30) {
@@ -509,6 +511,7 @@ function restore(data) {
     eventIndex = 0;
     if (vision) sim.enable_scouting();
     toggleStudy(false);
+    togglePower(false);
     cancelTravel();
     ({ zoom, cx, cy, elapsed, animationTime, group, selected, focus } = view);
     if (data.record.version < 6) zoom *= 2;
@@ -520,6 +523,7 @@ function restore(data) {
     palette = 0;
     notice = "";
     noticeUntil = activeMs = 0;
+    resetCivicPanel();
     read();
     restoreWalls(view.walls);
     camera();

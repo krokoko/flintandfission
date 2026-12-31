@@ -184,3 +184,103 @@ $("useScenario").onclick = () => {
     $("scenarioStatus").textContent = "Loaded seed " + $("mapSeed").value + ". Review the setup before starting.";
   } catch (e) { $("scenarioStatus").textContent = e.message; }
 };
+
+// Keep help outside the scrolling form so even the last row has room.
+function setupSettingHelp() {
+  const help = {
+    opponents: "Choose how many computer players to face. Pick 0 to practice without attacks, a time limit or a victory goal.",
+    mapSize: "Larger maps take longer to cross. Twin Fords is a fixed river map with two crossings. Choose Small, Medium or Large to customize the terrain.",
+    matchWeather: "With Dynamic fronts, fog can roll in and hide approaching troops. Choose Clear skies to turn off weather events.",
+    visibility: "On an unexplored map, send scouts to see what lies beyond your town. Fully revealed lets you see the whole map from the start.",
+    tradition: "Choose a tradition to give each side a specialty and unlock permanent choices in the Iron, Feudal and Steam ages. Choose Shared rules to play without specialties or milestones.",
+    matchStyle: "In Standard, a worker carrying 16 food delivers 16. In Empire Building, they deliver 32. Everyone gets this bonus for food and timber. Rivals also focus more on defense.",
+    startingAge: "Everyone starts in this age. Pick a later one to try its troops and buildings without researching the earlier ages first.",
+    finalAge: "Nobody can advance past this age. Set it to the starting age to keep the whole match in one era.",
+    matchLevel: "Relaxed rivals try to recruit every 8 seconds, Normal every 7 and Hard every 6. You can change this for individual rivals below.",
+    teamMode: "In Free-for-all, everyone fights alone. In Fixed teams, assign allies under Customize rivals. You’re on Team 1.",
+    objective: "In Conquest, destroy every enemy’s founding settlement. Win the race by reaching the next age first. In the timed challenge, reach the highest age by 20 minutes.",
+    mapSeed: "Leave this blank for a random map. To play the same layout again, reuse the number and keep the map settings and player count the same.",
+    Team: "Choose Team 1 to make this player your ally. Give rivals the same team number to make them allies.",
+    Difficulty: "Match default uses the difficulty above. Override it to change how often this player tries to recruit troops. Relaxed is every 8 seconds, Normal 7 and Hard 6.",
+    Pace: "How often this rival can send idle troops on a raid. Measured allows a new order every 16 seconds, Standard every 8 and Relentless every 4.",
+    Crest: "Pick the symbol that identifies this player. It has no effect on their troops.",
+    mountains: "Mountains block travel. Scattered peaks leave gaps. Ranges force troops to take longer routes around them.",
+    ocean: "Add open water along the edge of the map. Deep coast adds a wider strip of water than Coast. Choosing None removes islands too.",
+    islands: "Add islands linked to the mainland by narrow strips of land. Choosing islands also adds a coast.",
+    trees: "Sparse woods leave more room to move. Dense woods give you more timber but block more paths.",
+    sand: "Grassland keeps the ground green. Dunes add patches of sand and Desert covers more ground with sand.",
+    lakes: "Choose Few for more direct routes. With Many, troops have to take more detours around the water.",
+    floodplains: "Farms yield 8 extra food per trip. Floods halve the harvest unless you adopt Irrigation. A stone levee protects people, but crops still flood.",
+    swamps: "Heavy troops slow down off the wooden paths. Leave a citizen idle here to heal people in the marsh.",
+    volcanoes: "Mine rich deposits near a volcano. Move workers away when the ashfall warning appears.",
+    tundra: "Cold cuts farm deliveries in half. A nearby house protects your people but uses timber and food.",
+    plateaus: "High ground lets troops see farther. Guard the ramps to block the way up.",
+    caves: "Survey both entrances to open a shortcut through the cave.",
+  };
+  let current, anchor, anchorTop;
+  function hide() {
+    if (current) current.hidden = true;
+    current = null;
+  }
+  for (const label of $("confirm").querySelectorAll("label")) {
+    const field = label.control;
+    const message = help[field.id.replace(/^rival[1-3]/, "")];
+    if (!message) continue;
+    const text = [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.data.trim());
+    const title = document.createElement("span");
+    title.className = "settingTitle";
+    text.replaceWith(title);
+    title.append(text);
+    const tip = document.createElement("div");
+    tip.className = "settingTip";
+    tip.id = field.id + "Help";
+    tip.hidden = true;
+    tip.setAttribute("role", "tooltip");
+    tip.textContent = message;
+    document.body.append(tip);
+    const prior = field.getAttribute("aria-describedby");
+    field.setAttribute("aria-describedby", prior ? prior + " " + tip.id : tip.id);
+
+    function show() {
+      hide();
+      current = tip;
+      tip.hidden = false;
+      const box = title.getBoundingClientRect();
+      anchor = title;
+      anchorTop = box.top;
+      tip.style.left = Math.max(8, Math.min(box.left, innerWidth - tip.offsetWidth - 8)) + "px";
+      tip.style.top = (box.top >= tip.offsetHeight + 8 ? box.top - tip.offsetHeight : box.bottom) + "px";
+    }
+    title.onpointerenter = e => { if (e.pointerType === "mouse") show(); };
+    title.onpointerleave = e => {
+      if (e.pointerType === "mouse" && current === tip && e.relatedTarget !== tip) hide();
+    };
+    tip.onpointerleave = e => { if (e.relatedTarget !== title && current === tip) hide(); };
+    title.onclick = e => {
+      e.preventDefault();
+      show();
+    };
+    field.addEventListener("focus", () => {
+      if (field.matches(":focus-visible")) {
+        field.scrollIntoView({block: "nearest"});
+        show();
+      }
+    });
+    field.addEventListener("blur", () => { if (current === tip) hide(); });
+    field.addEventListener("change", hide);
+  }
+  document.addEventListener("pointerdown", hide, true);
+  document.addEventListener("keydown", e => {
+    if (current && e.key === "Escape") {
+      hide();
+      e.stopPropagation();
+    }
+  }, true);
+  $("confirm").addEventListener("submit", hide);
+  $("confirm").addEventListener("scroll", () => {
+    // Tab can queue a scroll event before the new bubble is drawn.
+    if (current && anchor.getBoundingClientRect().top !== anchorTop) hide();
+  });
+  window.addEventListener("resize", hide);
+}
+setupSettingHelp();

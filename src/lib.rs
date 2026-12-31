@@ -8,6 +8,7 @@ mod bronze;
 mod campaign;
 mod cancellation;
 mod citizens;
+mod civic;
 mod combat;
 mod commands;
 mod crossings;
@@ -88,6 +89,10 @@ struct Squad {
 pub struct Nation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) heritage: Option<heritage::Heritage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    charter: Option<heritage::Charter>,
+    #[serde(default, skip_serializing_if = "civic::Civic::empty")]
+    civic: civic::Civic,
     #[serde(default)]
     surveyed: u8,
     #[serde(default)]
@@ -278,6 +283,8 @@ impl Game {
             nations: (0..sides)
                 .map(|_| Nation {
                     heritage: None,
+                    charter: None,
+                    civic: Default::default(),
                     surveyed: 0,
                     godmode: false,
                     program: Default::default(),
@@ -409,6 +416,7 @@ impl Game {
         self.fish();
         self.march();
         self.pursue_raiders();
+        let start_phase = self.phase;
         self.phase = (self.phase + 1) % 10;
         // Count elapsed time before production can trigger a fresh warning.
         self.water.advance_warning();
@@ -426,7 +434,7 @@ impl Game {
         self.advance_research();
         self.advance_programs();
         self.advance_academies();
-        self.construct();
+        self.construct_at(start_phase);
         if self.phase == 0 {
             self.time += 1;
             self.expire_passage();

@@ -20,10 +20,15 @@ const ledgerRows = supplies.map((name, i) => {
   }
   return row;
 });
-$("ledgerButton").onclick = () => {
-  $("ledger").hidden = !$("ledger").hidden;
-  $("ledgerButton").setAttribute("aria-expanded", String(!$("ledger").hidden));
-};
+function toggleLedger(open) {
+  $("ledger").hidden = !open;
+  $("ledgerButton").setAttribute("aria-expanded", String(open));
+  if (open) {
+    toggleStudy(false);
+    togglePower(false);
+  }
+}
+$("ledgerButton").onclick = () => toggleLedger($("ledger").hidden);
 let lastCrew = [], crewGame;
 function crewOrder(preview) {
   if (paused || state.result) return;
@@ -81,6 +86,7 @@ function passagePanel(g) {
   const p = g.info.passage, rival = p?.rival;
   const label = rival ? factionNames[rival] + " · " + time(p.until - g.time) : "";
   const ledger = $("ledgerButton");
+  ledger.title = "Economy";
   if (rival) {
     ledger.dataset.pact = "⚑ " + time(p.until - g.time);
     ledger.title += " · Safe passage with " + label;
@@ -141,7 +147,154 @@ function staffOrder(shelter) {
 $("idleButton").onclick = nextIdle;
 $("shelter").onclick = () => staffOrder(true);
 $("resumeWork").onclick = () => staffOrder(false);
+function charterEffect(loads) {
+  return loads.map((amount, i) => {
+    if (!amount) return "";
+    return (amount > 0 ? "+" : "−") + Math.abs(amount) + " " + supplies[i].toLowerCase();
+  }).filter(Boolean).join(", ") + " per worker trip, within carrying limits.";
+}
+function charterPanel(g) {
+  const c = g.info.charter, pick = $("charterPick");
+  const open = c?.available && !g.result;
+  const panel = $("charter");
+  const key = [open, c?.chosen, c?.ore, pick.selectedIndex, paused].join("/");
+  if (panel.dataset.key === key) return;
+  panel.dataset.key = key;
+  panel.hidden = !open && c?.chosen == null;
+  if (panel.hidden) return;
+  $("charterOffer").hidden = !open;
+  const index = c.chosen ?? pick.selectedIndex;
+  const {name, loads, ore} = atlas.charters[index];
+  const effect = charterEffect(loads);
+  if (!open) {
+    $("charterHistory").textContent = name + " · " + effect +
+      (ore ? " Unlocked by receiving " + ore + " ore." : "");
+    return;
+  }
+  const gated = atlas.charters.find(choice => choice.ore);
+  $("charterHistory").textContent = c.ore < gated.ore
+    ? gated.name + " unlocks after receiving ore · " + c.ore + "/" + gated.ore
+    : gated.name + " unlocked · Received at least " + gated.ore + " ore";
+  $("charterPreview").textContent = effect;
+  $("charterAdopt").textContent = paused ? "Resume to adopt" : "Adopt " + name;
+  $("charterAdopt").disabled = paused || c.ore < ore;
+}
+$("charterPick").onchange = () => charterPanel(state);
+$("charterAdopt").onclick = () => {
+  if (paused || !sim.choose_charter($("charterPick").selectedIndex)) return;
+  started = true;
+  read();
+};
+function civicTerms([cost, duration, interval]) {
+  return cost + " timber · " + duration + "s active · " + interval + "s between starts";
+}
+function civicPreview() {
+  const civic = state.info.civic;
+  const choice = civic.choices[$("civicPick").value];
+  const canvas = $("civicModel");
+  $("civicChoose").disabled = !choice || paused || civic.wait;
+  if (!choice) {
+    canvas.hidden = true;
+    $("civicPreview").textContent = "Preview a reform before adopting it. Your current cycle keeps its timing.";
+    $("civicChoose").textContent = "Choose a reform";
+    return;
+  }
+  const [name, effect, terms, hall] = choice;
+  canvas.hidden = !hall;
+  if (hall) {
+    const mesh = new Mesh(), brush = canvas.getContext("2d");
+    mesh.place(0, 0, -.53);
+    landmark(mesh, hall, state.ages[0], pigment(teams[0]));
+    brush.resetTransform();
+    brush.clearRect(0, 0, canvas.width, canvas.height);
+    brush.translate(117, 105);
+    brush.scale(3, 3);
+    mesh.paint(brush);
+  }
+  $("civicPreview").textContent = (effect || "Future activations") + " · " + civicTerms(terms);
+  $("civicChoose").textContent = paused ? "Resume to adopt" :
+    civic.wait ? "Available next second" : "Adopt " + name;
+}
+$("civicPick").onchange = civicPreview;
+function civicOrder(action) {
+  if (paused || state.result || !action()) return;
+  started = true;
+  read();
+}
+$("civicChoose").onclick = () => {
+  const value = $("civicPick").value;
+  if (value !== "") civicOrder(() => sim.choose_civic(state.info.civic.stage, Number(value)));
+};
+$("civicUse").onclick = () => civicOrder(() => sim.activate_civic());
+function resetCivicPanel() {
+  $("ledger").scrollTop = 0;
+  $("civicTimeline").open = false;
+  $("civicPick").selectedIndex = 0;
+  $("charterPick").selectedIndex = 0;
+  delete $("civic").dataset.key;
+  delete $("charter").dataset.key;
+}
+function civicPanel(g) {
+  const c = g.info.civic, panel = $("civic");
+  panel.hidden = !c;
+  $("ledgerButton").toggleAttribute("data-charter",
+    !!(!g.result && (c?.stage || g.info.charter?.available)));
+  if (!c) return;
+  const key = JSON.stringify([c, paused, g.result, g.info.rules?.final_age, g.ages[0]]);
+  if (panel.dataset.key === key) return;
+  panel.dataset.key = key;
+  const [active, cooldown] = c.clock;
+  const canPick = c.stage && !g.result;
+  $("civicOffer").hidden = !canPick;
+  if (canPick) {
+    const pick = $("civicPick");
+    const title = c.stage === 5 ? "Feudal landmark" : "Steam reform";
+    $("civicTitle").textContent = title;
+    $("civicLand").textContent = c.stage === 5
+      ? c.geography + " · " + c.transport + " available"
+      : "Choose how to run your landmark.";
+    const names = c.choices.map(([name]) => name);
+    if (pick.dataset.names !== names.join("/")) {
+      const options = names.map((name, i) => new Option(name, i));
+      // A second click after adopting a landmark must not also pick a reform.
+      if (c.stage === 8) options.unshift(new Option("Select a reform…", ""));
+      pick.replaceChildren(...options);
+      pick.dataset.names = names.join("/");
+    }
+    civicPreview();
+  }
+  $("civicPower").hidden = !c.effect;
+  if (c.effect) {
+    $("civicName").textContent = c.history.slice(2).map(([,name]) => name).join(" · ");
+    const next = cooldown ? " · Next activation · " : " · ";
+    $("civicEffect").textContent = c.effect + next + civicTerms(c.terms);
+    $("civicUse").disabled = !!(paused || g.result || cooldown || !c.affordable);
+    $("civicUse").textContent = cooldown ? "Ready in " + cooldown + "s" :
+      !c.affordable ? "Gather timber" : paused ? "Resume to activate" : "Activate";
+    $("civicStatus").textContent = (active ? "Active · " + active + "s left · " : "") +
+      "Uses " + c.uses;
+  }
+  const events = $("civicEvents"), history = JSON.stringify([c.history, c.geography]);
+  if (events.dataset.history !== history) {
+    events.dataset.history = history;
+    events.replaceChildren(...c.history.map(([at, name], i) => {
+      const li = document.createElement("li"), stamp = document.createElement("time");
+      stamp.textContent = at == null ? "Earlier save" : time(at);
+      const ore = atlas.charters.find(choice => choice.name === name)?.ore;
+      const reason = ore ? " · Received " + ore + " ore" :
+        i === 2 && name === c.transport ? " · " + c.geography : "";
+      li.append(stamp, " · " + ["Founding","Iron","Feudal","Steam"][i] + " · " + name + reason);
+      return li;
+    }));
+  }
+  const next = [0, 3, 5, 8][c.history.length];
+  $("civicNext").textContent = next > g.info.rules?.final_age ? "No more milestones in this match" :
+    ["", "Iron · Choose a charter", "Feudal · Build a landmark",
+      "Steam · Choose a reform", "All milestones reached"][c.history.length];
+}
 function economyPanel(g) {
+  civicPanel(g);
+  charterPanel(g);
   crewPanel(g);
   const founding = atlas.heritages[g.info.heritages?.[0]];
   const report = $("heritageReport");

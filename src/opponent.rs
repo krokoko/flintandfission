@@ -484,6 +484,7 @@ impl Game {
         doctrine: Doctrine,
         tower_plot: Option<Point>,
     ) {
+        self.nations[side].choose_computer_charter(self.time);
         self.supply_timber(side);
         self.use_heroes(side);
         let ids: Vec<_> = self
@@ -504,6 +505,7 @@ impl Game {
         };
         let sight = self.scout(side, center);
         let threat = self.danger(side, sight.as_ref());
+        self.civic_orders(side, doctrine, threat.is_some());
         if threat.is_none() && self.time.is_multiple_of(2) {
             self.protect_outposts(side, sight.as_ref());
         }

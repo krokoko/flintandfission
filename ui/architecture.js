@@ -1597,6 +1597,67 @@ function buildingModel(m,b,age,t,contacts,flags){
   structureBody(m,b,age,t,contacts,flags);
 }
 
+// The front corner belongs to the founding hall. Keep each extension inside
+// the same plot and use the same local axes for Canvas and retained WebGL.
+function landmark(m, hall, age, flag) {
+  const stone = finish.stone + 0xc5b9a2, oak = finish.wood + 0x875234;
+  const metal = age >= 8 ? 0x495863 : oak, brass = 0xdea44f, ink = 0x28313a;
+  const x = -25, y = 18;
+  m.box(x,y,-1,15,15,4,stone);
+  if (hall === "Watch") {
+    m.round(x,y,3,7,43,stone,.81,8);
+    for (const z of [9,23,37]) {
+      m.round(x,y,z,7.3,1.4,metal,1,8);
+      m.box(x,y+6,z+4,1.6,1,5,ink);
+    }
+    m.round(x,y,46,8,3,metal,1,8);
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4;
+      m.box(x+6*Math.cos(a),y+6*Math.sin(a),49,2.6,2.6,3,stone);
+    }
+    m.round(x,y,49,4,4,ink,1.3);
+    m.round(x,y,53,4,8,0xf07b31,.06);
+    m.round(x-1,y+1,53,3,5,0xffdc80,.1);
+  } else if (hall === "Works") {
+    for(const dx of [-4,4]) {
+      m.joint([x+dx,y,3],[x,y,45],3,metal,2);
+      m.joint([x+dx,y,20],[x-11,y,40],1.8,metal);
+    }
+    m.box(x,y,39,30,3,3,metal);
+    m.box(x+10,y,33,7,6,6,stone);
+    m.joint([x-13,y,42],[x,y,50],.7,ink);
+    m.joint([x,y,42],[x,y,50],2,metal);
+    for(const dx of [-2,2]) m.joint([x-12+dx,y,40],[x-12+dx,y,21],.5,ink);
+    m.box(x-12,y,17,8,6,4,stone);
+    for(const z of [3,6,9]) m.box(x,y+4,z,9,4,2.8,stone);
+  } else if (hall === "Quay") {
+    // A signal mast, two triangular sails and a striped lamp gallery.
+    m.round(x,y,3,6.6,27,stone,.72,10);
+    for(const z of [9,19]) m.round(x,y,z,6.5-(z-9)*.07,4,flag,.94,10);
+    m.round(x,y,30,7,2,metal);
+    m.round(x,y,32,4,6,0xffd98a);
+    for(const dx of [-4,4]) m.box(x+dx,y,32,1,1,6,metal);
+    m.round(x,y,38,7,5,0x387874,.2);
+    m.joint([x,y,42],[x,y,61],1.2,metal);
+    m.tri([x-1,y,59],[x-13,y,45],[x-1,y,45],0xffedc2);
+    m.tri([x+1,y,58],[x+1,y,47],[x+9,y,47],flag);
+  } else {
+    // A courier loft with semaphore arms and a clock on the street side.
+    m.box(x,y,3,12,12,29,stone);
+    m.box(x,y+6,3,6,.6,12,oak);
+    for(const dx of [-6,6]) m.box(x+dx,y+6,3,1.4,1.4,29,metal);
+    m.box(x,y+6,19,10,1,10,ink);
+    m.joint([x,y+7,24],[x,y+7,28],.9,brass);
+    m.joint([x,y+7,24],[x+3,y+7,23],.9,brass);
+    m.roof(x,y,32,16,15,8,0x974729);
+    m.box(x,y,38,1.6,1.6,15,metal);
+    for(const sign of [-1,1]){
+      m.joint([x,y,48],[x+sign*10,y,48+sign*5],2.2,flag);
+      m.box(x+sign*10,y,46+sign*5,3,2,5,brass);
+    }
+  }
+}
+
 function structureBody(m, b, age, t, contacts, flags) {
   const { kind: k, side } = b,
     wall = masonry[age] + (age < 2 ? finish.wood : age < 10 ? finish.stone : 0),
@@ -1605,6 +1666,7 @@ function structureBody(m, b, age, t, contacts, flags) {
     wood = timberTint + finish.wood;
   const high = b.improved || b.level > 0;
   placeBuilding(m, b);
+  if (b.hall && b.work === 100) landmark(m, b.hall, age, flag);
   // Build in plot coordinates before any local transforms or animated flags.
   if(!classicBuildings && b.work===100 && !"23".includes(k)){
     if("FGX".includes(k)) watersideArchitecture(m,b,age);

@@ -33,6 +33,78 @@ function auditResearchTabs() {
   });
 }
 
+async function checkCivilization(page) {
+  await page.click("#new");
+  await page.selectOption("#tradition", "1");
+  await page.selectOption("#mapSize", "0");
+  await page.selectOption("#startingAge", "8");
+  await page.click("#replace");
+  await page.click("#ledgerButton");
+  await page.focus("#charterPick");
+  assert.ok(await page.evaluate(() => $("charterPick").dispatchEvent(
+    new KeyboardEvent("keydown", {key:"ArrowDown", bubbles:true, cancelable:true}))));
+  await page.keyboard.press("t");
+  assert.equal(await page.inputValue("#charterPick"), "1");
+  await page.selectOption("#charterPick", "0");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  assert.equal(await page.evaluate(() => state.info.civic.history[1][1]), "Granaries");
+  await page.keyboard.press("Escape");
+  assert.ok(await page.isHidden("#ledger"));
+  assert.ok(await page.isHidden("#landing"));
+  // A version 33 charter existed before the timeline recorded adoption times.
+  assert.ok(await page.evaluate(() => {
+    if (!saveMatch("Early charter")) return false;
+    const old = slots().find(s => s.name === "Early charter");
+    const game = JSON.parse(old.record.game), snapshot = JSON.parse(old.checkpoint);
+    for (const nation of game.nations) delete nation.civic;
+    for (const site of snapshot.sites) delete site.hall;
+    delete snapshot.info.civic;
+    old.record.version = 33;
+    old.record.game = JSON.stringify(game);
+    old.checkpoint = JSON.stringify(snapshot);
+    if (!restore(old) || state.info.civic.history[1][0] !== null) return false;
+    return state.info.civic.stage === 5;
+  }));
+  if (await page.isHidden("#ledger")) await page.click("#ledgerButton");
+  assert.match(await page.innerText("#civicLand"), /Harbor guild/);
+  assert.match(await page.innerText("#civicPreview"), /60%/);
+  await page.click("#civicChoose");
+  assert.equal(await page.innerText("#civicTitle"), "Steam reform");
+  assert.ok(await page.isDisabled("#civicChoose"));
+  assert.equal(await page.evaluate(() => {
+    $("civicChoose").click();
+    return state.info.civic.history.length;
+  }), 3);
+  assert.equal(await page.evaluate(() => state.sites[0].hall), "Quay");
+  await page.selectOption("#civicPick", {label:"Reclaimed timber"});
+  assert.match(await page.innerText("#civicPreview"), /0 timber/);
+  await page.click("#civicChoose");
+  await page.click("#civicUse");
+  assert.ok(await page.isDisabled("#civicUse"));
+  assert.match(await page.innerText("#civicEffect"), /Next activation/);
+  await page.click("#civicTimeline summary");
+  assert.equal(await page.locator("#civicEvents li").count(), 4);
+  assert.match(await page.innerText("#civicEvents"), /Steam · Reclaimed timber/);
+  assert.ok(await page.evaluate(() => {
+    if (!saveMatch("Landmark")) return false;
+    const slot = slots().find(s => s.name === "Landmark");
+    if (!restore(slot) || sim.activate_civic() || state.info.civic.uses !== 1) return false;
+    const meshSizes = ["Quay","Relay","Works","Watch"].map(hall => {
+      const m = new Mesh();
+      landmark(m,hall,5,0x1199cc);
+      if (!m.vertices.every(Number.isFinite)) throw Error("Invalid landmark geometry");
+      return m.vertices.length;
+    });
+    if (!sim.surrender()) return false;
+    read();
+    if (!$("dialog").textContent.includes("Granaries (earlier save)") ||
+        !$("dialog").textContent.includes("Reclaimed timber")) return false;
+    reset(true);
+    return new Set(meshSizes).size === 4 && !state.sites[0].hall && state.info.civic.history.length === 1;
+  }));
+}
+
 async function checkPractice(page) {
   await page.click("#new");
   assert.equal(await page.inputValue("#opponents"), "1");
@@ -226,6 +298,29 @@ async function check() {
     await page.check("#routes");
     await page.click("#back");
     await page.click("#new");
+    const titles = page.locator("#confirm label .settingTitle");
+    assert.equal(await titles.count(), await page.locator("#confirm label").count());
+    await titles.first().hover();
+    assert.ok(await page.isVisible("#opponentsHelp"));
+    await page.keyboard.press("Escape");
+    assert.ok(await page.isHidden("#opponentsHelp"));
+    await page.mouse.move(0, 0);
+    await page.focus("#opponents");
+    await page.keyboard.press("Tab");
+    assert.ok(await page.isVisible("#mapSizeHelp"));
+    await page.focus("#matchLevel");
+    for (const id of ["teamMode", "objective"]) {
+      await page.keyboard.press("Tab");
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.ok(await page.isVisible("#" + id + "Help"));
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.getAttribute("#tradition", "aria-describedby"), "traditionHint traditionHelp");
+    await page.click("#terrainOptions summary");
+    await page.click("label:has(#caves) .settingTitle");
+    assert.ok(await page.isVisible("#cavesHelp"));
+    assert.equal(await page.isChecked("#caves"), false);
+    await page.click("#terrainOptions summary");
     assert.equal(await page.inputValue("#opponents"), "1");
     assert.equal(await page.inputValue("#matchWeather"), "dynamic");
     await page.selectOption("#matchWeather", "clear");
@@ -235,6 +330,11 @@ async function check() {
     await page.selectOption("#mapSize", "0");
     await page.click("#replace");
     await page.waitForFunction(() => !inMenu);
+    assert.ok(await page.isHidden("#powerButton"));
+    assert.equal(await page.textContent("#ledgerButton"), "Economy");
+    const researchBox = await page.locator("#studyButton").boundingBox();
+    const economy = await page.locator("#ledgerButton").boundingBox();
+    assert.ok(economy.y === researchBox.y && economy.x >= researchBox.x + researchBox.width);
     const clickWorld = async (x, y, button = "left") => {
       const [sx, sy] = await page.evaluate(
         ([x, y]) => [innerWidth / 2 + (x - cx) * scale, (innerHeight - 74) / 2 + (y - cy) * scale],
@@ -790,7 +890,7 @@ async function check() {
         slots().find((s) => s.id === session.id)?.record.version,
       ];
     }, require("./legacy-v2.json"));
-    assert.deepEqual(imported, ["Prehistoric Age", 26, true, true, 32]);
+    assert.deepEqual(imported, ["Prehistoric Age", 26, true, true, 34]);
     await page.evaluate(() => {
       $("visibility").value = "full";
       $("mapSize").value = "0";
@@ -2028,6 +2128,28 @@ async function check() {
     assert.equal(rules.empire, true);
     const founding=(await snapshot()).info.heritages;
     assert.deepEqual(founding.slice(0,2),[1,2]);
+    assert.ok(await page.evaluate(() => {
+      started = true;
+      if (!saveMatch("Before charters")) return false;
+      const legacy = slots().find(s => s.name === "Before charters");
+      const checkpoint = JSON.parse(legacy.checkpoint);
+      delete checkpoint.info.charter;
+      delete checkpoint.info.civic;
+      legacy.checkpoint = JSON.stringify(checkpoint);
+      legacy.record.version = 32;
+      return restore(legacy) && state.info.charter.available;
+    }));
+    await page.click("#ledgerButton");
+    await page.selectOption("#charterPick", { label: "Mines" });
+    assert.ok(await page.isDisabled("#charterAdopt"));
+    assert.match(await page.innerText("#charterPreview"), /−2 food, \+4 stone, \+4 ore/);
+    assert.match(await page.innerText("#charterHistory"), /0\/16/);
+    await page.selectOption("#charterPick", { label: "Timber yards" });
+    assert.match(await page.innerText("#charterPreview"), /−2 stone/);
+    await page.click("#charterAdopt");
+    assert.match(await page.innerText("#charterHistory"), /Timber yards/);
+    assert.ok(await page.isHidden("#charterOffer"));
+    await page.click("#ledgerButton");
     assert.deepEqual(rules.teams, [0, 1, 0, 1]);
     assert.equal(rules.rivals[0].pace, "Measured");
     assert.equal(rules.rivals[1].crest, 5);
@@ -2038,8 +2160,9 @@ async function check() {
         started = true;
         if (!saveMatch("Customized")) return false;
         const slot = slots().find((s) => s.name === "Customized");
-        if (!restore(slot)) return false;
+        if (!restore(slot) || state.info.charter.chosen !== 1) return false;
         reset(true);
+        if (!state.info.charter.available || state.info.charter.chosen !== null) return false;
         return factionLabel(2).includes("♞");
       }),
     );
@@ -2107,6 +2230,8 @@ async function check() {
     await page.selectOption("#mapSize", "0");
     await page.selectOption("#startingAge", "3");
     await page.click("#replace");
+    assert.ok(await page.isHidden("#charter"));
+    assert.equal((await snapshot()).info.charter, undefined);
     await key("z");
     await page.click("#order-Y");
     await clickWorld(390, 330);
@@ -2558,6 +2683,9 @@ async function check() {
     });
     await key("z");
     await page.selectOption("#shelf", "4");
+    assert.equal(await page.locator("#order-þ").count(), 0);
+    await page.selectOption("#shelf", "5");
+    assert.ok(await page.isDisabled("#order-þ"));
     assert.equal((await snapshot()).build.find((a) => a.key === "þ").reason, "Research Nuclear Fission");
     await page.selectOption("#shelf", "1");
     await page.click("#order-Z");
@@ -2575,9 +2703,18 @@ async function check() {
     await page.click("#studyClose");
     await key("z");
     await page.selectOption("#shelf", "4");
+    assert.equal(await page.locator("#order-þ").count(), 0);
+    await page.selectOption("#shelf", "5");
+    assert.ok(await page.isEnabled("#order-þ"));
     await page.click("#order-þ");
     await clickWorld(210, 480);
     await ticks(24);
+    assert.equal(await page.textContent("#ledgerButton"), "Economy");
+    await page.click("#powerButton");
+    assert.equal(await page.innerText("#powerRate"), "1/s");
+    assert.match(await page.innerText("#powerSources"), /Fission.*1 energy\/s/i);
+    await page.click("#studyButton");
+    assert.ok(await page.isHidden("#powerPanel"));
     await page.click("#ledgerButton");
     assert.match(await page.innerText("#gridReport"), /[1-9]\d* stored · \+1 per second/);
     await page.click("#ledgerButton");
@@ -2825,6 +2962,9 @@ async function check() {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await checkPractice(page);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await checkCivilization(page);
     assert.deepEqual(errors, []);
     console.log("Graphical skirmish and solo practice passed");
   } finally {

@@ -16,6 +16,7 @@ Build an isometric RTS that runs offline on macOS. One human faces one to three 
 - [x] Investigate [the long siege on seed 46](experiments.md#the-last-orbital-siege). Let established armies save timber for one Mass driver while timber deliveries continue.
 - [x] Fit walls to existing towers and gates, mark blocked sections and check the joins in the siege scene.
 - [x] Offer three founding traditions with economic or military tradeoffs. Keep Shared rules as the default.
+- [x] Add Iron charters, Feudal landmarks, Steam reforms and civilization history. [Test all 81 combinations](experiments.md#civilization-combinations) in both seats.
 - [x] Add two optional research decisions in Iron and Feudal. [Compare choices on 50 maps](experiments.md#founding-traditions).
 - [x] Let players delegate local defense and let rivals respond to visible forces and exposed workers.
 - [x] P1 · [Compare river and dry routes](experiments.md#delegation-and-recovery). Preview a crew near a chosen store, enforce a food floor on dispatch and recall without interrupting newer orders.

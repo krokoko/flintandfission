@@ -730,7 +730,7 @@ html.phone {
     left: auto;
     right: 6px;
     transform: none;
-    max-width: calc(100vw - 138px);
+    max-width: calc(100vw - 390px);
     white-space: normal;
     padding: 6px;
     font-size: 12px;
@@ -744,7 +744,7 @@ html.phone {
     top: 118px;
     max-width: 90vw;
   }
-  & #studyButton {
+  & #management button {
     min-height: 38px;
     padding: 6px;
   }
@@ -847,3 +847,22 @@ html.phone {
   background: #102026e6;
 }
 .buildRow .repoLink:hover { background: #24423d; }
+
+.settingTitle {
+  cursor: help;
+  text-decoration: underline dotted #beab7b;
+  text-underline-offset: 4px;
+}
+.settingTip {
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: min(310px, 100vw - 16px);
+  padding: 10px 13px;
+  border: 1px solid #beab7b;
+  border-radius: 8px;
+  background: #102831;
+  color: #fff1cd;
+  box-shadow: 0 5px 18px #0008;
+  font: 15px/1.42 system-ui;
+}

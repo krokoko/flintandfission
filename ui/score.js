@@ -6,16 +6,20 @@ function showScore(g, goal) {
   const { sides, ages, since } = JSON.parse(output(sim, sim.report()));
   const timeline = [];
   const rows = sides
-    .map(({ record: r, age, godmode, doctrine }, i) => {
+    .map(({ record: r, age, godmode, doctrine, history }, i) => {
       function log(t, event) {
         if (t != null) timeline.push({ t, i, event });
       }
       for (const [t, a] of r.epochs) log(t, ages[a]);
+      for (const [t, event] of history) log(t, event);
+      const tradition = atlas.heritages[g.info.heritages?.[i]]?.[0];
+      const earlier = history.filter(([t]) => t == null).map(([, name]) => name + " (earlier save)");
+      const identity = [tradition, ...earlier].filter(Boolean).map(name => "<br>" + name).join("");
       log(r.siege, "Founding settlement attacked");
       log(r.first_loss, "First casualty");
       log(r.fall, "Founding settlement fell");
       for (const choice of [r.discovery, r.school]) if (choice) log(...choice);
-      return `<tr><th style="border-left:3px solid ${teams[i]}">${factionLabel(i)}${g.info.heritages ? "<br>" + atlas.heritages[g.info.heritages[i]][0] : ""}${godmode ? " · Godmode" : ""}${doctrine ? `<br><small class="doctrine">${doctrine}</small>` : ""}</th><td>${age}</td><td>${
+      return `<tr><th style="border-left:3px solid ${teams[i]}">${factionLabel(i)}${identity}${godmode ? " · Godmode" : ""}${doctrine ? `<br><small class="doctrine">${doctrine}</small>` : ""}</th><td>${age}</td><td>${
         [r.discovery, r.school]
           .filter(Boolean)
           .map((c) => c[1])

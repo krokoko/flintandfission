@@ -612,6 +612,20 @@
     @media(max-width:1330px){#watch{flex-direction:column;gap:0}#skyPhase svg{width:25px;height:25px}}
     #staff button,header button,.account button{font-size:13px;padding:7px 10px;white-space:nowrap}
     #idleButton.available{color:#ffda88;border-color:#e0b66a}
+    #civic{margin:12px 0;padding:12px;background:#152f36;border-left:3px solid #66bfb0}
+    #civicModel{float:right;width:78px;height:94px;margin:0 0 6px 8px;background:radial-gradient(ellipse,#38505a,transparent 72%)}
+    #civic strong,#civic summary{color:#a3e0cf}
+    #civic summary{cursor:pointer}
+    #civic p{margin:6px 0 9px}
+    #civic select{margin:6px 0}
+    #civic ol{padding-left:12px;list-style:none;border-left:1px solid #639b96;margin:8px}
+    #civic li{margin:6px 0;font-size:13px}
+    #civic time{color:#f8d28b;font-variant-numeric:tabular-nums}
+    #civic details{margin-top:10px}
+    #charter{margin:12px 0;padding:12px;background:#193840;border-left:3px solid #dfb673}
+    #charter strong{color:#f8d28b}
+    #charter p{margin:5px 0 9px}
+    #ledgerButton[data-charter]::before{content:"◆ ";color:#f8d28b}
     #ledgerButton[data-pact]::after{content:attr(data-pact);display:block;color:#b9e7da;font:600 11px/1.25 system-ui;font-variant-numeric:tabular-nums}
     #ledgerButton[aria-expanded=true]{background:#41615a}
     #orders{overflow-x:auto}#orders button{min-width:82px}
@@ -673,7 +687,8 @@
     #fuelWarning {padding:6px 10px;border:1px solid #f6ad55;color:#ffd08a;background:#271f19ef;font:600 12px system-ui;border-radius:5px}
     #forecast canvas {position:static;width:30px;height:30px}
     #forecast span {display:block;color:#d1e6ee;font-size:11px;margin-top:2px}
-    #studyButton {position:absolute;top:72px;left:2vw;padding:7px 13px;color:#ffdfa4;font:600 13px system-ui}
+    #management {position:absolute;top:70px;left:2vw;display:flex;gap:6px}
+    #management button {padding:6px 10px;color:#ffdfa4;font:600 13px system-ui}
     #studyButton.attention {color:#12252a;background:#f4d486;box-shadow:0 0 12px #f6be5366}
     #studyButton span {color:inherit}
     #studyButton progress,#studyPanel progress {display:block;width:100%;height:7px;accent-color:#e6bd71}
@@ -695,7 +710,27 @@
     #studyList .chosen {border-color:#fcd582}
     #studyMessage {color:#ffc092}
     #studyEvidence {border-top:1px solid #96aa9a55;padding-top:8px;font-variant-numeric:tabular-nums}
-    #battle:has(#ledger:not([hidden])) #studyButton {visibility:hidden}
+    #ledger,#studyPanel,#powerPanel {top:122px;max-height:calc(100dvh - 148px);box-sizing:border-box}
+    #powerButton b {display:block;color:#ffdf93;font-variant-numeric:tabular-nums}
+    #powerButton[aria-expanded=true] {background:#41615a}
+    #powerPanel {left:2vw;width:min(420px,96vw);overflow:auto;font:14px/1.6 system-ui}
+    #powerPanel strong {color:#ffdf93}
+    #powerClose {float:right}
+    #powerSummary {margin:12px 0;display:grid;grid-template-columns:1fr auto;gap:3px 12px}
+    #powerSummary dd {margin:0;text-align:right;color:#b6e5d4;font-variant-numeric:tabular-nums}
+    #gridStatus {color:#ffdf93;margin:4px 0 10px}
+    #powerSources {white-space:pre-line;border-top:1px solid #60746a;padding-top:6px}
+    #guide {max-width:45vw;white-space:normal}
+    @media(max-width:1100px) {
+      #guide {left:auto;right:6px;transform:none;max-width:calc(100vw - 390px)}
+    }
+    @media(max-width:680px) {
+      #management {width:96vw}
+      #management button {padding:5px 7px}
+      #studyButton {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #ledgerButton {flex:none}
+      #battle #guide {top:120px;max-width:90vw}
+    }
     /* theme */
     #riftButton{pointer-events:auto;background:#0f2532ef;color:#a3f3ed;border:1px solid #478b91;border-radius:6px;padding:8px 12px;max-width:290px;font:600 12px/1.5 system-ui}
     #riftButton.danger{color:#ffc7ae;border-color:#ff7347;background:#411e2a}
@@ -748,7 +783,7 @@
       <div><small>Stone</small><b id="stone"></b></div>
       <div><small>Ore</small><b id="ore"></b></div>
       <div><small>Coin</small><b id="coin" class="gold"></b></div>
-      <button id="ledgerButton" aria-controls="ledger" aria-expanded="false">Economy</button>
+      <button id="powerButton" hidden aria-expanded="false" aria-controls="powerPanel"><small>Energy</small><b id="energyStock"></b></button>
       <button id="idleButton" title="Next idle citizen (.)">Idle <b id="idleCount"></b></button>
       <div><small>Gathering</small><b id="workers"></b></div>
       <div title="Includes queued recruits, crews and mounts. Upgrade Houses for more capacity."><small>Population</small><b id="count"></b></div>
@@ -789,7 +824,23 @@
       </aside>
       <div role="status" id="cheatMessage" hidden></div>
     </div>
-    <button id="studyButton" aria-expanded="false" aria-controls="studyPanel">⚗ <span id="studyLabel">Research</span><progress id="deskProgress" hidden aria-label="Study progress"></progress></button>
+    <div id="management">
+      <button id="studyButton" aria-expanded="false" aria-controls="studyPanel">⚗ <span id="studyLabel">Research</span><progress id="deskProgress" hidden aria-label="Study progress"></progress></button>
+      <button id="ledgerButton" aria-controls="ledger" aria-expanded="false">Economy</button>
+    </div>
+    <aside id="powerPanel" hidden class="account" aria-label="Energy production">
+      <button id="powerClose" aria-label="Close energy report">×</button>
+      <strong>Energy production</strong>
+      <dl id="powerSummary">
+        <dt>Production</dt><dd id="powerRate"></dd>
+        <dt>Demand</dt><dd id="powerDemand"></dd>
+        <dt>In use</dt><dd id="powerUsed"></dd>
+        <dt>Stored</dt><dd id="powerStorage"></dd>
+        <dt>In 30s</dt><dd id="powerForecast"></dd>
+      </dl>
+      <p id="gridStatus"></p>
+      <p id="powerSources"></p>
+    </aside>
     <aside id="studyPanel" hidden aria-label="Discovery journal">
       <button id="studyClose" aria-label="Close research">×</button>
       <nav><button id="treeTab">Study tree</button> <button id="journalTab">Completed</button> <button id="unitsTab">Units</button> <button id="medicalTab">Medical</button> <button id="supplyTab">Equipment</button> <button id="energyTab">Energy</button> <button id="technologyTab">Technology</button> <button id="humanitiesTab">Humanities</button> <button id="floodTab">Spring flood</button> <button id="hallTab">Study Hall</button> <button id="trailTab">Trails</button></nav>
@@ -856,6 +907,38 @@
     </div>
     <aside id="ledger" class="account" hidden>
       <p id="heritageReport" hidden></p>
+      <section id="charter" hidden>
+        <strong>Iron Age charter</strong>
+        <p id="charterHistory"></p>
+        <div id="charterOffer">
+          <label>Choose one permanent charter
+            <select id="charterPick"></select>
+          </label>
+          <p id="charterPreview" aria-live="polite"></p>
+          <button id="charterAdopt">Adopt charter</button>
+        </div>
+      </section>
+      <section id="civic" hidden>
+        <div id="civicOffer" hidden>
+          <canvas id="civicModel" width="156" height="188" aria-hidden="true"></canvas>
+          <strong id="civicTitle"></strong>
+          <p id="civicLand"></p>
+          <label>Permanent choice <select id="civicPick"></select></label>
+          <p id="civicPreview" aria-live="polite"></p>
+          <button id="civicChoose">Confirm choice</button>
+        </div>
+        <div id="civicPower" hidden>
+          <strong id="civicName"></strong>
+          <p id="civicEffect"></p>
+          <button id="civicUse">Activate</button>
+          <p id="civicStatus"></p>
+        </div>
+        <details id="civicTimeline">
+          <summary>Civilization history</summary>
+          <ol id="civicEvents"></ol>
+          <p id="civicNext"></p>
+        </details>
+      </section>
       <div><label>Send up to <select id="crewLimit"><option>1</option><option selected>3</option><option>5</option></select> idle citizens</label>
       <label>to <select id="crewSupply"><option>Food</option><option>Timber</option><option>Stone</option><option>Ore</option><option>Coin</option></select></label>
       <button id="sendCrew">Assign</button></div>

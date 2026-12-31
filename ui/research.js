@@ -19,8 +19,8 @@ function toggleStudy(open) {
   $("studyPanel").hidden = !open;
   $("studyButton").setAttribute("aria-expanded", String(open));
   if (open) {
-    $("ledger").hidden = true;
-    $("ledgerButton").setAttribute("aria-expanded", "false");
+    toggleLedger(false);
+    togglePower(false);
     const hall = studyState.academy.state;
     const kind = inspect()?.kind;
     const age=state.ages[0];
@@ -46,7 +46,6 @@ function toggleStudy(open) {
 }
 $("studyButton").onclick = () => toggleStudy($("studyPanel").hidden);
 $("studyClose").onclick = () => toggleStudy(false);
-$("ledgerButton").addEventListener("click", () => toggleStudy(false));
 function sendStudy(key, argument = selected) {
   if (paused || state.result) return;
   if (!sim.study(key.charCodeAt(0), argument)) {

@@ -1111,3 +1111,54 @@ mise run simulate empire-pairs 620 1 7200 2 2 2
 mise run simulate empire-pairs 636 12 7200 2 2 0
 mise run simulate empire-pairs 636 12 7200 2 2 2
 ```
+
+## Civilization combinations
+
+Start both computer players in Steam with Normal difficulty. Run each of the
+81 combinations of founding tradition, Iron charter, Feudal landmark and Steam
+reform twice per seed, once in each seat. The trial supplies both players with
+16 ore at time zero so Mines is a legal choice. This removes the cost of
+unlocking Mines from the comparison. Normal games still require ore receipts.
+
+```sh
+mise run simulate civilizations mirror 42 3 900 2 0 8
+mise run simulate civilizations mirror 42 3 900 2 1 8
+mise run simulate rivals mirror 42 3 900 2 0 8
+mise run simulate rivals mirror 42 3 900 2 1 8
+```
+
+Each invocation prints 486 JSON lines. Read `build` and `opponent` as four
+zero-based choice indices in milestone order. In the first two runs the
+opponent always chooses Woodland Clans, Granaries, transport and Night shifts.
+In the other two, rotate the four indices one place right, add the seed to
+each, and reduce modulo three. Each combination therefore meets all three
+alternatives for each milestone over three seeds. The map and doctrines stay
+fixed across the seat swap. Count a win when `winner` equals `seat`, and
+report games still running at 900 seconds separately.
+
+| Map | Opponent | Wins | Losses | Timeouts | Replay checks |
+|---|---|---:|---:|---:|---:|
+| Twin Fords | Fixed | 211 | 275 | 0 | 2,481 |
+| Small inland | Fixed | 134 | 348 | 4 | 3,027 |
+| Twin Fords | Varied | 245 | 240 | 1 | 2,490 |
+| Small inland | Varied | 222 | 264 | 0 | 3,020 |
+
+The fixed combination performed especially well inland. With varied opponents
+the map still changed which choices did well. Each entry below counts wins
+in 162 games for the tested seat, pooling the other three decisions.
+
+| Decision | Options in index order | Twin Fords | Small inland |
+|---|---|---|---|
+| Founding | Woodland, Builders, Militia | 68 / 91 / 86 | 75 / 76 / 71 |
+| Iron | Granaries, Timber yards, Mines | 92 / 74 / 79 | 82 / 71 / 69 |
+| Feudal | Transport, Masons, Beacon | 80 / 76 / 89 | 82 / 77 / 63 |
+| Steam | Night shifts, Telegraph, Reclaimed timber | 74 / 83 / 88 | 83 / 68 / 71 |
+
+Transport means Harbor guild on Twin Fords and Relay house inland. Computer
+commanders use the Beacon only when threatened with eligible defenders at
+home. In the varied inland run, 37 of 162 Beacon players never activated it.
+Of those, 29 had no recorded hit on the founding settlement. Compare more
+inland seeds and defensive orders before tuning armor. The four decisions
+are correlated with the opponent's choices and each build sees only three
+seeds. These trials cover combinations, not every possible opponent pairing
+or the experience of advancing from Prehistoric.

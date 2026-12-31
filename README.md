@@ -10,6 +10,8 @@ A gold deposit lies across the river. Do you send workers and an escort, fortify
 
 Choose your starting and final epochs, customize the map and face up to three computer opponents. The free alpha runs without an account and saves games in your browser.
 
+Choose a founding tradition in **New game** to unlock charters, landmarks and reforms. Open **Economy** beside **Research** to see your choices and civilization history.
+
 ## Run locally
 
 Install [mise](https://mise.jdx.dev/) and review [the prerequisites](docs/developer-guide.md#first-build). From the repository root, run the opening check.

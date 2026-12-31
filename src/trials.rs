@@ -515,6 +515,51 @@ impl Trial {
         self.play(self.opening(), now_ns)
     }
 
+    /// Every build faces a fixed or permuted opponent in both seats. A common ore delivery
+    /// isolates the effects of Mines from the time needed to unlock it.
+    pub fn civilizations(
+        &self,
+        varied: bool,
+        now_ns: impl Fn() -> u128,
+        mut emit: impl FnMut(Value),
+    ) -> Result<(), String> {
+        if !self.mirror || self.sides != 2 || self.age != 8 {
+            return Err("civilizations requires a mirrored two-player Steam start".into());
+        }
+        for code in 0..81 {
+            let build = [code / 27, code / 9 % 3, code / 3 % 3, code % 3];
+            // A cyclic shift of the four decisions is a bijection. Across three
+            // consecutive seeds each build faces every option for each milestone.
+            let opponent = if varied {
+                let [a, b, c, d] = build;
+                [d, a, b, c].map(|i| (i + (self.seed % 3) as usize) % 3)
+            } else {
+                [0; 4]
+            };
+            for seat in 0..2 {
+                let mut g = self.opening();
+                for side in 0..2 {
+                    let [founding, charter, hall, reform] =
+                        if side == seat { build } else { opponent };
+                    g.nations[side].receive(Resource::Ore, 16, 0);
+                    if !g.adopt_heritage(side, founding)
+                        || !g.adopt_charter(side, charter)
+                        || !g.choose_civic(side, 5, hall)
+                        || !g.choose_civic(side, 8, reform)
+                    {
+                        return Err("invalid civilization opening".into());
+                    }
+                }
+                let mut row = self.play(g, &now_ns)?;
+                row["build"] = json!(build);
+                row["opponent"] = json!(opponent);
+                row["seat"] = json!(seat);
+                emit(row);
+            }
+        }
+        Ok(())
+    }
+
     /// Keep terrain, opponents and rules fixed across all four openings.
     pub fn traditions(&self, now_ns: impl Fn() -> u128) -> Result<Vec<Value>, String> {
         let mut rows = vec![self.run(&now_ns)?];
@@ -638,6 +683,7 @@ impl Trial {
             .map(|(i, n)| {
                 json!({
                     "doctrine":self.strategy(&g,i),"camp":g.map.camps[i],
+                    "history":n.history(),"activations":n.civic.uses,
                     "tradition":n.heritage_index().map(|j|heritage::CHOICES[j].0),
                     "branches":discoveries::ALL.iter().filter(|d|matches!(d.key,discoveries::FOREST|discoveries::QUARRY|discoveries::PROTECT|discoveries::SIEGE) && n.program.known(d.key)).map(|d|d.name).collect::<Vec<_>>(),
                     "raid_orders":g.raid_orders[i],
@@ -1438,6 +1484,34 @@ fn empire_pairs_swap_only_the_two_commanders() {
         assert_eq!(
             pair[0].strategy(&opening, seat),
             pair[1].strategy(&opening, 1 - seat)
+        );
+    }
+}
+
+#[test]
+fn civilization_trials_cover_every_choice_in_both_seats() {
+    let args = ["mirror", "42", "1", "1", "2", "0", "8"].map(String::from);
+    let trial = suite(&args).unwrap().next().unwrap();
+    let mut rows = vec![];
+    trial.civilizations(true, || 0, |r| rows.push(r)).unwrap();
+    assert_eq!(rows.len(), 162);
+    for field in ["build", "opponent"] {
+        let unique = rows
+            .iter()
+            .map(|r| r[field].to_string())
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(unique.len(), 81);
+    }
+    for pair in rows.as_chunks::<2>().0 {
+        assert_eq!(pair[0]["seat"], 0);
+        assert_eq!(pair[1]["seat"], 1);
+        assert_eq!(
+            pair[0]["sides"][0]["history"],
+            pair[1]["sides"][1]["history"]
+        );
+        assert_eq!(
+            pair[0]["sides"][1]["history"],
+            pair[1]["sides"][0]["history"]
         );
     }
 }

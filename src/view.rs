@@ -65,6 +65,18 @@ pub extern "C" fn found_civilizations(index: usize) -> bool {
     GAME.with_borrow_mut(|g| g.found_civilizations(index))
 }
 #[unsafe(no_mangle)]
+pub extern "C" fn choose_civic(age: usize, index: usize) -> bool {
+    GAME.with_borrow_mut(|g| g.choose_civic(0, age, index))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn activate_civic() -> bool {
+    GAME.with_borrow_mut(|g| g.activate_civic(0))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn choose_charter(index: usize) -> bool {
+    GAME.with_borrow_mut(|g| g.choose_charter(index))
+}
+#[unsafe(no_mangle)]
 pub extern "C" fn start_age(age: u8) -> bool {
     GAME.with_borrow_mut(|g| g.opening_epoch(age.into()))
 }
@@ -130,7 +142,7 @@ pub extern "C" fn atlas() -> *const u8 {
             })
             .collect();
         json!({
-            "heritages":heritage::CHOICES, "guardRadius":tactics::GUARD_RADIUS,
+            "charters":heritage::charter_catalog(), "heritages":heritage::CHOICES, "guardRadius":tactics::GUARD_RADIUS,
             "daySeconds":power::DAY_SECONDS,"cycleSeconds":power::CYCLE_SECONDS,
             "electric":power::SOURCES.chars().chain(power::NETWORK.chars()).chain([education::SCHOOL]).map(|k|(k,power::path(k))).collect::<std::collections::BTreeMap<_,_>>(),
             "upgradedRate":engineering::UPGRADED_RATE,
@@ -757,7 +769,7 @@ fn building(g: &Game, b: &Site, legacy: bool) -> Value {
     let queue:Vec<_>=b.queue.iter().map(|job|json!({
         "order":job.order,"name": name(job.kind), "key":job.kind,"remaining":job.remaining.div_ceil(b.training_rate()),"total":duration(job.kind)/b.training_rate()
     })).collect();
-    json!({
+    let mut site = json!({
         "remaining":(b.field() && b.ready()).then_some(b.yield_left),"hp":b.hp(g),"max":b.hp_at(g.nations[b.side].age),"range":b.range(),"queue":queue,
         "producing":g.yard_active(b),
         "craft":(b.kind=='w' && b.side==0 && g.nations[0].age<=2).then(||json!({
@@ -779,7 +791,14 @@ fn building(g: &Game, b: &Site, legacy: bool) -> Value {
         "x":x, "y":y, "level":b.level, "work":b.work, "builders":builders, "core":b.works.stone,
         "repairing":repairing,
         "actions":options
-    })
+    });
+    if b.kind == 'v'
+        && b.pos == g.map.camps[b.side]
+        && let Some(hall) = g.nations[b.side].civic.hall()
+    {
+        site["hall"] = json!(hall);
+    }
+    site
 }
 
 #[unsafe(no_mangle)]
@@ -1065,6 +1084,8 @@ fn visible_state(g: &Game, legacy_ice: bool, legacy: bool) -> String {
     }
     // Preserve byte-for-byte checkpoint comparison for legacy saves.
     if home.heritage.is_some() {
+        info["charter"] = home.charter_report();
+        info["civic"] = g.civic_view();
         info["heritages"] = json!(
             g.nations
                 .iter()

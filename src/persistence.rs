@@ -130,6 +130,8 @@ impl Game {
             && g.valid_heroes()
             && g.valid_drills()
             && g.valid_records()
+            && g.valid_civics()
+            && g.nations.iter().all(Nation::valid_charter)
             && g.valid_recon()
             && g.valid_contacts()
             && g.valid_research()
