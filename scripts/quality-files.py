@@ -41,21 +41,28 @@ def check_links(docs):
         urls.update(output.splitlines())
     # These exact pages were checked manually. Keep probing them for removals.
     reviewed = set(Path(__file__).with_name("restricted-links.txt").read_text().splitlines())
-    failed = restricted = 0
+    failed = restricted = unavailable = 0
     ordered = sorted(urls)
     with ThreadPoolExecutor(max_workers=6) as pool:
         for url, status in zip(ordered, pool.map(http_status, ordered)):
             if status in range(200, 300):
                 continue
-            if status in (403, 429) and url in reviewed:
+            # maintenance.py reserves exit 2 for inconclusive scans. A network
+            # outage must neither open a stale-link issue nor close an existing one.
+            if isinstance(status, str) or status in (408, 500, 502, 503, 504):
+                print(f"UNAVAILABLE: {url} ({status})", file=sys.stderr)
+                unavailable += 1
+            elif status in (403, 429) and url in reviewed:
                 print(f"WARNING: automated access restricted ({status}), verify manually: {url}")
                 restricted += 1
             else:
                 print(f"FAILED: {url} ({status})", file=sys.stderr)
                 failed += 1
-    print(f"{len(urls)} external links, {restricted} restricted, {failed} failed")
+    print(f"{len(urls)} external links, {restricted} restricted, {unavailable} unavailable, {failed} failed")
     if failed:
         sys.exit(1)
+    if unavailable:
+        sys.exit(2)
 
 
 def run(mode, temp):

@@ -60,7 +60,10 @@ run = ["uv run --locked --python 3.14.10 --script scripts/check-docs.py --reposi
 
 [tasks."check:quality-files"]
 description = "Check Markdown, spelling and shell scripts across first-party files"
-run = "python scripts/quality-files.py lint"
+run = [
+  "python scripts/quality-files.py lint",
+  "python scripts/test-quality-links.py",
+]
 
 [tasks."check:staged"]
 description = "Check staged changes with redacted secret, spelling, Markdown and shell diagnostics"

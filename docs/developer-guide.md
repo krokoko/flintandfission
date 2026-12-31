@@ -17,7 +17,7 @@ Complete the first build below. Use `mise run setup:browser` if the Playwright b
 | `mise run deploy:alpha` | Runs those checks and publishes the result. Use only when ready to make the game public. |
 | `mise run verify:alpha` | Tests an existing release in a fresh Chromium profile without publishing or touching your browser saves. |
 
-If a publisher blocks automated requests, open the page and check that it still supports the citation. Add only that exact URL to `scripts/restricted-links.txt` after verification. It still gets checked on every run. Only HTTP 403 and 429 become warnings for listed pages. A missing page still fails.
+If a publisher blocks automated requests, open the page and check that it still supports the citation. Add only that exact URL to `scripts/restricted-links.txt` after verification. It still gets checked on every run. Only HTTP 403 and 429 become warnings for listed pages. A missing page still fails. A timeout or temporary server outage leaves the existing GitHub issue unchanged unless another link has a confirmed failure.
 
 Set `ALPHA_URL` to the HTTPS origin printed by Wrangler. Set `ALPHA_REVISION` to the expected eight-character commit ID to reject an outdated or modified build. For example, after deploying the current checkout, run
 
