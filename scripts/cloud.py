@@ -7,7 +7,7 @@ import shutil
 import tempfile
 
 
-def publish(page, binary, images, recordings, meshes):
+def publish(page, binary, images, recordings, meshes, label):
     with tempfile.TemporaryDirectory(dir="target") as staging:
         root = Path(staging)
         assets = root / "assets"
@@ -52,6 +52,15 @@ def publish(page, binary, images, recordings, meshes):
         manual = root / "manual"
         manual.mkdir()
         book = Path("docs/flint-and-fission.html").read_text()
+        # The checked-in artwork catalog can predate the hosted game. Use the
+        # same label for its header and exported notes as for the landing page.
+        book, count = re.subn(
+            r'"version":"Version [^"]+"',
+            lambda _: '"version":' + json.dumps(label, ensure_ascii=False),
+            book,
+        )
+        if count != 1:
+            raise ValueError(f"Expected one handbook build label, found {count}")
         book = book.replace("Offline edition.", "Web edition.")
         for link in re.findall(r'src="(handbook-art/[\w-]+\.js)"', book):
             book = book.replace(link, store(Path("docs") / link))

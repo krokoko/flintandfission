@@ -203,6 +203,10 @@ async function check() {
     await require("./test-repository-link.cjs")(manual);
     assert.equal(manual.url(), origin + "/manual/");
     assert.match(await manual.innerText("main"), /Welcome to Flint & Fission/);
+    const gameBuild = await page.textContent("#buildLabel");
+    assert.equal(await manual.evaluate(() => D.version), gameBuild, "Manual build differs from game");
+    const edition = gameBuild.split(" · ").slice(0, 2).join(" · ");
+    assert.equal((await manual.innerText("#edition")).split("/")[0].trim(), edition);
     const [pictures, entries] = await manual.evaluate(() => [
       art.length,
       catalog.length,

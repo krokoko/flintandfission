@@ -32,7 +32,8 @@ if target not in subprocess.check_output(["rustup", "target", "list", "--install
     subprocess.run(["rustup", "target", "add", target], check=True)
 subprocess.run(["cargo", "build", "--release", "--lib", "--locked", "--target", target], check=True)
 binary = Path("target", target, "release", "flintandfission.wasm")
-page = Path("ui/index.html").read_text().replace("BUILD_LABEL", escape(build_label()))
+label = build_label()
+page = Path("ui/index.html").read_text().replace("BUILD_LABEL", escape(label))
 # Keep license texts accessible in both the offline file and the hosted edition.
 notices = "\n\n".join(Path(f).read_text() for f in ("LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD_PARTY_LICENSES.txt"))
 page = page.replace("<!-- license texts -->", escape(notices))
@@ -62,7 +63,7 @@ meshes = {
 }
 if "--cloud" in sys.argv:
     from cloud import publish
-    publish(page, binary, images, recordings, meshes)
+    publish(page, binary, images, recordings, meshes, label)
     sys.exit(0)
 
 page = page.replace("/* offline bytes */", Path("ui/offline-bytes.js").read_text())
